@@ -7,7 +7,7 @@ Ngày chạy: 04/12/2026 · Máy: Windows 11, Node v22.20.0, Git 2.47.1 · Chạ
 |---|---|---|
 | **MÔ PHỎNG** | Repo git thật (origin bare + một bản clone cho mỗi thành viên alice/bob/lead/guest, mỗi bản có cache riêng) + `test/fake-gh.mjs` đóng vai GitHub (lưu issue/PR/comment/nhãn/quyền vào một file JSON dùng chung). | Kiểm tra logic FCDF, git, hooks, CI scripts. **Không** chứng minh GitHub thật phản hồi đúng như test double. |
 | **THẬT (local)** | Chạy trên dự án và máy thật, hoặc hook chạy trong phiên Claude Code thật. | Hook guard, doctor, quét secret, bootstrap dry-run. |
-| **TÍCH HỢP GITHUB THẬT** | Chạy với repo GitHub thật. | **BLOCKED**: chưa có repo GitHub, máy chưa cài `gh`, chưa đăng nhập. |
+| **TÍCH HỢP GITHUB THẬT** | Chạy với repo `Dang123-ui/B2B_B2C`. | **Một phần** (xem mục cuối): mới có 1 tài khoản; các kịch bản nhiều người (#1–15) chưa chạy thật. |
 
 Kết quả bộ test tự động (chạy mới nhất): **30 test · 30 pass · 0 fail · 0 skipped** (~35 giây). Gồm 6 test thư viện + 24 test kịch bản. Bộ test đã chạy 3 lần liên tiếp đều pass trước khi thêm test FORM.
 
@@ -59,7 +59,7 @@ Test bổ sung (mô phỏng, PASS):
 - `S9b`: Stop hook nhắc một lần cho mỗi trạng thái; SessionEnd lưu checkpoint.
 - `FORM`: Actions gắn nhãn type/module/priority/status cho issue tạo từ biểu mẫu web; bỏ qua "chưa rõ"; không ghi đè trạng thái có sẵn.
 
-Tổng: **29 PASS**, **8 NOT RUN** (6 cần hành vi LLM với người dùng thật: #16, #17, #19, #23, #24, #33; #18 chưa có code ứng dụng; #36 mới làm một phần), **0 FAIL**. Toàn bộ phần tích hợp GitHub thật đang **BLOCKED**.
+Tổng: **29 PASS**, **8 NOT RUN** (6 cần hành vi LLM với người dùng thật: #16, #17, #19, #23, #24, #33; #18 chưa có code ứng dụng; #36 mới làm một phần), **0 FAIL**. Tích hợp GitHub thật: **một phần** (mục cuối).
 
 ## Kiểm tra thật trên máy dự án (04/12/2026)
 `node scripts/development/fcdf.mjs doctor` → exit 1:
@@ -84,6 +84,20 @@ Hook chạy đúng câu lệnh trong `.claude/settings.json` (`node "${CLAUDE_PR
 - Race khi hai người nhận cùng việc chỉ được giảm, không loại bỏ tuyệt đối.
 
 ## Việc cần làm để chuyển BLOCKED/NOT RUN → PASS
-1. Tạo repo GitHub thử, cài `gh` ≥ 2.106, chạy `fcdf.mjs setup`, rồi lặp lại #1–15 với 2–3 tài khoản thật.
+1. Thêm 1–2 tài khoản thành viên vào repo, lặp lại #1–15 trên GitHub thật.
 2. Cho một thành viên Non-Tech thử #16, #17, #23, #24, #33, #36 theo NON_TECH_GUIDE.md; ghi lại kết quả vào bảng.
 3. #18: chạy khi có code Next.js/FastAPI và bộ test.
+
+## Tích hợp GitHub thật (04/12/2026, repo `Dang123-ui/B2B_B2C`, 1 tài khoản)
+| Kiểm tra | Kết quả | Bằng chứng |
+|---|---|---|
+| `gh` 2.106.0 cài bằng winget, đăng nhập `--web` | PASS | `gh auth status`: Logged in as Dang123-ui |
+| `fcdf.mjs setup` tạo nhãn | PASS | "Đã tạo/cập nhật 25 nhãn", `gh label list` có đủ `status:*`, `type:*`, `priority:*`, `module:*`, `risk:high`, `scope:approved` |
+| Tạo PR bằng `gh pr create` theo mẫu | PASS | PR #1 |
+| Actions `framework-tests` trên Ubuntu | PASS | 30/30 test chạy trên runner GitHub |
+| Actions `policy` ở PR đầu tiên | PASS (SKIPPED đúng thiết kế) | `main` chưa có FCDF |
+| Actions `sync` ở PR đầu tiên | FAIL → sửa → PASS | Lần 1 lỗi "Cannot find module" vì `main` chưa có FCDF; thêm bước bỏ qua, lần 2 pass |
+| `whoami`, `inbox --refresh`, `status` (#11) | PASS | Đọc đúng repo, quyền ADMIN, vai trò tech-lead, PR #1 chờ review |
+| `doctor` | PASS | Không còn mục FAIL |
+
+Chưa chạy thật: giao/nhận việc hai chiều, phụ thuộc, tranh nhận việc, bàn giao (#1–10, #12–15) — cần ít nhất 2 tài khoản thành viên; `policy`/`sync` đầy đủ — chạy từ PR thứ hai sau khi PR #1 được merge.
