@@ -1,6 +1,6 @@
 name: Nhờ hỗ trợ / hỏi đáp
 description: Cần đồng đội giúp, hỏi quy tắc nghiệp vụ, cần API từ nhóm khác
-labels: ["type:help", "status:todo"]
+labels: ["type:help", "status:backlog"]
 body:
   - type: textarea
     id: can-gi

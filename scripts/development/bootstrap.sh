@@ -44,6 +44,9 @@ if [ -f .env.example ] && [ ! -f .env ]; then run "Tạo .env từ .env.example"
 
 if has node && [ -f scripts/development/fcdf.mjs ]; then
   node scripts/development/fcdf.mjs doctor || true
+  # Lịch đồng bộ 17:00 — chỉ cài khi đồng ý; gỡ: node scripts/development/fcdf.mjs schedule uninstall
+  if [ "$DRY" = 1 ]; then node scripts/development/fcdf.mjs schedule install --dry-run || true
+  elif ask "Bật đồng bộ tự động 17:00 hằng ngày? (lưu việc dở dang lên nhánh riêng trên GitHub, không đụng bản chính)"; then node scripts/development/fcdf.mjs schedule install || true; fi
   [ "$DRY" = 1 ] || node scripts/development/fcdf.mjs inbox || true
 fi
 say "Xong. Mở Claude Code và nói: 'Tôi có nhiệm vụ mới không?'"

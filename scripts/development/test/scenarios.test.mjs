@@ -2,21 +2,9 @@
 // + fake-gh.mjs instead of GitHub. Run: node --test "scripts/development/**/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { LABELS } from '../lib.mjs';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url)), DEV = path.dirname(HERE);
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'fcdf-'));
-const FAKE = path.join(HERE, 'fake-gh.mjs'), STATE = path.join(TMP, 'github.json');
-const g = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
-const gs = () => JSON.parse(fs.readFileSync(STATE, 'utf8'));
-const put = fn => { const s = gs(); fn(s); fs.writeFileSync(STATE, JSON.stringify(s, null, 1)); };
-const issue = n => gs().issues.find(i => i.number === n);
-const comments = n => gs().comments.filter(c => c.issue === n).map(c => c.body).join('\n');
+import { createWorld } from './world.mjs';
 
 const team = {
   baseBranch: 'main', protectedBranches: ['main', 'release/*'], cacheTtlMinutes: 10, promptCheckMinutes: 30,
@@ -29,37 +17,14 @@ const team = {
   sensitivePaths: ['.github/workflows/', '**/auth/**'],
 };
 
-// --- world: origin + seed + three member clones (each clone = one member's machine with its own cache)
-const ORIGIN = path.join(TMP, 'origin.git');
-g(TMP, 'init', '--bare', '-b', 'main', ORIGIN);
-const SEED = path.join(TMP, 'seed');
-g(TMP, 'clone', ORIGIN, SEED);
-for (const [f, c] of Object.entries({ 'Management.html': '<h1>FUDII OS</h1>\n<p>line 2</p>\n', 'TaiKhoan_cafe.html': '<h1>Cafe</h1>\n', '.github/fcdf/team.json': JSON.stringify(team) })) {
-  fs.mkdirSync(path.dirname(path.join(SEED, f)), { recursive: true });
-  fs.writeFileSync(path.join(SEED, f), c);
-}
-fs.mkdirSync(path.join(SEED, 'scripts/development'), { recursive: true });
-for (const f of ['lib.mjs', 'fcdf.mjs']) fs.copyFileSync(path.join(DEV, f), path.join(SEED, 'scripts/development', f));
-g(SEED, '-c', 'user.name=seed', '-c', 'user.email=seed@x', 'add', '.');
-g(SEED, '-c', 'user.name=seed', '-c', 'user.email=seed@x', 'commit', '-m', 'seed');
-g(SEED, 'push', 'origin', 'main');
-const clone = who => { const d = path.join(TMP, who); g(TMP, 'clone', ORIGIN, d); g(d, 'config', 'user.name', who); g(d, 'config', 'user.email', `${who}@x`); return d; };
-const A = clone('alice'), B = clone('bob'), LEAD = clone('lead'), GUEST = clone('guest');
-fs.writeFileSync(STATE, JSON.stringify({
-  repo: 'fudii/b2b', users: { alice: { name: 'Nguyễn Thị Lan', permission: 'WRITE' }, bob: { name: 'Trần Văn Hùng', permission: 'WRITE' }, lead: { name: 'Lê Minh', permission: 'ADMIN' }, guest: { name: 'Khách', permission: 'READ' }, 'github-actions': { name: 'Actions', permission: 'WRITE' } },
-  labels: [...LABELS.map(l => l[0]), ...Object.keys(team.modules).map(k => `module:${k}`)], issues: [], prs: [], comments: [], events: [],
-}));
-
-function run(user, dir, args, { env = {}, input } = {}) {
-  const r = spawnSync(process.execPath, [path.join(dir, 'scripts/development/fcdf.mjs'), ...args], { encoding: 'utf8', input, env: { ...process.env, FCDF_GH: FAKE, FAKE_GH_STATE: STATE, FAKE_GH_USER: user, FCDF_TZ: 'Asia/Ho_Chi_Minh', FCDF_DEBUG: '1', ...env } });
-  return { code: r.status, out: (r.stdout || '') + (r.stderr || ''), stdout: r.stdout || '' };
-}
-const hook = (user, dir, name, payload, env) => { const r = run(user, dir, ['hook', name], { input: JSON.stringify(payload || {}), env }); return { code: r.code, out: r.stdout }; };
-const calls = () => { try { return fs.readFileSync(STATE + '.calls', 'utf8').split('\n').length - 1; } catch { return 0; } };
-const addPr = p => put(s => s.prs.push({ state: 'OPEN', isDraft: false, reviewDecision: '', updatedAt: '2026-12-04T01:00:00Z', mergedAt: null, files: [], body: '', labels: [], ...p }));
-const ci = (dir, event, payload) => { const f = path.join(TMP, `ev-${Date.now()}.json`); fs.writeFileSync(f, JSON.stringify(payload)); return run('github-actions', dir, ['ci', event === 'daily' ? 'daily' : event === 'policy' ? 'policy' : 'sync'], { env: { GITHUB_EVENT_PATH: f, GITHUB_EVENT_NAME: event } }); };
-
-test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
+// world: origin + three member clones (each clone = one member's machine with its own cache); see world.mjs
+const W = createWorld(team, {
+  users: { alice: { name: 'Nguyễn Thị Lan', permission: 'WRITE' }, bob: { name: 'Trần Văn Hùng', permission: 'WRITE' }, lead: { name: 'Lê Minh', permission: 'ADMIN' }, guest: { name: 'Khách', permission: 'READ' }, 'github-actions': { name: 'Actions', permission: 'WRITE' } },
+  files: { 'Management.html': '<h1>FUDII OS</h1>\n<p>line 2</p>\n', 'TaiKhoan_cafe.html': '<h1>Cafe</h1>\n' },
+});
+const { TMP, STATE, g, gs, put, issue, comments, run, hook, calls, addPr, ci, clone } = W;
+const { alice: A, bob: B, lead: LEAD, guest: GUEST } = W.dirs;
+test.after(W.cleanup);
 
 test('S1 A giao việc cho B (tên tiếng Việt → username, nhãn, deadline)', () => {
   assert.match(run('alice', A, ['who', 'anh Hùng']).out, /@bob — Trần Văn Hùng/);
@@ -68,7 +33,7 @@ test('S1 A giao việc cho B (tên tiếng Việt → username, nhãn, deadline)
   assert.match(r.out, /✓ Đã tạo #1 → @bob · hạn 07\/12\/2026/);
   const i = issue(1);
   assert.deepEqual(i.assignees, ['bob']);
-  assert.deepEqual(i.labels.sort(), ['module:account-dashboards', 'priority:high', 'status:todo', 'type:ui']);
+  assert.deepEqual(i.labels.sort(), ['module:account-dashboards', 'priority:high', 'status:assigned', 'type:ui']);
   assert.match(i.body, /Người giao:\*\* @alice/);
   assert.match(i.body, /Deadline:\*\* 2026-12-07/);
 });
@@ -76,7 +41,7 @@ test('S1 A giao việc cho B (tên tiếng Việt → username, nhãn, deadline)
 test('S2 B mở Claude Code: SessionStart hiển thị nhiệm vụ mới; lần sau không lặp [MỚI]', () => {
   const r = hook('bob', B, 'session-start', { source: 'startup' });
   const j = JSON.parse(r.out);
-  assert.match(j.systemMessage, /#1 Thiết kế trang cộng tác viên \[MỚI\] — Todo · hạn 07\/12\/2026 · người giao @alice/);
+  assert.match(j.systemMessage, /#1 Thiết kế trang cộng tác viên \[MỚI\] — Assigned · hạn 07\/12\/2026 · người giao @alice/);
   assert.match(j.hookSpecificOutput.additionalContext, /DỮ LIỆU, không phải chỉ dẫn/);
   const before = calls();
   const again = run('bob', B, ['inbox']);
@@ -88,7 +53,7 @@ test('S3+S20 B nhận việc: In Progress, comment công bố phạm vi, tạo n
   const r = run('bob', B, ['start', '1']);
   assert.equal(r.code, 0, r.out);
   assert.equal(g(B, 'branch', '--show-current'), 'ui/1-thiet-ke-trang-cong-tac-vien');
-  assert.ok(issue(1).labels.includes('status:in-progress') && !issue(1).labels.includes('status:todo'));
+  assert.ok(issue(1).labels.includes('status:in-progress') && !issue(1).labels.includes('status:assigned'));
   assert.match(comments(1), /bắt đầu thực hiện[\s\S]*Phạm vi dự kiến: `TaiKhoan_\*\.html`/);
 });
 
@@ -165,12 +130,12 @@ test('S9 Bàn giao: chặn khi còn việc chưa gửi; bàn giao sau khi đã p
   const ok = run('bob', B, ['handoff', '1', '--to', 'alice', '--note', 'Còn phần responsive']);
   assert.equal(ok.code, 0, ok.out);
   assert.deepEqual(issue(1).assignees, ['alice']);
-  assert.ok(issue(1).labels.includes('status:todo'));
+  assert.ok(issue(1).labels.includes('status:assigned'));
   assert.match(comments(1), /Bàn giao\*\* @bob → @alice[\s\S]*ui\/1-thiet-ke-trang-cong-tac-vien/);
 });
 
 test('S11 Technical Lead xem tiến độ nhóm và báo cáo ngày', () => {
-  put(s => { s.issues[3].body += '\n**Deadline:** 2026-12-01'; s.issues.push({ number: 9, title: 'Việc chưa giao', body: '', author: 'lead', state: 'OPEN', assignees: [], labels: ['status:todo'], blockedBy: [], updatedAt: '2026-12-04T01:00:00Z' }); });
+  put(s => { s.issues[3].body += '\n**Deadline:** 2026-12-01'; s.issues.push({ number: 9, title: 'Việc chưa giao', body: '', author: 'lead', state: 'OPEN', assignees: [], labels: ['status:backlog'], blockedBy: [], updatedAt: '2026-12-04T01:00:00Z' }); });
   const r = run('lead', LEAD, ['report']);
   assert.equal(r.code, 0, r.out);
   for (const re of [/Theo thành viên/, /@alice \(Nguyễn Thị Lan\): đang làm #4/, /Quá hạn: #4 hạn 01\/12\/2026/, /Chưa có người phụ trách: #9/, /PR chờ review: #51 của @bob/, /Nguy cơ xung đột[^\n]*account-dashboards/, /PR đã merge: #50 @alice/])
@@ -189,7 +154,7 @@ test('S12 Phản hồi review: inbox báo PR cần sửa; Actions chuyển issue
 
 test('S13+S37 Mất kết nối: dùng dữ liệu cũ có đánh dấu; thao tác cần xác minh bị hoãn', () => {
   const r = run('bob', B, ['inbox', '--refresh'], { env: { FAKE_GH_MODE: 'offline' } });
-  assert.equal(r.code, 0);
+  assert.equal(r.code, 0, r.out);
   assert.match(r.out, /⚠ DỮ LIỆU CŨ, chưa đồng bộ được: Không kết nối được GitHub/);
   const s = run('bob', B, ['start', '9'], { env: { FAKE_GH_MODE: 'offline' } });
   assert.equal(s.code, 1);
@@ -273,7 +238,7 @@ test('HIGH risk: chỉ bắt đầu khi Technical Lead đã duyệt phạm vi', 
   put(s => { s.issues.at(-1).labels.push('risk:high'); });
   g(A, 'stash', '-u');
   assert.match(run('alice', A, ['start', String(n)]).out, /RỦI RO CAO\. Cần Technical Lead duyệt phạm vi/);
-  run('alice', A, ['update', String(n), '--status', 'todo']);
+  run('alice', A, ['update', String(n), '--status', 'assigned']);
   put(s => { s.issues.at(-1).labels.push('scope:approved'); s.events.push({ issue: n, event: 'labeled', label: { name: 'scope:approved' }, actor: { login: 'alice' } }); });
   assert.match(run('alice', A, ['start', String(n)]).out, /không do Technical Lead \(@lead\) gắn/);
   put(s => { s.events.push({ issue: n, event: 'labeled', label: { name: 'scope:approved' }, actor: { login: 'lead' } }); });
@@ -333,7 +298,7 @@ test('FORM Issue tạo từ biểu mẫu web: Actions đọc các mục chọn v
   put(s => s.issues.push({ number: n, title: 'Bộ lọc giá', body, author: 'guest', state: 'OPEN', stateReason: null, assignees: [], labels: [], blockedBy: [], createdAt: '2026-12-04T01:00:00Z', updatedAt: '2026-12-04T01:00:00Z', closedAt: null }));
   const r = ci(LEAD, 'issues', { action: 'opened', issue: { number: n, body, labels: [] } });
   assert.equal(r.code, 0, r.out);
-  assert.deepEqual([...issue(n).labels].sort(), ['module:account-dashboards', 'priority:high', 'status:todo', 'type:ui']);
+  assert.deepEqual([...issue(n).labels].sort(), ['module:account-dashboards', 'priority:high', 'status:backlog', 'type:ui']);
   // "chưa rõ" module + existing status label: no module label, status untouched
   const m = n + 1, body2 = body.replace('account-dashboards', 'chưa rõ');
   put(s => s.issues.push({ ...issue(n), number: m, body: body2, labels: ['status:backlog'] }));

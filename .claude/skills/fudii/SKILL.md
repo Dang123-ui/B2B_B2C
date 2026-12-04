@@ -27,6 +27,8 @@ Bạn điều phối, không ôm hết chuyên môn: xác định ý định →
 | Kiểm thử | — | agent `fudii-qa` |
 | Gửi review / tạo PR / xử lý góp ý | — | skill **submit** |
 | Review PR của người khác | — | `/code-review` + `fudii-guard`; chỉ bình luận, **không approve** |
+| "Merge PR #5", "đồng ý merge" (người có thẩm quyền) | — | skill **submit** phần C (`fcdf.mjs merge` tự kiểm tra quyền/CI/review/xung đột/commit) |
+| Đồng bộ công việc, lịch 17:00, bản tin, "ai chưa đồng bộ" | — | skill **team** |
 | Cài đặt, lỗi môi trường | — | skill **onboarding** |
 
 Chạy song song (`superpowers:dispatching-parallel-agents`, `superpowers:using-git-worktrees`) chỉ khi các phần **độc lập về file**. Không dùng lựa chọn "merge local" của `superpowers:finishing-a-development-branch` — luôn đi qua skill **submit**.

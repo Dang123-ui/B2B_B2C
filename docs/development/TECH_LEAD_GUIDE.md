@@ -27,7 +27,9 @@ node scripts/development/fcdf.mjs setup                      # tạo/cập nhậ
 gh auth refresh -s project                                   # chỉ khi dùng Project
 node scripts/development/fcdf.mjs setup --project "FUDII"    # tạo Project, liên kết repo, trường Deadline, ghi vào team.json
 ```
-Trên web Project: (1) sửa tùy chọn trường **Status** thành: Backlog, Todo, In Progress, Blocked, In Review, Changes Requested, Approved, Done, Cancelled; (2) **Workflows**: bật Auto-add (repo này), Item closed → Done, Pull request merged → Done, Code changes requested → Changes Requested, Code review approved → Approved. Nhãn vẫn là nguồn trạng thái chính; Project là bảng hiển thị.
+`setup` cũng đổi tên nhãn cũ `status:todo` → `status:assigned` (giữ nguyên issue) và tạo `status:reopened`, `fcdf:inbox`.
+
+Trên web Project: (1) sửa tùy chọn trường **Status** thành: Backlog, Assigned, In Progress, Blocked, In Review, Changes Requested, Approved, Reopened, Done, Cancelled; (2) **Workflows**: bật Auto-add (repo này), Item closed → Done, Pull request merged → Done, Code changes requested → Changes Requested, Code review approved → Approved. Nhãn vẫn là nguồn trạng thái chính; Project là bảng hiển thị.
 
 ## 4. Quyền thành viên
 | Vai trò | Quyền repo | Lý do |
@@ -38,10 +40,11 @@ Trên web Project: (1) sửa tùy chọn trường **Status** thành: Backlog, T
 Mỗi người dùng tài khoản GitHub riêng.
 
 ## 5. Bảo vệ nhánh `main` (hàng rào thật — hook chỉ là lớp hỗ trợ)
-Settings → Rules → Rulesets → New branch ruleset (hoặc Branches → Branch protection rule), target `main`:
-- Require a pull request before merging · 1 approval · **Require review from Code Owners** · Dismiss stale approvals.
-- Require status checks: `policy` và `framework-tests` (workflow "FCDF PR policy") — chọn sau khi chúng chạy lần đầu.
-- Block force pushes · Restrict deletions · Không cho phép bypass (trừ khi khẩn cấp và có ghi lại).
+**Hiện trạng (04/12/2026): CHƯA BẬT.** Nguyên nhân: không phải giới hạn gói (repo `Dang123-ui/B2B_B2C` là **public**, bạn có quyền ADMIN → được hỗ trợ miễn phí) mà là lệnh bật do Claude chạy đã bị bộ kiểm soát quyền của Claude Code chặn — đúng nguyên tắc "AI không tự thay đổi cấu hình bảo vệ". Bạn tự bật bằng một trong hai cách:
+- Terminal: `node scripts/development/fcdf.mjs protect` (xem hiện trạng + đề xuất) → `node scripts/development/fcdf.mjs protect --apply` (bật theo `team.json → merge`: bắt buộc PR, số approve `minApprovals`, kiểm tra bắt buộc `requiredChecks`, áp dụng cả admin, cấm force push/xóa nhánh; Code Owners khi nhóm ≥ 2 người). Chỉ người có vai trò tech-lead + quyền ADMIN chạy được.
+- Web: Settings → Branches → Add branch protection rule, `main`: Require a pull request · approvals = `minApprovals` · **Require review from Code Owners** (khi ≥ 2 người) · Dismiss stale approvals · Require status checks `policy`, `framework-tests` · Do not allow bypassing · không tích Allow force pushes/deletions.
+
+Nhóm 1 người: `minApprovals: 0` (GitHub không cho tự approve PR của mình). Khi có thành viên thứ hai: đặt `"minApprovals": 1` trong team.json (qua PR) rồi chạy lại `protect --apply`.
 
 **Kiểm tra gói GitHub**: rulesets/branch protection cho repo **private** cần GitHub Pro/Team/Enterprise. Gói Free + private: các quy tắc không được thực thi → chỉ còn guard local + CI cảnh báo; nên nâng gói Team cho tổ chức.
 
@@ -50,12 +53,22 @@ Settings → Code security: bật Dependabot alerts; Secret scanning + Push prot
 ## 6. Duyệt việc rủi ro cao
 Issue có nhãn `risk:high` (tự gắn khi PR chạm vùng nhạy cảm, hoặc gắn tay) → đọc đề xuất → đồng ý thì gắn **`scope:approved`**. `fcdf.mjs start` chỉ chấp nhận nhãn do người có role `tech-lead` gắn. Sau đó vẫn bắt buộc review PR trước merge.
 
+## 6b. Quyền merge của AI
+- Ai được yêu cầu merge: `role` chứa `tech-lead`, hoặc thêm `"canMerge": true` cho thành viên. FCDF xác thực bằng tài khoản `gh` đang đăng nhập trên máy, không theo lời tự nhận; GitHub vẫn đòi quyền WRITE.
+- Chính sách: `team.json → merge` = `{ method, minApprovals, requiredChecks, approvalTtlMinutes }`. Phân biệt: quyền FCDF (ai được *yêu cầu* AI merge) ≠ quyền GitHub (ai *có thể* merge) — bảo vệ nhánh mới là thứ GitHub cưỡng chế với mọi người.
+- Cách dùng: "Review PR #5 giúp tôi" → "Tôi đồng ý, merge PR #5 đi". Commit mới sau khi duyệt → phải duyệt lại.
+
+## 6c. Bản tin 07:30 và đồng bộ 17:00
+- Bản tin: workflow "FCDF daily" (cron `30 0 * * *` = 07:30 giờ Việt Nam). Tắt cho một người: `"briefing": false` trong `members[]`; đổi ngày: `briefing.days`; tắt hẳn: `briefing.enabled: false`. Chạy thử: Actions → FCDF daily → Run workflow (mặc định chỉ xem trước trong log).
+- Đồng bộ 17:00: mỗi thành viên tự đồng ý cài (`schedule install`; bootstrap hỏi). Xem ai đã đồng bộ: "Ai chưa đồng bộ công việc?" (`report`). Lệnh kiểm tra nhanh tùy chọn: `sync.quickCheck`. Không muốn PR nháp tự động: `sync.draftPr: false`.
+
 ## 7. Plugin và skill
 Quy trình duyệt: SKILL_REGISTRY.md. Plugin dùng chung khai báo ở `enabledPlugins` trong `.claude/settings.json`; mỗi máy cài bằng bootstrap hoặc `/plugin install <tên>@claude-plugins-official`.
 
 ## 8. Bảo trì FCDF
 - Mọi thay đổi `.claude/`, `.github/`, `scripts/development/` đi qua PR (module `framework`, rủi ro cao).
-- Test: `node --test "scripts/development/**/*.test.mjs"` (30 test, ~40 giây, không cần mạng). CI tự chạy khi framework đổi.
+- Test: `node --test "scripts/development/**/*.test.mjs"` (56 test, ~1,5 phút, không cần mạng, không đụng bộ lập lịch thật). CI tự chạy khi framework đổi.
+- Log đồng bộ 17:00 trên từng máy: `.git/fcdf/logs/sync.log` (mỗi dòng một lần chạy, có `runId`, trạng thái, lý do).
 - Chẩn đoán lỗi GitHub: `FCDF_DEBUG=1 node scripts/development/fcdf.mjs inbox --refresh` in lỗi gốc của `gh`.
 - `doctor` kiểm tra máy thành viên. Cache: `.git/fcdf/state.json` (xóa được an toàn).
 - Yêu cầu `gh` ≥ 2.106 (quan hệ blocked-by, `--mention`, `project item-edit --field`).

@@ -1,6 +1,6 @@
 name: Báo lỗi
 description: Trang/chức năng chạy sai
-labels: ["type:bug", "status:todo"]
+labels: ["type:bug", "status:backlog"]
 body:
   - type: textarea
     id: loi

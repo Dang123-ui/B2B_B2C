@@ -46,6 +46,10 @@
       {
         "matcher": "Bash",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/development/fcdf.mjs\" hook pre-bash", "timeout": 30, "onFailure": "continue" }]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/development/fcdf.mjs\" hook pre-edit", "timeout": 10 }]
       }
     ],
     "Stop": [

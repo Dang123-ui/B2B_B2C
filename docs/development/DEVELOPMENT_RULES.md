@@ -20,8 +20,9 @@ Quality gate bắt buộc không được bỏ để tiết kiệm token/thời 
 ## Git workflow
 ```
 Nhận việc (start) → đồng bộ base → nhánh/worktree riêng → làm → xem trước → người dùng nghiệm thu
-→ kiểm thử + AI review → precheck → commit → push nhánh → PR → người review + CI → merge (con người) → Done
+→ kiểm thử + AI review → precheck → commit → push nhánh → PR → người review + CI → merge (con người quyết định; AI thực thi bằng `fcdf.mjs merge` khi được yêu cầu) → Done
 ```
+Đồng bộ 17:00 (nếu đã cài lịch) có thể tự tạo commit `wip(#số): checkpoint tự động …` và PR nháp `[WIP]` trên nhánh nhiệm vụ — khi gửi review, dùng lại PR nháp đó.
 - Nhánh: `feature|fix|ui|docs/<số-issue>-<tên-ngắn>` (tự tạo bởi `fcdf.mjs start`). Base: `main`.
 - Commit: `<loại>(#<số>): <mô tả>` — loại ∈ `feat, fix, ui, docs, chore`.
 - Worktree (`start <số> --worktree`) khi cần làm song song nhiều việc hoặc chạy nhiều agent; người Non-Tech dùng nhánh thường.
@@ -33,7 +34,7 @@ Nhận việc (start) → đồng bộ base → nhánh/worktree riêng → làm 
 nhánh không được bảo vệ · thay đổi chưa commit · so với base (tụt hậu, xung đột) · file ngoài phạm vi · vùng nhạy cảm · secrets · file > 10MB.
 
 ### Tuyệt đối không
-push vào `main`/nhánh bảo vệ · force push · xóa nhánh người khác · `reset --hard`/`clean -f` tùy tiện · tự merge · tự approve · tự deploy · bypass CI/branch protection. (Guard hook chặn ở máy local; branch protection chặn trên GitHub.)
+push vào `main`/nhánh bảo vệ · force push · xóa nhánh người khác · `reset --hard`/`clean -f` tùy tiện · merge khi chưa có yêu cầu rõ ràng của người có thẩm quyền (hoặc merge bằng cách khác ngoài `fcdf.mjs merge`) · tự approve · tự deploy · bypass CI/branch protection (`--admin`). (Guard hook chặn ở máy local; branch protection chặn trên GitHub.)
 
 ## Pull Request
 - Dùng `.github/pull_request_template.md`. `Closes #số` khi hoàn thành toàn bộ AC; `Refs #số` khi một phần.

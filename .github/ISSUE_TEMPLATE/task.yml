@@ -1,6 +1,6 @@
 name: Nhiệm vụ / chức năng
 description: Giao việc hoặc đề xuất chức năng, chỉnh giao diện, tài liệu
-labels: ["status:todo"]
+labels: ["status:backlog"]
 body:
   - type: textarea
     id: mo-ta

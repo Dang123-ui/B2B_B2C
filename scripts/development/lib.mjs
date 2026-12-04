@@ -1,18 +1,22 @@
 // FCDF pure helpers (no I/O). Covered by lib.test.mjs — run: node --test scripts/development/
-export const STATUSES = ['backlog', 'todo', 'in-progress', 'blocked', 'in-review', 'changes-requested', 'approved'];
-export const STATUS_NAME = { backlog: 'Backlog', todo: 'Todo', 'in-progress': 'In Progress', blocked: 'Blocked', 'in-review': 'In Review', 'changes-requested': 'Changes Requested', approved: 'Approved', done: 'Done', cancelled: 'Cancelled' };
+// Lifecycle: Backlog → Assigned → In Progress → In Review → Approved → Done; plus Blocked, Changes Requested, Reopened, Cancelled.
+export const STATUSES = ['backlog', 'assigned', 'in-progress', 'blocked', 'in-review', 'changes-requested', 'approved', 'reopened'];
+export const STATUS_NAME = { backlog: 'Backlog', assigned: 'Assigned', 'in-progress': 'In Progress', blocked: 'Blocked', 'in-review': 'In Review', 'changes-requested': 'Changes Requested', approved: 'Approved', reopened: 'Reopened', done: 'Done', cancelled: 'Cancelled' };
 export const TYPES = ['feature', 'bug', 'ui', 'docs', 'task', 'help', 'question'];
 export const CODE_TYPES = new Set(['feature', 'bug', 'ui', 'docs']); // these need a merged PR before Done
 export const PRIORITIES = ['high', 'medium', 'low'];
 
 export const LABELS = [
-  ...STATUSES.map((s, i) => [`status:${s}`, ['C5DEF5', 'BFD4F2', 'FBCA04', 'B60205', '5319E7', 'D93F0B', '0E8A16'][i], `Trạng thái: ${STATUS_NAME[s]}`]),
+  ...STATUSES.map((s, i) => [`status:${s}`, ['C5DEF5', 'BFD4F2', 'FBCA04', 'B60205', '5319E7', 'D93F0B', '0E8A16', 'F9D0C4'][i], `Trạng thái: ${STATUS_NAME[s]}`]),
   ...TYPES.map(t => [`type:${t}`, '1D76DB', `Loại công việc: ${t}`]),
   ['priority:high', 'B60205', 'Ưu tiên cao'], ['priority:medium', 'FBCA04', 'Ưu tiên trung bình'], ['priority:low', '0E8A16', 'Ưu tiên thấp'],
   ['risk:high', 'B60205', 'Thay đổi nhạy cảm — cần Technical Lead duyệt'],
   ['scope:approved', '0E8A16', 'Technical Lead đã duyệt phạm vi (việc rủi ro cao)'],
   ['overdue', 'D93F0B', 'Quá hạn'],
+  ['fcdf:inbox', '5319E7', 'Hộp thư FUDII của một thành viên: bản tin 07:30, kết quả đồng bộ 17:00'],
 ];
+export const INBOX_LABEL = 'fcdf:inbox';
+export const inboxTitle = login => `📬 Hộp thư FUDII — @${login}`;
 
 export const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
 export const slug = (s, max = 40) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max).replace(/-+$/, '');
@@ -48,7 +52,9 @@ const names = labels => (labels || []).map(l => (typeof l === 'string' ? l : l.n
 export const labelValue = (labels, prefix) => (names(labels).find(n => n.startsWith(prefix + ':')) || '').slice(prefix.length + 1) || null;
 export function statusOf(issue) {
   if (String(issue.state).toUpperCase() === 'CLOSED') return String(issue.stateReason).toUpperCase() === 'NOT_PLANNED' ? 'cancelled' : 'done';
-  return labelValue(issue.labels, 'status') || 'todo';
+  const s = labelValue(issue.labels, 'status');
+  if (s === 'todo') return 'assigned'; // label name before the lifecycle was standardised
+  return s || ((issue.assignees || []).length ? 'assigned' : 'backlog');
 }
 export const statusLabelsToRemove = (labels, keep) => names(labels).filter(n => n.startsWith('status:') && n !== `status:${keep}`);
 export const nodes = x => (Array.isArray(x) ? x : x?.nodes || []);
@@ -201,7 +207,7 @@ function gitPolicy(a, ctx) {
 
 function ghPolicy(a) {
   const [g, s] = a, rest = a.slice(2).join(' ');
-  if (g === 'pr' && s === 'merge') return deny('Không tự merge Pull Request. Người review/Technical Lead sẽ merge.');
+  if (g === 'pr' && s === 'merge') return deny('Không merge trực tiếp bằng gh. Chỉ khi người có thẩm quyền yêu cầu rõ ràng: node scripts/development/fcdf.mjs merge <số> (kiểm tra quyền, review, CI, xung đột và đúng commit đã được duyệt).');
   if (g === 'pr' && s === 'review' && /(^|\s)(--approve|-a)(\s|$)/.test(rest)) return deny('AI không approve Pull Request — cần con người phê duyệt.');
   if (g === 'repo' && ['delete', 'edit', 'archive', 'rename', 'transfer'].includes(s)) return deny('Không thay đổi cấu hình/repo. Việc này thuộc Technical Lead.');
   if (g === 'secret' || g === 'variable' && ['set', 'delete'].includes(s)) return deny('Không đọc/ghi secrets từ Claude.');
@@ -231,6 +237,7 @@ const DEPLOY = [
 
 export function classifyBash(command, ctx = {}) {
   const raw = String(command ?? '');
+  if (/fcdf[\\/]+approvals/i.test(raw)) return deny('Phê duyệt merge chỉ được ghi từ lời nhắn của chính người dùng (hook), không sửa bằng lệnh.');
   const segments = raw.replace(/["']/g, ' ').split(/&&|\|\||;|\||\n|\$\(|`|\(|\)/);
   let result = ALLOW;
   for (const seg of segments) {
@@ -248,4 +255,90 @@ export function classifyBash(command, ctx = {}) {
     if (r.decision !== 'allow') result = r;
   }
   return result;
+}
+
+// Write/Edit tools: files inside .git (incl. FCDF state and merge approvals) are never edited by the agent.
+export function classifyEdit(file) {
+  return /(^|[\\/])\.git([\\/]|$)/.test(String(file ?? '')) ? deny('Không sửa trực tiếp dữ liệu trong .git (kể cả trạng thái/phê duyệt của FCDF).') : ALLOW;
+}
+
+// ---- Merge approval: only the user's own prompt text counts (UserPromptSubmit hook) ----
+// "đồng ý, merge PR #5 đi" → { pr: 5 } · "ok"/"đồng ý" right after the agent presented a PR → { affirm: true } · questions/negations → null
+export function parseMergeApproval(prompt) {
+  const raw = String(prompt ?? '').toLowerCase().normalize('NFC').trim();
+  if (!raw || raw.length > 300 || raw.includes('?')) return null;
+  if (/(không|đừng|chưa|cấm|khoan|hoãn|ngừng|dừng|don'?t|do not|not|never)\s+(?:\S+\s+){0,3}merge/.test(raw)) return null;
+  const m = raw.match(/\bmerge\b\D{0,30}?#\s*(\d+)/) || raw.match(/\bmerge\b\s+(?:pr|pull request)\s*(\d+)/) || raw.match(/(?:pr|pull request)\s*#?(\d+)\D{0,30}\bmerge\b/);
+  if (m) return { pr: Number(m[1]) };
+  if (/^(?:ok|oke|okay|yes|có|được|đồng ý|tôi đồng ý|xác nhận|merge đi|merge luôn)(?:[\s,.!]+(?:đi|luôn|nhé|nha|ạ|merge đi|merge luôn))*[\s,.!]*$/.test(raw)) return { affirm: true };
+  return null;
+}
+
+// ---- Daily auto-sync helpers ----
+const GENERATED = [/(^|\/)(node_modules|dist|build|out|\.next|\.nuxt|coverage|__pycache__|\.pytest_cache|\.turbo|\.cache|\.playwright-mcp|\.playwright-cli)\//, /\.(log|tmp|pyc)$/i, /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i];
+export const isGenerated = f => GENERATED.some(r => r.test(String(f).replace(/\\/g, '/')));
+// Most recent scheduled slot (YYYY-MM-DD) for a daily HH:MM in the given local date/time.
+export function lastSlot(dateStr, timeStr, slot = '17:00') {
+  if (timeStr >= slot) return dateStr;
+  const d = new Date(dateStr + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+// ---- Local scheduler definitions (Windows Task Scheduler / macOS launchd / Linux systemd user timer) ----
+const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const RETRY_HOURS = 6; // 17:00 + retries every hour until 22:00 if the machine was offline; each run is a no-op once today's sync is done
+// Runs as the logged-on user (InteractiveToken): uses that user's gh keyring login; no password or token is stored.
+export function windowsTaskXml({ node, script, cwd, time = '17:00', user }) {
+  return `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>FUDII: đồng bộ công việc lúc ${xml(time)} (FCDF). Gỡ: node scripts/development/fcdf.mjs schedule uninstall</Description></RegistrationInfo>
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>2026-01-01T${xml(time)}:00</StartBoundary>
+      <Repetition><Interval>PT1H</Interval><Duration>PT${RETRY_HOURS}H</Duration><StopAtDurationEnd>false</StopAtDurationEnd></Repetition>
+      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
+    </CalendarTrigger>
+    <LogonTrigger><Delay>PT5M</Delay><UserId>${xml(user)}</UserId></LogonTrigger>
+  </Triggers>
+  <Principals><Principal id="Author"><UserId>${xml(user)}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <ExecutionTimeLimit>PT30M</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author"><Exec><Command>${xml(node)}</Command><Arguments>"${xml(script)}" sync --scheduled</Arguments><WorkingDirectory>${xml(cwd)}</WorkingDirectory></Exec></Actions>
+</Task>
+`;
+}
+export function launchdPlist({ label, node, script, cwd, time = '17:00', log }) {
+  const [h, m] = time.split(':').map(Number);
+  const slots = Array.from({ length: RETRY_HOURS }, (_, i) => `    <dict><key>Hour</key><integer>${(h + i) % 24}</integer><key>Minute</key><integer>${m}</integer></dict>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${xml(label)}</string>
+  <key>ProgramArguments</key><array><string>${xml(node)}</string><string>${xml(script)}</string><string>sync</string><string>--scheduled</string></array>
+  <key>WorkingDirectory</key><string>${xml(cwd)}</string>
+  <key>StartCalendarInterval</key>
+  <array>
+${slots}
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>${xml(log)}</string>
+  <key>StandardErrorPath</key><string>${xml(log)}</string>
+</dict>
+</plist>
+`;
+}
+export function systemdUnits({ name, node, script, cwd, time = '17:00' }) {
+  const [h, m] = time.split(':').map(Number), hours = Array.from({ length: RETRY_HOURS }, (_, i) => (h + i) % 24).join(',');
+  const q = s => `"${String(s).replace(/(["\\])/g, '\\$1')}"`;
+  return {
+    service: `[Unit]\nDescription=FUDII auto sync (FCDF)\n\n[Service]\nType=oneshot\nWorkingDirectory=${cwd}\nExecStart=${q(node)} ${q(script)} sync --scheduled\n`,
+    timer: `[Unit]\nDescription=FUDII auto sync ${time} (FCDF)\n\n[Timer]\nOnCalendar=*-*-* ${hours}:${String(m).padStart(2, '0')}:00\nOnBootSec=5min\nPersistent=true\nUnit=${name}.service\n\n[Install]\nWantedBy=timers.target\n`,
+  };
 }

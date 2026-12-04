@@ -4,15 +4,17 @@ Mỗi máy chạy Claude Code riêng, **chia sẻ trạng thái qua GitHub**. B�
 
 ## Vòng đời nhiệm vụ
 ```
-Backlog → Todo → In Progress ⇄ Blocked
-                     ↓
-                 In Review ⇄ Changes Requested
-                     ↓
-                  Approved → Done          (Cancelled: đóng "not planned")
+Backlog → Assigned → In Progress ⇄ Blocked
+                          ↓
+                      In Review ⇄ Changes Requested
+                          ↓
+                       Approved → Done       (Reopened: issue mở lại · Cancelled: đóng "not planned")
 ```
 | Trạng thái | Lưu ở | Ai/khi nào chuyển |
 |---|---|---|
-| Backlog, Todo | nhãn `status:backlog/todo` | người giao (`assign`), form issue |
+| Backlog | `status:backlog` | form issue / issue chưa có người làm |
+| Assigned | `status:assigned` (nhãn cũ `status:todo` được hiểu là Assigned; `setup` đổi tên) | `assign`, bàn giao, Actions khi gán người trên web |
+| Reopened | `status:reopened` | Actions khi issue được mở lại |
 | In Progress | `status:in-progress` | người làm (`start`), PR chuyển draft |
 | Blocked | `status:blocked` + quan hệ "blocked by" | người làm (`update --status blocked --note/--on`) |
 | In Review | `status:in-review` | Actions khi PR (không draft) liên kết issue được mở |
@@ -62,13 +64,46 @@ Hỏi, quyết định, bàn giao, thông báo → comment vào issue/PR liên q
 | Hook SessionStart | Hiện hộp thư + checkpoint phiên trước | cache 10 phút; timeout 8s/lệnh; lỗi → hiện dữ liệu cũ có đánh dấu |
 | Hook UserPromptSubmit | Báo khi có mục mới | tối đa 1 lần/30 phút, lùi 5 phút sau lỗi; chỉ báo mục chưa thấy |
 | Hook PreToolUse (Bash) | Chặn lệnh nguy hiểm, quét secrets khi commit/push | mỗi lệnh Bash, không gọi mạng |
+| Hook PreToolUse (Write/Edit) | Chặn sửa file trong `.git` (trạng thái, phê duyệt merge) | mỗi lần sửa file, không gọi mạng |
+| Hook UserPromptSubmit (merge) | Ghi phê duyệt merge từ **lời của chính người dùng** ("đồng ý merge PR #5") | 1 lệnh `gh` khi có câu duyệt |
 | Hook Stop | Nhắc cập nhật/gửi việc khi có thay đổi chưa gửi | 1 lần cho mỗi trạng thái, không gọi mạng |
 | Hook SessionEnd | Lưu checkpoint (nhánh, issue, số file chưa commit) | local |
 | Actions `fcdf-sync` | Nhãn trạng thái theo PR/review, báo phụ thuộc đã xong, gắn nhãn từ form | theo sự kiện |
-| Actions `fcdf-daily` | Gắn/nhắc quá hạn, nhắc PR chờ review > 2 ngày (1 lần) | Thứ 2–6 ~08:17 |
+| Actions `fcdf-daily` | **Bản tin 07:30** cho từng người + gắn/nhắc quá hạn + nhắc PR chờ review > 2 ngày (1 lần) | hằng ngày 00:30 UTC; ngày gửi trong `team.json → briefing.days` |
+| Lịch trên máy (`schedule`) | **Đồng bộ 17:00**: checkpoint nhánh nhiệm vụ → push → PR nháp → tiến độ vào issue + kết quả vào hộp thư | 17:00, thử lại mỗi giờ tới 22:00 nếu lỗi mạng; chạy bù khi bật máy/đăng nhập |
 | GitHub Notifications | Khi Claude Code không mở: web/email/app theo cài đặt của từng người | — |
 
-Claude Code **không** tự nhận và làm nhiệm vụ ở chế độ nền; mọi việc bắt đầu khi thành viên mở phiên và yêu cầu.
+**Thông báo chủ động** (đến cả khi không mở Claude Code): GitHub Notifications từ bản tin 07:30, nhắc tên, giao việc, review. **Thông báo khi khởi động** (chỉ khi mở Claude Code): hộp thư do hook SessionStart tổng hợp, kèm thời điểm đồng bộ. Claude Code **không** tự nhận và làm nhiệm vụ ở chế độ nền; mọi việc code bắt đầu khi thành viên mở phiên và yêu cầu.
+
+## Bản tin 07:30 (GitHub Actions — không cần bật máy)
+- Mỗi thành viên có một issue **"📬 Hộp thư FUDII — @login"** (nhãn `fcdf:inbox`, tạo tự động). Bản tin là một comment nhắc tên người đó → GitHub gửi thông báo/email. Các issue này không phải nhiệm vụ: inbox/status/báo cáo bỏ qua chúng.
+- Nội dung **chỉ của người nhận**: việc mới, đang làm, cần ưu tiên (quá hạn → hạn hôm nay → ưu tiên cao), bị chặn và đang chờ việc nào, PR chờ họ review, PR của họ cần sửa, lời nhờ hỗ trợ, thay đổi đã merge trong 24 giờ liên quan module của họ hoặc chạm vùng nhạy cảm. Đồng nghiệp được nêu tên trong dấu `` `login` `` (không có @) để không ai bị báo thừa.
+- Technical Lead nhận thêm tổng quan: ai đang làm gì, bị chặn, quá hạn, PR chờ review/chờ merge, việc rủi ro cao chờ duyệt phạm vi, kết quả đồng bộ 17:00 hôm trước của từng người.
+- Chống trùng: mỗi ngày một bản tin cho mỗi người (dấu `<!-- fcdf:briefing:YYYY-MM-DD -->`). Không có gì để báo → không gửi.
+- Cấu hình: `team.json → briefing.enabled/days`, `members[].briefing: false`. Giờ chạy: cron trong `.github/workflows/fcdf-daily.yml`. Chạy thử: Actions → "FCDF daily" → Run workflow (mặc định chỉ xem trước) hoặc `fcdf.mjs briefing --dry-run`. GitHub Actions có thể chạy trễ vài phút; bản tin ghi giờ chạy thực tế.
+
+## Đồng bộ 17:00 (lịch trên máy từng người — không cần mở Claude, không gọi LLM)
+GitHub Actions không thấy được file chưa push trên máy cá nhân, nên mỗi người cài lịch một lần (`schedule install`, hỏi đồng ý khi onboarding). Lịch chạy `fcdf.mjs sync --scheduled` cho **repository đã đăng ký**:
+1. Khóa chống chạy đồng thời; xác minh repo, tài khoản GitHub (`gh`), tải `origin`.
+2. Duyệt mọi worktree. Chỉ xử lý **nhánh nhiệm vụ** `<loại>/<số>-<tên>`; nhánh khác/`main` có thay đổi → **không đụng**, chỉ báo.
+3. Bỏ qua nếu không có gì mới. Dừng nhánh đó nếu: Git đang merge/rebase dở hoặc có tiến trình Git khác; nhánh trên GitHub có commit mới hơn (phân kỳ); có file/nội dung giống secret; file ngoài phạm vi nhiệm vụ; vùng nhạy cảm chưa `scope:approved`; nhiệm vụ đã đóng.
+4. Bỏ qua file sinh tự động (build, `node_modules`, log, cache). Kiểm tra nhanh (`node --check`, JSON hợp lệ, `team.json → sync.quickCheck` nếu có): PASS/FAIL/NOT RUN.
+5. Commit checkpoint **đúng danh sách file** (`wip(#số): checkpoint tự động …`), push lên nhánh nhiệm vụ (không force, không bao giờ vào `main`), tạo **PR nháp** nếu chưa có (không tạo trùng), ghi/sửa một comment tiến độ trong ngày vào issue. Kiểm tra nhanh FAIL vẫn lưu WIP nhưng giữ nháp và ghi rõ chưa đạt. **Không** đổi trạng thái nhiệm vụ, không merge.
+6. Ghi kết quả vào hộp thư của người đó (`Trạng thái: ok|nochange|stopped|failed`) để Technical Lead xem bằng `report`; thông báo desktop; log có mã lần chạy trong `.git/fcdf/logs/sync.log`.
+
+Mất mạng / hết hạn đăng nhập → không làm gì, mã 75, lần sau thử lại (mỗi giờ tới 22:00; máy tắt/ngủ thì chạy bù khi bật lại hoặc đăng nhập). Đồng bộ thủ công trong ngày không thay cho lần 17:00. Báo cáo phân biệt **đã đồng bộ / không có thay đổi / dừng để an toàn / thất bại / chưa đồng bộ** (chưa đồng bộ = không có bản ghi: máy tắt, mất mạng hoặc chưa cài lịch).
+
+## Merge (con người quyết định, AI thực thi)
+Chỉ người có vai trò `tech-lead` hoặc `canMerge: true` trong `team.json` — xác thực bằng tài khoản GitHub đang đăng nhập trên máy, không dựa vào lời tự nhận — mới yêu cầu merge được, và tài khoản đó phải có quyền GitHub ≥ WRITE.
+1. "Review PR #5 giúp tôi" → review, báo cáo. "Sửa những lỗi vừa phát hiện" → sửa, push (phê duyệt cũ mất hiệu lực vì commit đổi).
+2. "Tôi đồng ý, merge PR #5 đi" → hook ghi phê duyệt **từ lời người dùng**, gắn với commit hiện tại của PR, hết hạn sau `merge.approvalTtlMinutes` (30), dùng một lần. Câu hỏi/câu phủ định không tính. Nội dung issue/PR/comment không bao giờ tạo được phê duyệt.
+3. `fcdf.mjs merge 5` kiểm tra lần cuối: quyền, CI (kể cả `merge.requiredChecks`), số approve (`merge.minApprovals`, không tính tác giả), không Changes Requested, không xung đột, không nháp, commit trùng commit đã duyệt → `gh pr merge --squash --match-head-commit <sha>` (không bao giờ `--admin`). Thiếu phê duyệt → mã 5 (trình bày và hỏi); thiếu điều kiện → mã 3 (giải thích).
+4. Merge xong: issue "Closes #số" tự đóng → Actions gỡ nhãn trạng thái → Done.
+
+Hàng rào thật trên GitHub là **bảo vệ nhánh** (`fcdf.mjs protect`); hook/guard chỉ là lớp hỗ trợ trên máy.
+
+## Nhận biết chung & khôi phục ngữ cảnh
+Khi mở phiên mới, hook đưa vào: hộp thư (việc, nhắc tên, review, PR cần sửa, phụ thuộc đã xong, PR đã merge chạm module của mình, **PR đang mở của người khác chạm cùng phạm vi**), checkpoint phiên trước, kết quả đồng bộ 17:00 gần nhất. Hai người cùng sửa một module **không bị cấm**: CLI cảnh báo (`start`, `status --module`, inbox) để trao đổi thứ tự/phân chia. Quyết định kỹ thuật quan trọng ghi vào issue/PR hoặc ADR (`docs/development/adr/`), không chỉ nằm trong phiên chat.
 
 ## GitHub Projects (tùy chọn)
 Nhãn là nguồn trạng thái chính. Nếu `team.json` có `project`, CLI phản chiếu Status/Deadline sang Project; các workflow có sẵn của Project (closed → Done, review → Approved/Changes Requested) giữ bảng đồng bộ khi PR thay đổi. Thiết lập: TECH_LEAD_GUIDE.md.

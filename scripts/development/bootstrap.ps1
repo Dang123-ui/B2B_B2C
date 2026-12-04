@@ -66,6 +66,9 @@ if ((Test-Path ".env.example") -and -not (Test-Path ".env")) { Run "Tạo .env t
 # 7. Kiểm tra môi trường + xem việc được giao
 if ((Has "node") -and (Test-Path "scripts/development/fcdf.mjs")) {
   node scripts/development/fcdf.mjs doctor
+  # 8. Lịch đồng bộ 17:00 trên máy này — chỉ cài khi đồng ý; gỡ bất cứ lúc nào: node scripts/development/fcdf.mjs schedule uninstall
+  if ($DryRun) { node scripts/development/fcdf.mjs schedule install --dry-run }
+  elseif (Ask "Bật đồng bộ tự động 17:00 hằng ngày? (lưu công việc dở dang lên nhánh riêng của bạn trên GitHub, không đụng bản chính, không merge)") { node scripts/development/fcdf.mjs schedule install }
   if (-not $DryRun) { node scripts/development/fcdf.mjs inbox }
 }
 Say "Xong. Mở thư mục dự án trong VS Code, mở Claude Code và nói: 'Tôi có nhiệm vụ mới không?'"
