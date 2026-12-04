@@ -1,0 +1,7 @@
+# Cập nhật GitHub Actions đã ghim SHA. Thêm hệ sinh thái npm/pip khi dự án có package.json/requirements.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

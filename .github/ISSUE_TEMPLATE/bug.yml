@@ -1,0 +1,41 @@
+name: Báo lỗi
+description: Trang/chức năng chạy sai
+labels: ["type:bug", "status:backlog"]
+body:
+  - type: textarea
+    id: loi
+    attributes:
+      label: Lỗi gì?
+      description: Bạn thấy gì, và lẽ ra phải thấy gì.
+    validations:
+      required: true
+  - type: textarea
+    id: tai-hien
+    attributes:
+      label: Các bước làm lại lỗi
+      value: "1. Mở trang ...\n2. Bấm ...\n3. Thấy ..."
+    validations:
+      required: true
+  - type: textarea
+    id: anh
+    attributes:
+      label: Ảnh chụp / video
+      description: Kéo thả ảnh vào đây. Che thông tin cá nhân của khách hàng.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - chưa rõ
+        - management-os
+        - account-dashboards
+        - landing
+        - framework
+  - type: dropdown
+    id: uu-tien
+    attributes:
+      label: Mức ưu tiên
+      options:
+        - Trung bình
+        - Cao
+        - Thấp

@@ -1,0 +1,49 @@
+# FCDF: hằng ngày lúc 07:30 giờ Việt Nam (00:30 UTC) — bản tin cá nhân cho từng thành viên (issue "📬 Hộp thư FUDII — @login"),
+# gắn nhãn/nhắc việc quá hạn, nhắc PR chờ review > 2 ngày. Ngày gửi và bật/tắt theo thành viên: .github/fcdf/team.json (briefing).
+# GitHub Actions có thể chạy trễ vài phút khi tải cao; bản tin ghi giờ chạy thực tế. Chống gửi trùng trong cùng ngày.
+name: FCDF daily
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Chỉ xem trước bản tin trong log, không gửi"
+        type: boolean
+        default: true
+      member:
+        description: "Chỉ chạy cho một login (để trống = tất cả)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: fcdf-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts/development
+            .github/fcdf
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: |
+          if [ ! -f scripts/development/fcdf.mjs ]; then echo "Nhánh mặc định chưa có FCDF — SKIPPED"; exit 0; fi
+          if [ "$FCDF_DRY_RUN" = "true" ]; then node scripts/development/fcdf.mjs briefing --dry-run --force; else node scripts/development/fcdf.mjs ci daily; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FCDF_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          FCDF_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.member || '' }}

@@ -1,0 +1,24 @@
+# Sinh tự động: node scripts/development/fcdf.mjs codeowners --write (nguồn: .github/fcdf/team.json)
+# Dòng sau ghi đè dòng trước. Cần bật "Require review from Code Owners" trong branch protection để có hiệu lực bắt buộc.
+* @Dang123-ui
+/.claude/ @Dang123-ui
+/.github/ @Dang123-ui
+/scripts/development/ @Dang123-ui
+/.github/workflows/ @Dang123-ui
+/.github/CODEOWNERS @Dang123-ui
+/.github/fcdf/ @Dang123-ui
+/.claude/settings.json @Dang123-ui
+/scripts/development/ @Dang123-ui
+**/.env* @Dang123-ui
+**/auth/** @Dang123-ui
+**/permissions/** @Dang123-ui
+**/migrations/** @Dang123-ui
+**/alembic/** @Dang123-ui
+**/*commission* @Dang123-ui
+**/*hoa-hong* @Dang123-ui
+**/integrations/** @Dang123-ui
+**/docker-compose*.yml @Dang123-ui
+**/Dockerfile @Dang123-ui
+/nginx/ @Dang123-ui
+/infra/ @Dang123-ui
+/deploy/ @Dang123-ui

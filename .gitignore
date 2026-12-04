@@ -1,0 +1,22 @@
+# Cấu hình cá nhân & cache Claude Code (không commit)
+.claude/settings.local.json
+.claude/fcdf-cache/
+.claude/worktrees/
+.claude/agent-memory-local/
+
+# Secrets — chỉ commit file mẫu
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Công cụ / hệ điều hành
+node_modules/
+.playwright-cli/
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
