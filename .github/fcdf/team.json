@@ -5,7 +5,9 @@
   "cacheTtlMinutes": 10,
   "promptCheckMinutes": 30,
   "project": null,
-  "members": [],
+  "members": [
+    { "login": "Dang123-ui", "name": "Dang123-ui", "aliases": [], "role": "tech-lead", "modules": [] }
+  ],
   "modules": {
     "management-os": { "description": "FUDII OS v6 - workspace quản trị và cộng tác viên (prototype HTML)", "paths": ["b2b/Management.html"], "owners": [], "risk": "medium" },
     "account-dashboards": { "description": "Trang tài khoản FOOD2BIZ theo 12 ngành (prototype HTML)", "paths": ["b2b/TaiKhoan_*.html"], "owners": [], "risk": "medium" },
