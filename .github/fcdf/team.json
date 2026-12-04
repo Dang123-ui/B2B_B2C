@@ -1,0 +1,21 @@
+{
+  "$comment": "FCDF Team Registry. Technical Lead cập nhật qua Pull Request. Ý nghĩa từng trường: docs/development/TECH_LEAD_GUIDE.md#team-registry",
+  "baseBranch": "main",
+  "protectedBranches": ["main", "master", "develop", "release/*", "production"],
+  "cacheTtlMinutes": 10,
+  "promptCheckMinutes": 30,
+  "project": null,
+  "members": [],
+  "modules": {
+    "management-os": { "description": "FUDII OS v6 - workspace quản trị và cộng tác viên (prototype HTML)", "paths": ["b2b/Management.html"], "owners": [], "risk": "medium" },
+    "account-dashboards": { "description": "Trang tài khoản FOOD2BIZ theo 12 ngành (prototype HTML)", "paths": ["b2b/TaiKhoan_*.html"], "owners": [], "risk": "medium" },
+    "landing": { "description": "Website/landing FUDII - FOOD2BIZ (prototype HTML)", "paths": ["b2b/Langding_page*.html"], "owners": [], "risk": "low" },
+    "docs": { "description": "Tài liệu dự án và tri thức chung", "paths": ["docs/", "CLAUDE.md"], "owners": [], "risk": "low" },
+    "framework": { "description": "FCDF: skills, agents, hooks, scripts, CI, quyền hạn", "paths": [".claude/", ".github/", "scripts/development/"], "owners": [], "risk": "high" }
+  },
+  "sensitivePaths": [
+    ".github/workflows/", ".github/CODEOWNERS", ".github/fcdf/", ".claude/settings.json", "scripts/development/",
+    "**/.env*", "**/auth/**", "**/permissions/**", "**/migrations/**", "**/alembic/**",
+    "**/*commission*", "**/*hoa-hong*", "**/integrations/**", "**/docker-compose*.yml", "**/Dockerfile", "nginx/", "infra/", "deploy/"
+  ]
+}

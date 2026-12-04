@@ -1,0 +1,40 @@
+# FCDF: đồng bộ trạng thái issue theo sự kiện PR/review/đóng issue, báo khi phụ thuộc đã xong.
+# Chạy code của nhánh mặc định (đáng tin), không chạy code từ PR.
+name: FCDF sync
+
+on:
+  issues:
+    types: [opened, closed]
+  pull_request:
+    types: [opened, reopened, ready_for_review, edited, converted_to_draft, closed]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: fcdf-sync-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts/development
+            .github/fcdf
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node scripts/development/fcdf.mjs ci sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

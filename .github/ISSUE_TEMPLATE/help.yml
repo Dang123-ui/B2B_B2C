@@ -1,0 +1,21 @@
+name: Nhờ hỗ trợ / hỏi đáp
+description: Cần đồng đội giúp, hỏi quy tắc nghiệp vụ, cần API từ nhóm khác
+labels: ["type:help", "status:todo"]
+body:
+  - type: textarea
+    id: can-gi
+    attributes:
+      label: Bạn cần gì?
+      description: "Nhắc tên người cần hỏi bằng @username nếu biết."
+    validations:
+      required: true
+  - type: input
+    id: lien-quan
+    attributes:
+      label: Liên quan đến nhiệm vụ
+      description: "Ví dụ: #108"
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+      description: Cần trước ngày nào (nếu có).

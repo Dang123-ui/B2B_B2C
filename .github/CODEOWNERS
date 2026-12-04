@@ -1,0 +1,2 @@
+# Sinh tự động: node scripts/development/fcdf.mjs codeowners --write (nguồn: .github/fcdf/team.json)
+# Dòng sau ghi đè dòng trước. Cần bật "Require review from Code Owners" trong branch protection để có hiệu lực bắt buộc.

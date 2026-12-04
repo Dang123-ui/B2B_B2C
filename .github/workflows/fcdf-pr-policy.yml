@@ -1,0 +1,68 @@
+# FCDF: kiểm tra chính sách cho mọi PR — liên kết nhiệm vụ, secrets, vùng nhạy cảm (gắn risk:high + nhắc Technical Lead).
+# Chính sách (script + team.json) lấy từ nhánh đích (đáng tin); code PR chỉ được đọc, không được thực thi ở job có quyền ghi.
+name: FCDF PR policy
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    if: github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout PR (chỉ để đọc diff)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          fetch-depth: 0
+      - name: Checkout chính sách từ nhánh đích
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trusted
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: |
+            scripts/development
+            .github/fcdf
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Policy check
+        # Lần thiết lập đầu: nhánh đích chưa có FCDF thì chưa có chính sách để chạy (PR không thể tự gây ra trường hợp này).
+        run: |
+          if [ ! -f trusted/scripts/development/fcdf.mjs ]; then echo "Nhánh đích chưa có FCDF (PR thiết lập đầu tiên) — SKIPPED"; exit 0; fi
+          node trusted/scripts/development/fcdf.mjs ci policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FCDF_ROOT: pr
+
+  framework-tests:
+    # Chạy test của chính FCDF khi PR sửa framework. Job này chỉ có quyền đọc.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Self-tests
+        run: |
+          git config --global user.name ci && git config --global user.email ci@example.invalid
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(scripts/development/|\.github/fcdf/|\.claude/)'; then
+            node --test "scripts/development/**/*.test.mjs"
+          else
+            echo "Framework không đổi — SKIPPED"
+          fi
