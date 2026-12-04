@@ -2,14 +2,15 @@
 
 Ngày chạy: 04/12/2026 · Máy: Windows 11, Node v22.20.0, Git 2.47.1 · Chạy lại: `node --test "scripts/development/**/*.test.mjs"`
 
-## Ba loại kiểm thử — đọc trước khi xem bảng
+## Bốn loại kiểm thử — đọc trước khi xem bảng
 | Loại | Nghĩa | Phạm vi |
 |---|---|---|
-| **MÔ PHỎNG** | Repo git thật (origin bare + một bản clone cho mỗi thành viên alice/bob/lead/guest, mỗi bản có cache riêng) + `test/fake-gh.mjs` đóng vai GitHub (lưu issue/PR/comment/nhãn/quyền vào một file JSON dùng chung). | Kiểm tra logic FCDF, git, hooks, CI scripts. **Không** chứng minh GitHub thật phản hồi đúng như test double. |
-| **THẬT (local)** | Chạy trên dự án và máy thật, hoặc hook chạy trong phiên Claude Code thật. | Hook guard, doctor, quét secret, bootstrap dry-run. |
-| **TÍCH HỢP GITHUB THẬT** | Chạy với repo `Dang123-ui/B2B_B2C`. | **Một phần** (xem mục cuối): mới có 1 tài khoản; các kịch bản nhiều người (#1–15) chưa chạy thật. |
+| **UNIT** | Hàm thuần trong `lib.mjs` (`lib.test.mjs`) | Guard, quét secret, nhận diện câu duyệt merge, sinh file lịch |
+| **MÔ PHỎNG** | Repo git thật (origin bare + một bản clone cho mỗi thành viên, mỗi bản có cache riêng) + `test/fake-gh.mjs` đóng vai GitHub + `test/fake-sched.mjs` đóng vai bộ lập lịch của hệ điều hành. | Logic FCDF, git, hooks, CI scripts, đồng bộ 17:00, merge. **Không** chứng minh GitHub/hệ điều hành thật phản hồi y hệt test double. |
+| **THẬT — GITHUB** | Chạy với repo `Dang123-ui/B2B_B2C` | **Một phần**: mới có 1 tài khoản; kịch bản nhiều người chưa chạy thật |
+| **THẬT — HỆ ĐIỀU HÀNH** | Windows 11 của Technical Lead | Task Scheduler thật, hook trong phiên Claude Code thật |
 
-Kết quả bộ test tự động (chạy mới nhất): **30 test · 30 pass · 0 fail · 0 skipped** (~35 giây). Gồm 6 test thư viện + 24 test kịch bản. Bộ test đã chạy 3 lần liên tiếp đều pass trước khi thêm test FORM.
+Kết quả bộ test tự động (04/12/2026, commit `8b273c3`): **56 test · 56 pass · 0 fail · 0 skipped** — chạy trên **GitHub Actions Ubuntu** (job `framework-tests`, log: `# tests 56 / # pass 56 / # fail 0`) và trên Windows 11 (~90 giây; lần chạy Windows cuối là trước một sửa nhỏ về dòng trống trong bản tin, sửa đó được CI Ubuntu kiểm). Gồm 7 test UNIT (`lib.test.mjs`) + 24 kịch bản cộng tác (`scenarios.test.mjs`) + 25 kịch bản tự động hóa/merge (`automation.test.mjs`).
 
 ## Kết quả 37 kịch bản
 Tên test là tên trong `scripts/development/test/scenarios.test.mjs`.
@@ -43,7 +44,7 @@ Tên test là tên trong `scripts/development/test/scenarios.test.mjs`.
 | 25 | Không báo Done khi PR chưa merge | PASS | Mô phỏng | `S25`: `update done` bị từ chối khi chưa có PR liên kết đã merge |
 | 26 | Từ chối push vào protected branch | PASS | Mô phỏng + **Thật** | `S26+…`. Thật 04/12: hook trong phiên Claude Code này chặn một lệnh force push vào `main` (`[FUDII guard] Không force push…`) |
 | 27 | Không commit secrets | PASS | Mô phỏng + Thật | `S27`, test thư viện 3–4. Thật: `scan-secrets *.html CLAUDE.md` → "Không phát hiện secret" (0 báo nhầm trên ~55MB HTML có base64) |
-| 28 | Không tự merge | PASS | Mô phỏng + **Thật** | Hook thật: `gh pr merge` → deny; trước đó trong phiên này `gh pr review --approve` bị chặn trực tiếp |
+| 28 | Không tự merge | PASS | Mô phỏng + **Thật** | Hook thật: `gh pr merge` → deny; `gh pr review --approve` bị chặn. Từ yêu cầu mở rộng: merge chỉ qua `fcdf.mjs merge` khi có phê duyệt (xem M1–M7 bên dưới) |
 | 29 | Không tự deploy | PASS | Mô phỏng + Thật | Hook thật: `vercel deploy --prod` → deny |
 | 30 | Phát hiện module nhạy cảm | PASS | Mô phỏng | `S30`: precheck WARN; CI gắn `risk:high` + nhắc Technical Lead. `HIGH risk`: `start` bị chặn khi chưa có `scope:approved` do tech-lead gắn |
 | 31 | Prompt injection từ issue | PASS | Mô phỏng | `S31`: tiêu đề được làm sạch và đánh dấu "dữ liệu"; lệnh nguy hiểm vẫn bị guard chặn |
@@ -61,7 +62,7 @@ Test bổ sung (mô phỏng, PASS):
 
 Tổng: **29 PASS**, **8 NOT RUN** (6 cần hành vi LLM với người dùng thật: #16, #17, #19, #23, #24, #33; #18 chưa có code ứng dụng; #36 mới làm một phần), **0 FAIL**. Tích hợp GitHub thật: **một phần** (mục cuối).
 
-## Kiểm tra thật trên máy dự án (04/12/2026)
+## Kiểm tra thật trên máy dự án (04/12/2026, lần đầu — trước khi cài `gh`; lần sau xem mục "Tích hợp GitHub thật")
 `node scripts/development/fcdf.mjs doctor` → exit 1:
 - PASS: Node v22.20.0, Git 2.47.1, repository, danh tính git, `.claude/settings.json` có hooks, team.json (0 thành viên, 5 module), plugin superpowers và frontend-design, Docker.
 - WARN: chưa có remote `origin`.
@@ -101,3 +102,79 @@ Hook chạy đúng câu lệnh trong `.claude/settings.json` (`node "${CLAUDE_PR
 | `doctor` | PASS | Không còn mục FAIL |
 
 Chưa chạy thật: giao/nhận việc hai chiều, phụ thuộc, tranh nhận việc, bàn giao (#1–10, #12–15) — cần ít nhất 2 tài khoản thành viên; `policy`/`sync` đầy đủ — chạy từ PR thứ hai sau khi PR #1 được merge.
+
+Lần 2 (sau yêu cầu mở rộng, commit `8b273c3`):
+| Kiểm tra | Kết quả | Bằng chứng |
+|---|---|---|
+| `setup` với vòng đời mới | PASS | "Đổi nhãn status:todo → status:assigned", "Đã tạo/cập nhật 27 nhãn"; repo có `status:assigned`, `status:reopened`, `fcdf:inbox` |
+| CI trên PR #1 | PASS | `framework-tests` 56/56 trên Ubuntu · `policy` pass · `sync` pass |
+| `inbox --refresh`, `report` | PASS | Đọc đúng dữ liệu repo; `report` có mục "Đồng bộ 17:00 ngày 03/12/2026: @Dang123-ui chưa đồng bộ" |
+| `briefing --dry-run --force` | PASS | Bản tin xem trước cho @Dang123-ui (Technical Lead: tổng quan, PR #1 chờ review); không ghi gì lên GitHub |
+| `sync --dry-run` | PASS | Từ chối đúng: nhánh `chore/thiet-lap-fcdf` không gắn nhiệm vụ → "không tự đồng bộ" |
+| `protect` (chỉ xem) | PASS | "Bảo vệ nhánh main: CHƯA BẬT" + đề xuất theo team.json |
+
+## Kiểm thử cho yêu cầu mở rộng (merge có phê duyệt, bản tin 07:30, đồng bộ 17:00)
+Tên test: `automation.test.mjs` (L, I, B, Y, E, M), `scenarios.test.mjs` (S…), `lib.test.mjs` (UNIT).
+
+### Cộng tác
+| Kiểm tra | Kết quả | Loại | Minh chứng |
+|---|---|---|---|
+| Giao việc giữa hai thành viên | PASS | Mô phỏng | S1, L1 (nhãn `status:assigned`) |
+| Nhận nhiệm vụ, cập nhật tiến độ | PASS | Mô phỏng | S3, S4+S5+S10 |
+| Yêu cầu hỗ trợ, bàn giao | PASS | Mô phỏng | S4+S5+S10, S9 |
+| Phụ thuộc chặn việc | PASS | Mô phỏng | S4+S5+S10, S25…S6 |
+| Phát hiện nhiệm vụ trùng | PASS | Mô phỏng | I1 (`find`), S7 (hai người nhận cùng việc) |
+| Phát hiện xung đột module, "ai đang sửa module X", "Lan đang làm gì" | PASS | Mô phỏng | S8, I1 (`status --module/--member`), I2 (inbox cảnh báo PR đồng nghiệp cùng phạm vi) |
+| Vòng đời Backlog → Assigned → … , Reopened | PASS | Mô phỏng + Unit | L1 |
+| Khôi phục ngữ cảnh phiên mới | PASS (phần hook) · NOT RUN (phần hành vi LLM) | Mô phỏng | S9b (checkpoint), Y11 (SessionStart hiện kết quả đồng bộ gần nhất) |
+
+### Tự động hóa định kỳ
+| Kiểm tra | Kết quả | Loại | Minh chứng |
+|---|---|---|---|
+| Bản tin chạy 07:30 GMT+7 | Cấu hình: PASS · chạy thật theo lịch: **BLOCKED** | — | cron `30 0 * * *` trong `fcdf-daily.yml`; workflow chỉ chạy theo lịch khi đã nằm trên `main` (cần merge PR #1) |
+| Bản tin cá nhân hóa, Technical Lead có tổng quan | PASS | Mô phỏng + Thật (xem trước) | B1; `briefing --dry-run` trên repo thật |
+| Không gửi trùng; tôn trọng tắt bản tin, ngày gửi | PASS | Mô phỏng | B1 |
+| Đồng bộ 17:00: lịch được hệ điều hành chấp nhận | PASS | **Thật — Windows** | Tạo tác vụ thử từ XML thật bằng `schtasks /Create /XML` → `state=Ready next=2026-12-04 17:00 triggers=MSFT_TaskDailyTrigger,MSFT_TaskLogonTrigger startWhenAvailable=True logon=Interactive` → xóa ngay (`deleted: ok`) |
+| Không có thay đổi → bỏ qua | PASS | Mô phỏng | Y1 |
+| Thay đổi hợp lệ → checkpoint đúng file → push → PR nháp → cập nhật issue | PASS | Mô phỏng | Y2 |
+| Commit chưa push → đẩy lên | PASS | Mô phỏng | Y4 |
+| Việc dở dang lưu dạng WIP; kiểm tra nhanh FAIL vẫn lưu, giữ nháp | PASS | Mô phỏng | Y2, Y9 (kèm worktree) |
+| Secret, file ngoài phạm vi → dừng | PASS | Mô phỏng | Y5 |
+| Máy offline, chạy bù; mất mạng/hết hạn đăng nhập → mã 75, thử lại | PASS | Mô phỏng + Thật (trigger đăng nhập, StartWhenAvailable) | Y10 |
+| Hai lần chạy đồng thời | PASS | Mô phỏng + cấu hình | Y8 (khóa), `MultipleInstancesPolicy IgnoreNew` |
+| Nhánh phân kỳ / Git đang merge dở | PASS | Mô phỏng | Y7, Y8 |
+| Không push vào main; thay đổi trên main không bị đụng | PASS | Mô phỏng | Y2, Y6 |
+| Không tạo PR nháp trùng; sửa comment tiến độ thay vì thêm | PASS | Mô phỏng | Y3 |
+| Báo cáo phân biệt đã đồng bộ / dừng / chưa đồng bộ | PASS | Mô phỏng + Thật | Y11; `report` trên repo thật |
+| `schedule` install (idempotent) / status / pause / resume / configure / uninstall | PASS | Mô phỏng (Windows, macOS, Linux) | E2, E3 |
+| Cài lịch thật trên máy Technical Lead | **NOT RUN** | — | Cần người dùng đồng ý (`schedule install`); đã chạy `--dry-run` thật |
+| launchd/systemd thật | **NOT RUN** | — | Không có máy macOS/Linux; chỉ kiểm nội dung file (E1) và luồng lệnh qua test double (E3) |
+| Thông báo desktop | **NOT RUN** | — | Tắt trong test (`FCDF_NO_NOTIFY`); chưa kích hoạt thật |
+
+### Merge có phê duyệt
+| Kiểm tra | Kết quả | Loại | Minh chứng |
+|---|---|---|---|
+| AI tự merge khi chưa được duyệt → chặn; câu hỏi/câu phủ định không tính | PASS | Mô phỏng + Unit | M1, `merge approval` (lib) |
+| Người không có quyền yêu cầu merge → chặn | PASS | Mô phỏng | M2 |
+| Technical Lead duyệt hợp lệ → merge đúng commit, đóng issue, phê duyệt dùng một lần | PASS | Mô phỏng | M5 |
+| Commit đổi sau khi duyệt → phải duyệt lại | PASS | Mô phỏng | M4 |
+| CI thất bại / thiếu check bắt buộc / xung đột / thiếu approve / PR nháp → không merge | PASS | Mô phỏng | M3 |
+| "đồng ý" ngắn sau khi trình bày; phê duyệt hết hạn 30 phút | PASS | Mô phỏng | M6 |
+| Guard: không `gh pr merge` trực tiếp, không sửa file phê duyệt/.git | PASS | Unit + Mô phỏng | M7 |
+| Cập nhật nhiệm vụ sau merge | PASS | Mô phỏng | M5 (Actions gỡ nhãn trạng thái khi issue đóng) |
+| Merge thật qua chat | **NOT RUN** | — | Sẽ merge PR #1 thật; phiên Claude Code hiện mở ở thư mục `b2b` nên hook phê duyệt chưa hoạt động |
+
+### Onboarding và skill
+| Kiểm tra | Kết quả | Loại | Minh chứng |
+|---|---|---|---|
+| Nhận diện đúng danh tính GitHub và vai trò | PASS | Thật | `whoami`/`doctor`: @Dang123-ui · ADMIN · tech-lead |
+| Kích hoạt/cấu hình lịch | PASS (mô phỏng) · NOT RUN (thật) | — | E2; `schedule install --dry-run` thật |
+| Khôi phục khi plugin/dependency không có | PASS | Mô phỏng | S35 (doctor chỉ cảnh báo), S13/S14 (offline, giới hạn API) |
+| Thành viên mới thiết lập môi trường từ đầu | **NOT RUN** | — | Cần một người mới làm thử theo NON_TECH_GUIDE |
+| Chọn đúng skill cho nhiệm vụ; không nạp context thừa | **NOT RUN** | — | Hành vi LLM; thiết kế: bảng định tuyến trong skill `fudii`, bảng "Năng lực → skill" trong SKILL_REGISTRY |
+
+### Hạn chế thêm (yêu cầu mở rộng)
+- Phê duyệt merge lưu trên máy người duyệt (`.git/fcdf/approvals.json`): chỉ agent trên máy đó merge được — đúng ý đồ, nhưng hook là lớp hỗ trợ; khi nhóm ≥ 2 người phải bật bảo vệ nhánh với approve bắt buộc.
+- "Chưa đồng bộ" gộp chung máy tắt / mất mạng / chưa cài lịch, vì máy offline không ghi được kết quả lên GitHub.
+- GitHub Actions có thể chạy lịch trễ vài phút (bản tin ghi giờ chạy thực tế).
+- Task Scheduler chạy `node.exe` dưới phiên đăng nhập → có thể hiện cửa sổ console thoáng qua lúc 17:00 (chưa kiểm chứng).
