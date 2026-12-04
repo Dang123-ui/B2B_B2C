@@ -6,21 +6,81 @@
   "promptCheckMinutes": 30,
   "project": null,
   "members": [
-    { "login": "Dang123-ui", "name": "Dang123-ui", "aliases": [], "role": "tech-lead", "modules": [] }
+    {
+      "login": "Dang123-ui",
+      "name": "Dang",
+      "aliases": [],
+      "role": "tech-lead",
+      "modules": []
+    }
   ],
-  "merge": { "method": "squash", "minApprovals": 0, "requiredChecks": ["policy", "framework-tests"], "approvalTtlMinutes": 30, "$comment": "minApprovals = 0 vì hiện chỉ có 1 thành viên; nâng lên 1 khi có thành viên thứ hai (rồi chạy: fcdf.mjs protect --apply)" },
-  "briefing": { "enabled": true, "days": [0, 1, 2, 3, 4, 5, 6], "$comment": "Bản tin 07:30 (giờ cron trong .github/workflows/fcdf-daily.yml). days: 0 = Chủ Nhật … 6 = Thứ Bảy. Tắt cho một người: \"briefing\": false trong members[]" },
-  "sync": { "draftPr": true, "quickCheck": null, "$comment": "Đồng bộ 17:00 trên máy. quickCheck: lệnh kiểm tra nhanh tùy chọn (vd. \"npm test --silent\") khi có code ứng dụng" },
+  "merge": {
+    "method": "squash",
+    "minApprovals": 0,
+    "requiredChecks": ["policy", "framework-tests"],
+    "approvalTtlMinutes": 30,
+    "$comment": "minApprovals = 0 vì hiện chỉ có 1 thành viên; nâng lên 1 khi có thành viên thứ hai (rồi chạy: fcdf.mjs protect --apply)"
+  },
+  "briefing": {
+    "enabled": true,
+    "days": [0, 1, 2, 3, 4, 5, 6],
+    "$comment": "Bản tin 07:30 (giờ cron trong .github/workflows/fcdf-daily.yml). days: 0 = Chủ Nhật … 6 = Thứ Bảy. Tắt cho một người: \"briefing\": false trong members[]"
+  },
+  "sync": {
+    "draftPr": true,
+    "quickCheck": null,
+    "$comment": "Đồng bộ 17:00 trên máy. quickCheck: lệnh kiểm tra nhanh tùy chọn (vd. \"npm test --silent\") khi có code ứng dụng"
+  },
   "modules": {
-    "management-os": { "description": "FUDII OS v6 - workspace quản trị và cộng tác viên (prototype HTML)", "paths": ["b2b/Management.html"], "owners": [], "risk": "medium" },
-    "account-dashboards": { "description": "Trang tài khoản FOOD2BIZ theo 12 ngành (prototype HTML)", "paths": ["b2b/TaiKhoan_*.html"], "owners": [], "risk": "medium" },
-    "landing": { "description": "Website/landing FUDII - FOOD2BIZ (prototype HTML)", "paths": ["b2b/Langding_page*.html"], "owners": [], "risk": "low" },
-    "docs": { "description": "Tài liệu dự án và tri thức chung", "paths": ["docs/", "CLAUDE.md"], "owners": [], "risk": "low" },
-    "framework": { "description": "FCDF: skills, agents, hooks, scripts, CI, quyền hạn", "paths": [".claude/", ".github/", "scripts/development/"], "owners": [], "risk": "high" }
+    "management-os": {
+      "description": "FUDII OS v6 - workspace quản trị và cộng tác viên (prototype HTML)",
+      "paths": ["b2b/Management.html"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "account-dashboards": {
+      "description": "Trang tài khoản FOOD2BIZ theo 12 ngành (prototype HTML)",
+      "paths": ["b2b/TaiKhoan_*.html"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "landing": {
+      "description": "Website/landing FUDII - FOOD2BIZ (prototype HTML)",
+      "paths": ["b2b/Langding_page*.html"],
+      "owners": [],
+      "risk": "low"
+    },
+    "docs": {
+      "description": "Tài liệu dự án và tri thức chung",
+      "paths": ["docs/", "CLAUDE.md"],
+      "owners": [],
+      "risk": "low"
+    },
+    "framework": {
+      "description": "FCDF: skills, agents, hooks, scripts, CI, quyền hạn",
+      "paths": [".claude/", ".github/", "scripts/development/"],
+      "owners": [],
+      "risk": "high"
+    }
   },
   "sensitivePaths": [
-    ".github/workflows/", ".github/CODEOWNERS", ".github/fcdf/", ".claude/settings.json", "scripts/development/",
-    "**/.env*", "**/auth/**", "**/permissions/**", "**/migrations/**", "**/alembic/**",
-    "**/*commission*", "**/*hoa-hong*", "**/integrations/**", "**/docker-compose*.yml", "**/Dockerfile", "nginx/", "infra/", "deploy/"
+    ".github/workflows/",
+    ".github/CODEOWNERS",
+    ".github/fcdf/",
+    ".claude/settings.json",
+    "scripts/development/",
+    "**/.env*",
+    "**/auth/**",
+    "**/permissions/**",
+    "**/migrations/**",
+    "**/alembic/**",
+    "**/*commission*",
+    "**/*hoa-hong*",
+    "**/integrations/**",
+    "**/docker-compose*.yml",
+    "**/Dockerfile",
+    "nginx/",
+    "infra/",
+    "deploy/"
   ]
 }
