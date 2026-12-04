@@ -34,7 +34,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node scripts/development/fcdf.mjs ci sync
+      # Lần thiết lập đầu: nhánh mặc định chưa có FCDF thì chưa có gì để chạy.
+      - run: |
+          if [ ! -f scripts/development/fcdf.mjs ]; then echo "Nhánh mặc định chưa có FCDF (PR thiết lập đầu tiên) — SKIPPED"; exit 0; fi
+          node scripts/development/fcdf.mjs ci sync
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
