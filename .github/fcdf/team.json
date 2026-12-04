@@ -61,6 +61,42 @@
       "paths": [".claude/", ".github/", "scripts/development/"],
       "owners": [],
       "risk": "high"
+    },
+    "b2b-web": {
+      "description": "Web B2B (Next.js): Landing Page + Business Portal theo 12 nhóm khách hàng",
+      "paths": ["b2b/apps/web-b2b/"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-admin": {
+      "description": "Web quản trị (Next.js) cho đội ngũ vận hành FUDII",
+      "paths": ["b2b/apps/web-admin/"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-affiliate": {
+      "description": "Web Affiliate (Next.js) cho KOL, KOC, CTV",
+      "paths": ["b2b/apps/web-affiliate/"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-shared": {
+      "description": "Package dùng chung cho 3 web: @fudii/api-client, @fudii/ui",
+      "paths": ["b2b/packages/", "b2b/package.json", "b2b/package-lock.json", "b2b/tsconfig.base.json", "b2b/eslint.config.mjs"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-backend": {
+      "description": "Backend FastAPI dùng chung: đăng nhập/phân quyền, nghiệp vụ, tích hợp, worker",
+      "paths": ["b2b/backend/"],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-infra": {
+      "description": "Docker Compose, NGINX, Dockerfile, CI của b2b",
+      "paths": ["b2b/compose.yaml", "b2b/infra/", "b2b/backend/Dockerfile", "b2b/.env.example", ".github/workflows/b2b-ci.yml"],
+      "owners": [],
+      "risk": "high"
     }
   },
   "sensitivePaths": [
@@ -81,6 +117,11 @@
     "**/Dockerfile",
     "nginx/",
     "infra/",
-    "deploy/"
+    "deploy/",
+    "b2b/infra/",
+    "b2b/compose*.yaml",
+    "b2b/backend/app/modules/identity/",
+    "b2b/backend/app/core/security.py",
+    "b2b/backend/app/core/config.py"
   ]
 }

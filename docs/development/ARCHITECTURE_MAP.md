@@ -4,7 +4,9 @@
 
 ## Hiện trạng (đã xác minh)
 
-Repo `b2b_b2c` gồm thư mục `b2b/` chứa **prototype HTML tĩnh** (bảng dưới) và `b2c/` (đang trống). Mỗi file prototype tự chứa HTML + CSS + JavaScript + ảnh base64. Không có backend, database, API, package manager, test, CI trước khi có FCDF. Dữ liệu demo nằm trong `localStorage` của trình duyệt; không có lời gọi `fetch` tới API.
+Repo `b2b_b2c` gồm thư mục `b2b/` và `b2c/` (đang trống). Từ issue #4, `b2b/` có **khung MVP chạy được**: 3 web Next.js (`apps/web-b2b`, `apps/web-admin`, `apps/web-affiliate`), 2 package dùng chung (`packages/`), backend FastAPI (`backend/`), Docker Compose + NGINX — chi tiết: [b2b/docs/ARCHITECTURE.md](../../b2b/docs/ARCHITECTURE.md), quyết định: [ADR 0003](adr/0003-kien-truc-mvp-b2b.md).
+
+Các file **prototype HTML** (bảng dưới) vẫn nằm ở `b2b/` làm tài liệu tham khảo thiết kế (phân tích: [b2b/docs/REFERENCE_ANALYSIS.md](../../b2b/docs/REFERENCE_ANALYSIS.md)). Mỗi file tự chứa HTML + CSS + JavaScript + ảnh base64; dữ liệu demo nằm trong `localStorage`, không gọi API.
 
 | File | Nội dung | Kích thước |
 |---|---|---|
@@ -33,10 +35,16 @@ Nguồn máy đọc được: `.github/fcdf/team.json` (đường dẫn, ngườ
 | `landing` | `b2b/Langding_page*.html` | low | prototype |
 | `docs` | `docs/`, `CLAUDE.md` | low | đang dùng |
 | `framework` | `.claude/`, `.github/`, `scripts/development/` | high | FCDF |
+| `b2b-web` | `b2b/apps/web-b2b/` | medium | khung MVP |
+| `b2b-admin` | `b2b/apps/web-admin/` | medium | khung MVP |
+| `b2b-affiliate` | `b2b/apps/web-affiliate/` | medium | khung MVP |
+| `b2b-shared` | `b2b/packages/`, cấu hình npm/TS/ESLint gốc của `b2b/` | medium | khung MVP |
+| `b2b-backend` | `b2b/backend/` (phân quyền `identity/`, `core/security.py`, `core/config.py`, `alembic/`, `integrations/` là vùng nhạy cảm) | medium | khung MVP |
+| `b2b-infra` | `b2b/compose.yaml`, `b2b/infra/`, `b2b/backend/Dockerfile`, `b2b/.env.example`, `.github/workflows/b2b-ci.yml` | high | khung MVP |
 
 Người phụ trách module: điền `owners`/`members[].modules` trong team.json → `fcdf.mjs codeowners --write` sinh `.github/CODEOWNERS`.
 
-## Định hướng (chưa có code — không tự triển khai khi chưa có issue được duyệt)
+## Định hướng (phần chưa có code — không tự triển khai khi chưa có issue được duyệt)
 
 ```
 Người dùng ──> Next.js/React (frontend) ──> FastAPI (backend) ──> PostgreSQL
@@ -46,4 +54,4 @@ Tích hợp: Haravan (qua website bán hàng của PKG), Facebook, TikTok, Zalo,
 Ngoài phạm vi hiện tại: Ecomobi, cổng thanh toán ngân hàng — mua hàng điều hướng về website bán hàng của doanh nghiệp
 ```
 
-Khi có code thật: thêm module mới vào team.json (vd. `frontend` → `apps/web/**`, `backend` → `services/api/**`, `database` → `**/migrations/**` rủi ro high, `integrations` rủi ro high), cập nhật bảng trên và viết ADR cho lựa chọn cấu trúc thư mục.
+Sơ đồ trên đã có khung chạy được trong `b2b/` (issue #4). Module nghiệp vụ, tích hợp thật, AI, cấu hình production vẫn là định hướng — xem mục "Chưa làm" trong [b2b/docs/ARCHITECTURE.md](../../b2b/docs/ARCHITECTURE.md).

@@ -1,0 +1,9 @@
+# Context build web: bỏ file tham khảo lớn và thứ không cần để build frontend
+**/node_modules
+**/.next
+backend
+docs
+*.html
+*.png
+*.md
+.env

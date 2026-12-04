@@ -4,6 +4,11 @@
 /.claude/ @Dang123-ui
 /.github/ @Dang123-ui
 /scripts/development/ @Dang123-ui
+/b2b/compose.yaml @Dang123-ui
+/b2b/infra/ @Dang123-ui
+/b2b/backend/Dockerfile @Dang123-ui
+/b2b/.env.example @Dang123-ui
+/.github/workflows/b2b-ci.yml @Dang123-ui
 /.github/workflows/ @Dang123-ui
 /.github/CODEOWNERS @Dang123-ui
 /.github/fcdf/ @Dang123-ui
@@ -22,3 +27,8 @@
 /nginx/ @Dang123-ui
 /infra/ @Dang123-ui
 /deploy/ @Dang123-ui
+/b2b/infra/ @Dang123-ui
+/b2b/compose*.yaml @Dang123-ui
+/b2b/backend/app/modules/identity/ @Dang123-ui
+/b2b/backend/app/core/security.py @Dang123-ui
+/b2b/backend/app/core/config.py @Dang123-ui

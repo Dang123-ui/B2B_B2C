@@ -31,6 +31,12 @@ body:
         - account-dashboards
         - landing
         - framework
+        - b2b-web
+        - b2b-admin
+        - b2b-affiliate
+        - b2b-shared
+        - b2b-backend
+        - b2b-infra
   - type: dropdown
     id: uu-tien
     attributes:

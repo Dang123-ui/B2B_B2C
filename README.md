@@ -503,7 +503,7 @@ Xem thêm sổ tay rút gọn tại [docs/development/NON_TECH_GUIDE.md](docs/de
 
 | Thư mục | Nội dung |
 |---|---|
-| `b2b/` | Bộ giao diện mẫu B2B (HTML): website giới thiệu (`Langding_page*.html`), 12 trang tài khoản theo ngành (`TaiKhoan_*.html`), trang quản trị & CTV (`Management.html`) |
+| `b2b/` | **Hệ thống FUDII B2B (khung MVP chạy được)**: Web B2B (Landing + Business Portal theo 12 nhóm khách hàng), Web quản trị, Web Affiliate (KOL/KOC/CTV), backend dùng chung — cách chạy: [b2b/README.md](b2b/README.md). Kèm các file giao diện mẫu HTML để tham khảo: website (`Langding_page*.html`), 12 trang tài khoản (`TaiKhoan_*.html`), quản trị & CTV (`Management.html`) |
 | `b2c/` | Khu vực dành cho sản phẩm B2C (chưa có nội dung) |
 | `docs/development/` | Tài liệu dự án: [hướng dẫn Non-Tech](docs/development/NON_TECH_GUIDE.md), [hướng dẫn Technical Lead](docs/development/TECH_LEAD_GUIDE.md), [kiến trúc](docs/development/ARCHITECTURE_MAP.md), [nghiệp vụ](docs/development/BUSINESS_CONTEXT.md), [thiết kế](docs/development/DESIGN_SYSTEM.md), [quy tắc phát triển](docs/development/DEVELOPMENT_RULES.md), [quy trình cộng tác](docs/development/COLLABORATION_WORKFLOW.md), [bảo mật](docs/development/SECURITY_POLICY.md) |
 | `.claude/`, `.github/`, `scripts/development/` | Bộ công cụ cộng tác tự động FCDF: hướng dẫn cho Claude, kiểm tra tự động, bản tin 07:30, tự lưu 17:00 |

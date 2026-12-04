@@ -1,0 +1,79 @@
+# FUDII B2B: lint, kiểm thử, build cho b2b/ (backend dùng chung + 3 web). Chỉ chạy khi b2b/ hoặc file này đổi.
+# Không cần secret: test dùng SQLite trong bộ nhớ + một PostgreSQL tạm của runner để chạy migration.
+name: B2B CI
+
+on:
+  pull_request:
+    paths: ["b2b/**", ".github/workflows/b2b-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["b2b/**", ".github/workflows/b2b-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b2b-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: b2b/backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: fudii
+          POSTGRES_USER: fudii
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fudii" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cài thư viện (Python 3.12 có sẵn trên runner)
+        run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+      - name: Lint & format
+        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - name: Unit test
+        run: .venv/bin/pytest -q
+      - name: Migration lên/xuống trên PostgreSQL thật
+        env:
+          DATABASE_URL: postgresql+psycopg://fudii:ci-only-password@localhost:5432/fudii
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: ci-only-secret-key-at-least-32-characters
+        run: .venv/bin/alembic upgrade head && .venv/bin/alembic downgrade base && .venv/bin/alembic upgrade head
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: b2b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: b2b/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: b2b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Kiểm tra cấu hình Docker Compose hợp lệ
+        run: cp .env.example .env && docker compose config --quiet
