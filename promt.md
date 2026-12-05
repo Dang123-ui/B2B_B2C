@@ -38,3 +38,10 @@ BƯỚC 6 — Bàn giao & Hướng dẫn tôi sử dụng:
   1. Nhịp làm việc hằng ngày (07:30 bản tin – trong ngày – 17:00 tự lưu).
   2. Bảng các câu nói (prompt) hay dùng nhất để tôi biết cách xem việc, giao việc, nhận việc, gửi ảnh sửa giao diện, xem thử và gửi duyệt.
   3. 3 lưu ý an toàn để tôi yên tâm không sợ bấm nhầm làm hỏng dự án.
+
+
+
+
+
+
+  
