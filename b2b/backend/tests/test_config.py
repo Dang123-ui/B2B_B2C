@@ -4,18 +4,27 @@ from pydantic import ValidationError
 from app.core.config import Settings
 
 BASE = {"database_url": "sqlite://", "redis_url": "redis://x"}
-SAMPLE = "dev-only-change-me-0123456789abcdef0123456789"
 
 
-def test_sample_secret_allowed_in_development():
-    assert Settings(**BASE, environment="development", jwt_secret=SAMPLE)
+def test_development_defaults_are_valid():
+    assert Settings(**BASE).session_cookie_secure is False
 
 
-def test_sample_secret_rejected_in_production():
+def test_production_requires_secure_cookie():
     with pytest.raises(ValidationError):
-        Settings(**BASE, environment="production", jwt_secret=SAMPLE)
+        Settings(**BASE, environment="production", trusted_origins=["https://fudii.vn"])
 
 
-def test_short_secret_rejected():
+def test_production_rejects_localhost_origins():
     with pytest.raises(ValidationError):
-        Settings(**BASE, jwt_secret="too-short")
+        Settings(**BASE, environment="production", session_cookie_secure=True)
+
+
+def test_production_ok():
+    s = Settings(
+        **BASE,
+        environment="production",
+        session_cookie_secure=True,
+        trusted_origins=["https://fudii.vn"],
+    )
+    assert s.environment == "production"

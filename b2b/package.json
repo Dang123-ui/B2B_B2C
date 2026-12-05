@@ -1,30 +1,34 @@
 {
   "name": "fudii-b2b",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "dev:b2b": "npm run dev -w @fudii/web-b2b",
-    "dev:admin": "npm run dev -w @fudii/web-admin",
-    "dev:affiliate": "npm run dev -w @fudii/web-affiliate",
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
-  "devDependencies": {
-    "@types/node": "22.20.7",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "eslint": "9.39.5",
-    "eslint-config-next": "16.5.0",
-    "prettier": "3.10.2",
-    "typescript": "6.0.3"
-  },
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22"
+  },
+  "scripts": {
+    "dev:b2b": "pnpm --filter @fudii/web-b2b dev",
+    "dev:admin": "pnpm --filter @fudii/web-admin dev",
+    "dev:creator": "pnpm --filter @fudii/web-creator dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "seo:lhci": "lhci autorun",
+    "seo:unlighthouse": "unlighthouse --site http://localhost:8080 --config-file unlighthouse.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@lhci/cli": "0.16.1",
+    "@types/node": "22.20.7",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "eslint-config-next": "16.5.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "unlighthouse": "0.20.0"
   }
 }

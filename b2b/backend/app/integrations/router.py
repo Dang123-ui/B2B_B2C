@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.integrations.registry import INTEGRATIONS
-from app.modules.identity.deps import require_permission
-from app.modules.identity.roles import Permission
+from app.modules.auth.deps import require_permission
+from app.modules.users.roles import Permission
 
 router = APIRouter(
-    prefix="/integrations",
-    tags=["integrations"],
-    dependencies=[Depends(require_permission(Permission.INTEGRATIONS_READ))],
+    prefix="/admin/integrations",
+    tags=["admin: integrations"],
+    dependencies=[Depends(require_permission(Permission.ADMIN_ACCESS))],
 )
 
 

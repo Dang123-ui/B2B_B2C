@@ -1,11 +1,13 @@
-from datetime import UTC, datetime, timedelta
+import hashlib
+import json
+import secrets
+import uuid
 
-import jwt
 from pwdlib import PasswordHash
 
+from app.core import redis as redis_store
 from app.core.config import get_settings
 
-ALGORITHM = "HS256"
 password_hasher = PasswordHash.recommended()  # Argon2
 
 
@@ -17,17 +19,28 @@ def verify_password(password: str, password_hash: str) -> bool:
     return password_hasher.verify(password, password_hash)
 
 
-def create_access_token(user_id: str) -> str:
-    # Chỉ ghi user id: quyền luôn đọc lại từ database, đổi role có hiệu lực ngay.
-    settings = get_settings()
-    now = datetime.now(UTC)
-    claims = {
-        "sub": user_id,
-        "iat": now,
-        "exp": now + timedelta(minutes=settings.jwt_expire_minutes),
-    }
-    return jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
+# Phiên đăng nhập phía server: cookie chỉ chứa mã ngẫu nhiên; Redis lưu theo hash của mã,
+# nên lộ dữ liệu Redis không lộ cookie. Đăng xuất / khóa tài khoản có hiệu lực ngay.
+def _key(token: str) -> str:
+    return "fudii:session:" + hashlib.sha256(token.encode()).hexdigest()
 
 
-def decode_access_token(token: str) -> dict:
-    return jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM])
+def create_session(user_id: uuid.UUID) -> str:
+    token = secrets.token_urlsafe(32)
+    ttl = get_settings().session_ttl_hours * 3600
+    redis_store.redis_client.set(_key(token), json.dumps({"user_id": str(user_id)}), ex=ttl)
+    return token
+
+
+def session_user_id(token: str) -> uuid.UUID | None:
+    raw = redis_store.redis_client.get(_key(token))
+    if raw is None:
+        return None
+    try:
+        return uuid.UUID(json.loads(raw)["user_id"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def delete_session(token: str) -> None:
+    redis_store.redis_client.delete(_key(token))

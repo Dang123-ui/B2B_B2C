@@ -2,8 +2,8 @@ from logging.config import fileConfig
 
 from alembic import context
 
+import app.models  # noqa: F401 — đăng ký mọi bảng vào Base.metadata
 from app.core.db import Base, engine
-from app.modules.identity import models  # noqa: F401 — đăng ký bảng vào Base.metadata
 
 if context.config.config_file_name:
     fileConfig(context.config.config_file_name)

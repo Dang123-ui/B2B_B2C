@@ -8,7 +8,7 @@ select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501"]  # độ dài dòng do ruff format lo; chuỗi tiếng Việt dài không cần cắt
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Depends", "app.modules.identity.deps.require_permission"]
+extend-immutable-calls = ["fastapi.Depends", "app.modules.auth.deps.require_permission"]
 
 [tool.ruff.lint.isort]
 known-third-party = ["alembic"]  # thư mục alembic/ cục bộ không phải package của dự án

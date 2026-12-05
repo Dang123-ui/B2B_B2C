@@ -9,3 +9,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 celerybeat-schedule*
+
+# Vite build output, Lighthouse CI, Unlighthouse
+dist/
+.lighthouseci/
+.unlighthouse/

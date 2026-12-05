@@ -1,17 +1,28 @@
 {
   "name": "@fudii/web-admin",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev --port 3001",
-    "build": "next build",
-    "start": "next start --port 3001",
-    "typecheck": "next typegen && tsc --noEmit"
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 5173",
+    "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@fudii/api-client": "*",
-    "@fudii/ui": "*",
-    "next": "16.5.0",
+    "@fudii/api-client": "workspace:*",
+    "@fudii/auth-client": "workspace:*",
+    "@fudii/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router": "7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1"
   }
 }
