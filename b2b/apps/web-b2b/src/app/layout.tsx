@@ -6,7 +6,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const font = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "700"], // 2 độ đậm (font-semibold dùng 700) → ít file font tải trước, LCP nhanh hơn
   display: "swap",
   variable: "--font-be-vietnam",
 });

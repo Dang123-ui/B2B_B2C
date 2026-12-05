@@ -19,17 +19,23 @@ export function SiteFooter({ companies }: { companies: Company[] }) {
             {c.address && <p>{c.address}</p>}
             {c.hotline && (
               <p>
-                Hotline: <a href={`tel:${c.hotline.replace(/\s/g, "")}`}>{c.hotline}</a>
+                Hotline:{" "}
+                <a className="inline-block py-1" href={`tel:${c.hotline.replace(/\s/g, "")}`}>
+                  {c.hotline}
+                </a>
               </p>
             )}
             {c.email && (
               <p>
-                Email: <a href={`mailto:${c.email}`}>{c.email}</a>
+                Email:{" "}
+                <a className="inline-block py-1" href={`mailto:${c.email}`}>
+                  {c.email}
+                </a>
               </p>
             )}
             {c.website && (
               <p>
-                <a href={c.website} rel="noopener">
+                <a className="inline-block py-1" href={c.website} rel="noopener">
                   {new URL(c.website).host}
                 </a>
               </p>
@@ -42,10 +48,16 @@ export function SiteFooter({ companies }: { companies: Company[] }) {
           aria-label="Liên kết chân trang"
           className="mx-auto flex max-w-6xl flex-wrap gap-4 px-4 py-4"
         >
-          <Link href="/giai-phap">Giải pháp</Link>
-          <Link href="/cong-thuc">Công thức</Link>
-          <Link href="/goc-am-thuc">Góc ẩm thực</Link>
-          <Link href="/lien-he">Liên hệ</Link>
+          {[
+            ["/giai-phap", "Giải pháp"],
+            ["/cong-thuc", "Công thức"],
+            ["/goc-am-thuc", "Góc ẩm thực"],
+            ["/lien-he", "Liên hệ"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="inline-block py-1">
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </footer>

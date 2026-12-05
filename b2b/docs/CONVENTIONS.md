@@ -1,26 +1,28 @@
 # Quy ước phát triển FUDII B2B
 
-Quy trình chung (issue, nhánh, PR, rủi ro, review): [DEVELOPMENT_RULES](../../docs/development/DEVELOPMENT_RULES.md). Tài liệu này chỉ thêm phần riêng cho `b2b/`.
+Quy trình chung (issue, nhánh, PR, rủi ro, review): [DEVELOPMENT_RULES](../../docs/development/DEVELOPMENT_RULES.md). Quy tắc ngắn cho Claude: [../CLAUDE.md](../CLAUDE.md).
 
 ## Ngôn ngữ
-- **Code, tên biến/hàm/bảng/endpoint: tiếng Anh** (`business_segment`, `/business/portal`).
-- **Giao diện, thông báo lỗi cho người dùng, tài liệu, comment giải thích nghiệp vụ: tiếng Việt.**
-- Mã nhóm khách hàng giữ dạng slug tiếng Việt không dấu như tên file tham khảo (`sieu-thi-mini`).
+- Code, tên biến/hàm/bảng/endpoint: **tiếng Anh**. Giao diện, thông báo lỗi, tài liệu, comment nghiệp vụ: **tiếng Việt**.
+- Slug tiếng Việt không dấu (`sieu-thi-mini`, `/goc-am-thuc/food-cost`).
 
 ## Backend (Python 3.12, FastAPI)
-- Module nghiệp vụ trong `app/modules/<tên>/`: `models.py` (SQLAlchemy), `schemas.py` (Pydantic, dữ liệu vào/ra API), `router.py` (endpoint). Không đọc thẳng bảng của module khác.
-- Mọi endpoint cần đăng nhập dùng `Depends(current_user)` hoặc `Depends(require_permission(...))`. Không tin role/quyền do client gửi.
-- Đổi model ⇒ thêm migration Alembic (có `downgrade`) trong cùng PR. Migration là **rủi ro cao**.
-- Cấu hình/khóa chỉ qua biến môi trường (`app/core/config.py`), thêm biến mới vào `.env.example` với giá trị mẫu an toàn.
-- Gọi dịch vụ ngoài, việc chậm, việc định kỳ ⇒ task Celery (`app/worker/`).
-- Kiểm tra: `ruff check`, `ruff format`, `pytest` (test dùng SQLite trong bộ nhớ; thêm test cho logic mới, đặc biệt phân quyền).
+- Module trong `app/modules/<tên>/`: `models.py`, `schemas.py`, `router.py` (+ `service.py` khi có logic dùng lại). Model mới import trong `app/models.py`.
+- Endpoint riêng tư: `Depends(current_user)` / `Depends(require_permission(...))`. Dữ liệu doanh nghiệp luôn lọc theo organization của người đăng nhập.
+- Bảng có trang công khai kế thừa `PublishableMixin` (seo_*, published, noindex, search_text bỏ dấu).
+- Đổi model ⇒ migration Alembic (autogenerate rồi đọc lại, có `downgrade`) trong cùng PR — rủi ro cao.
+- Cấu hình/khóa qua biến môi trường (`core/config.py`) + mẫu an toàn trong `.env.example`. File `alembic.ini` giữ ASCII.
+- Việc chậm, gọi dịch vụ ngoài, định kỳ ⇒ Celery (`app/worker/`).
+- Kiểm tra: `ruff check`, `ruff format`, `pytest` (SQLite + fakeredis; test cho mọi logic quyền).
 
-## Frontend (Next.js App Router, TypeScript)
-- Gọi API chỉ qua `@fudii/api-client` (đường dẫn tương đối `/api/v1`), không hardcode `localhost`.
-- Component dùng cho ≥ 2 web ⇒ `packages/ui`; chỉ dùng cho 1 web ⇒ để trong web đó.
-- Màu/khoảng cách lấy từ CSS variable trong `packages/ui/src/styles.css` (theo DESIGN_SYSTEM.md); màu riêng nhóm khách hàng lấy từ cấu hình nhóm (`--accent`).
-- Chuyển trang nội bộ dùng `next/link`. Chữ hiển thị tiếng Việt, có `lang="vi"`, nút/tab có nhãn cho trình đọc màn hình.
-- Kiểm tra: `npm run lint`, `format:check`, `typecheck`, `build`.
+## Frontend
+- **Web B2B**: Next.js App Router, `src/app/(public)` server-render cho SEO; tương tác (form, tính toán, dashboard) là Client Component nhỏ trong `src/features/`. Theo `docs/architecture/seo-geo-standards.md`.
+- **Web Admin/Creator**: React + Vite + React Router; trang trong `src/routes/`, khung trong `src/layouts/`; build tĩnh.
+- Gọi API **chỉ** qua `@fudii/api-client`; dữ liệu phía trình duyệt dùng TanStack Query; form dùng React Hook Form + Zod (`useWatch`, không `watch()` — tương thích React Compiler). Zustand chỉ khi có state client dùng chung thật sự.
+- Component dùng cho ≥ 2 web ⇒ `packages/ui` (shadcn) hoặc `packages/auth-client`; chỉ 1 web ⇒ để trong web đó.
+- Màu/khoảng cách từ token Tailwind (`packages/ui/src/styles/globals.css`, theo DESIGN_SYSTEM.md); màu loại hình qua biến `--segment`.
+- Link nội bộ: `next/link` (B2B) / `react-router` `Link` (Admin/Creator). `lang="vi"`, nhãn cho input/nút, vùng chạm ≥ 24px, heading đúng thứ tự.
+- Kiểm tra: `pnpm run lint`, `format:check`, `typecheck`, `test`, `build`.
 
 ## Thư viện mới
-Thêm thư viện (npm/pip) là thay đổi **MEDIUM**: ghi lý do trong PR, ghim phiên bản chính xác, cập nhật lockfile (`package-lock.json`) / `requirements*.txt`.
+Thay đổi **MEDIUM**: nêu lý do trong PR, ghim phiên bản chính xác, cập nhật `pnpm-lock.yaml` / `requirements*.txt`, ghi vào `docs/architecture/dependencies.md`. Không thêm thư viện trùng chức năng (vd. đã có `cn`, không thêm `clsx`). Gói cần chạy script cài đặt phải duyệt rõ bằng `pnpm approve-builds`.

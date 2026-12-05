@@ -15,7 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seo:lhci": "lhci autorun",
+    "seo:lhci": "lhci autorun --config=lighthouserc.cjs",
     "seo:unlighthouse": "unlighthouse --site http://localhost:8080 --config-file unlighthouse.config.ts"
   },
   "devDependencies": {

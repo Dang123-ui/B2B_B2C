@@ -1,83 +1,79 @@
-# FUDII B2B — khung MVP (3 web + backend dùng chung)
+# FUDII B2B — 3 web + backend dùng chung
 
-| Web | Dành cho | Địa chỉ khi chạy bằng Docker |
-|---|---|---|
-| **Web B2B** | Landing Page công khai + **Business Portal** cho khách hàng doanh nghiệp (giao diện theo 12 nhóm khách hàng) | http://localhost:8080 |
-| **Web quản trị** | Đội ngũ quản trị và vận hành FUDII | http://localhost:8081 |
-| **Web Affiliate** | KOL, KOC, CTV (phân biệt bằng role/permission) | http://localhost:8082 |
-| API (tài liệu tương tác) | Lập trình viên | http://localhost:8000/api/docs |
+| Web | Dành cho | Công nghệ | Địa chỉ (Docker) |
+|---|---|---|---|
+| **Web B2B** | Khách công khai (sản phẩm, giải pháp, công thức, kiến thức) + doanh nghiệp đăng nhập (dashboard theo 11 loại hình) | Next.js (server-render, SEO/GEO, WebMCP) | http://localhost:8080 |
+| **Web Admin** | Đội ngũ quản trị, vận hành | React + Vite | http://localhost:8081 |
+| **Web Creator** | KOL, KOC, CTV | React + Vite | http://localhost:8082 |
+| API | Lập trình viên | FastAPI | http://localhost:8000/api/docs |
 
-Cả 3 web dùng chung **một backend, một hệ thống đăng nhập, một cơ sở dữ liệu**. Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Phân tích file HTML tham khảo: [docs/REFERENCE_ANALYSIS.md](docs/REFERENCE_ANALYSIS.md) · Quy ước: [docs/CONVENTIONS.md](docs/CONVENTIONS.md) · Lý do chọn công nghệ: [ADR 0003](../docs/development/adr/0003-kien-truc-mvp-b2b.md).
+Cả 3 web dùng chung **một backend, một hệ thống đăng nhập, một PostgreSQL**. Tài liệu: [kiến trúc](docs/architecture/README.md) · [ánh xạ HTML → route](docs/architecture/html-mapping.md) · [đăng nhập & phân quyền](docs/architecture/auth-and-routing.md) · [chuẩn SEO/GEO](docs/architecture/seo-geo-standards.md) · [WebMCP](docs/architecture/webmcp-tools.md) · [thư viện & license](docs/architecture/dependencies.md) · [quy ước](docs/CONVENTIONS.md) · [báo cáo đo](reports/) · quy tắc cho Claude: [CLAUDE.md](CLAUDE.md).
 
-> **Thành viên không lập trình:** không cần đọc tiếp. Nói với Claude *"Chạy thử hệ thống B2B và mở web quản trị cho tôi xem"* — Claude làm các bước bên dưới.
+> **Thành viên không lập trình:** nói với Claude *"Chạy thử hệ thống B2B và mở web cho tôi xem"* — Claude làm các bước bên dưới.
 
 ## Chạy toàn bộ hệ thống (Docker)
-
-Cần: [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang chạy. Trong thư mục `b2b/`:
+Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang chạy. Trong thư mục `b2b/`:
 
 ```bash
-cp .env.example .env            # lần đầu; Windows PowerShell: Copy-Item .env.example .env
-docker compose up --build -d    # lần đầu mất vài phút để build
-docker compose ps               # mọi dịch vụ "running"; api, postgres, redis "healthy"
+cp .env.example .env            # lần đầu (PowerShell: Copy-Item .env.example .env)
+docker compose up --build -d    # lần đầu mất vài phút; dev tự nạp dữ liệu từ bản thiết kế (SEED_REFERENCE_DATA=true)
+docker compose ps               # 7 dịch vụ running; api, postgres, redis, web-b2b "healthy"
 ```
 
-Mở http://localhost:8080 — mục **Trạng thái hệ thống** phải báo cả 4 dòng "hoạt động" (worker cần tới ~30 giây sau khi khởi động).
-
-Tạo tài khoản (mật khẩu được hỏi khi chạy, tối thiểu 8 ký tự):
+Tạo tài khoản quản trị (mật khẩu được hỏi khi chạy, ≥ 8 ký tự) rồi đăng nhập ở http://localhost:8081:
 
 ```bash
 docker compose exec api python -m app.cli create-user --email admin@example.com --role admin --name "Quản trị"
-docker compose exec api python -m app.cli create-user --email cafe@example.com --role business --segment cafe
 ```
 
-Role: `admin`, `staff` (Web quản trị) · `business` + `--segment <nhóm>` (Business Portal) · `kol`, `koc`, `ctv` (Web Affiliate). Mã nhóm: xem `GET /api/v1/business/segments`.
+Doanh nghiệp, KOL/KOC/CTV tự đăng ký ở http://localhost:8080/dang-ky → quản trị duyệt ở Web Admin → đăng nhập được chuyển đúng web/dashboard.
 
-Dừng: `docker compose down` (dữ liệu giữ trong volume) · Xóa sạch dữ liệu local: `docker compose down -v`.
+Dừng: `docker compose down` (giữ dữ liệu) · Xóa sạch dữ liệu local: `docker compose down -v` · Sao lưu/khôi phục: `sh infra/scripts/backup-postgres.sh` / `sh infra/scripts/restore-postgres.sh backups/<file>.dump`.
 
 ## Phát triển
+Cần Node ≥ 22 và pnpm 12 (`npm install -g pnpm@12.26.0`), Python 3.12.
 
 | Việc | Lệnh (trong `b2b/`) |
 |---|---|
-| Cài thư viện frontend | `npm install` |
-| Chạy 1 web có hot reload (backend vẫn chạy bằng Docker ở cổng 8000) | `npm run dev:b2b` (cổng 3000) · `npm run dev:admin` (3001) · `npm run dev:affiliate` (3002) |
-| Kiểm tra frontend | `npm run lint` · `npm run format:check` · `npm run typecheck` · `npm run build` |
-| Cài thư viện backend | `cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt` (macOS/Linux: `.venv/bin/pip`) |
-| Kiểm tra backend | `cd backend && .venv/Scripts/ruff check . && .venv/Scripts/ruff format --check . && .venv/Scripts/pytest -q` |
-| Tạo migration mới (khi đổi model) | `docker compose exec api alembic revision -m "mo ta"` rồi viết `upgrade/downgrade` |
+| Cài thư viện frontend | `pnpm install` |
+| Chạy 1 web có hot reload (backend chạy bằng Docker ở :8000) | `pnpm dev:b2b` (:3000) · `pnpm dev:admin` (:5173) · `pnpm dev:creator` (:5174) |
+| Kiểm tra frontend | `pnpm run lint` · `format:check` · `typecheck` · `test` · `build` |
+| Cài & kiểm tra backend | `cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt` rồi `.venv/Scripts/ruff check . && .venv/Scripts/pytest -q` (macOS/Linux: `.venv/bin/…`) |
+| Migration mới | sửa model → `docker compose exec api alembic revision --autogenerate -m "mo ta"` → kiểm tra file sinh ra |
+| Trích lại dữ liệu từ bản thiết kế | `cd backend && python scripts/extract_reference.py` (không lấy giá/hoa hồng) |
+| SEO: Lighthouse CI | stack đang chạy → `pnpm seo:lhci` (đặt `CHROME_PATH` nếu Chrome không ở chỗ mặc định) |
+| SEO: crawl nhiều trang | `pnpm exec unlighthouse-ci --site http://localhost:8080` (kết quả trong `.unlighthouse/`) |
 
-CI (GitHub Actions, `.github/workflows/b2b-ci.yml`) chạy đúng các kiểm tra trên + migration lên/xuống trên PostgreSQL thật + kiểm tra `compose.yaml` cho mọi PR chạm `b2b/`.
+CI (`.github/workflows/b2b-ci.yml`) chạy lại các kiểm tra trên, migration lên/xuống + seed trên PostgreSQL thật, `docker compose config`, và **Lighthouse CI** khi PR chạm Web B2B.
 
 ## Cấu trúc
-
 ```
 b2b/
 ├── apps/
-│   ├── web-b2b/          Next.js — Landing (/) + Business Portal (/portal, /portal/<nhóm>)
-│   ├── web-admin/        Next.js — Web quản trị
-│   └── web-affiliate/    Next.js — Web Affiliate (KOL/KOC/CTV)
-├── packages/
-│   ├── api-client/       Gọi API + kiểu dữ liệu dùng chung cho 3 web
-│   └── ui/               Component + CSS dùng chung (AppShell, BackendStatus)
-├── backend/              FastAPI (modular monolith)
-│   ├── app/core/         cấu hình, database, Redis, bảo mật (mật khẩu, JWT)
-│   ├── app/api/          health check
-│   ├── app/modules/      identity (đăng nhập, role, permission) · business (12 nhóm khách hàng)
-│   ├── app/integrations/ khung tích hợp Haravan, Facebook, TikTok, Zalo, Email (chưa kết nối thật)
-│   ├── app/worker/       Celery worker + beat
-│   ├── alembic/          migration database
-│   └── tests/
-├── infra/                NGINX + Dockerfile cho web
-├── docs/                 kiến trúc, phân tích tham khảo, quy ước
-├── compose.yaml          môi trường development đầy đủ
-├── *.html, *.png, *.md   file tham khảo thiết kế (giữ nguyên, không sửa)
+│   ├── web-b2b/src/app/       (public)/ (auth)/ (protected)/ sitemap.ts robots.ts llms.txt
+│   │              lib/        seo/ (metadata, JSON-LD) · webmcp/ (11 tool) · features/ · components/
+│   ├── web-admin/src/         routes/ layouts/
+│   └── web-creator/src/       routes/ layouts/
+├── packages/   ui/ (shadcn + Tailwind) · api-client/ · auth-client/
+├── backend/app/
+│   ├── core/                  cấu hình, database, Redis, phiên, CSRF, log
+│   ├── modules/               auth · users · organizations · catalog · content
+│   ├── integrations/          pkg_website (link mua), facebook/tiktok/zalo/email (chưa kết nối)
+│   ├── worker/                Celery worker + beat
+│   └── seed/                  dữ liệu trích từ bản thiết kế (không giá)
+├── backend/alembic/ · backend/tests/ · backend/scripts/
+├── infra/                     NGINX, Dockerfile web, script sao lưu
+├── references/                bản thiết kế HTML gốc (chỉ tham khảo)
+├── docs/ · reports/ (seo, geo, webmcp) · tests/webmcp/
+├── compose.yaml · pnpm-workspace.yaml · lighthouserc.cjs · unlighthouse.config.ts · .env.example
 ```
 
 ## Gặp sự cố
-
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Windows: `additional privileges requested: pass "--allow=fs.read=..."` khi build | Lỗi đường dẫn của Docker bản mới trên Windows. PowerShell: `$env:BUILDX_BAKE_ENTITLEMENTS_FS=0; docker compose up --build -d` (Git Bash: `BUILDX_BAKE_ENTITLEMENTS_FS=0 docker compose up --build -d`) |
-| `port is already allocated` | Một chương trình khác dùng cổng 8000/8080–8082 — tắt nó, hoặc đổi cổng bên trái trong `compose.yaml` |
-| API khởi động lỗi `JWT_SECRET` | Thiếu file `.env` hoặc khóa < 32 ký tự — chạy lại bước `cp .env.example .env` |
-| Trang web báo "Không kết nối được backend" | `docker compose ps` xem `api` có `healthy` không; `docker compose logs api` để xem lỗi |
-| Worker báo "lỗi" | Chờ 30 giây sau khi khởi động; vẫn lỗi thì `docker compose logs worker beat` |
+| Windows: `additional privileges requested: pass "--allow=fs.read=..."` khi build | PowerShell: `$env:BUILDX_BAKE_ENTITLEMENTS_FS=0; docker compose up --build -d` (Git Bash: `BUILDX_BAKE_ENTITLEMENTS_FS=0 docker compose up --build -d`) |
+| `port is already allocated` | Chương trình khác dùng cổng 8000/8080–8082: tắt nó hoặc đổi cổng bên trái trong `compose.yaml` |
+| API không khởi động, lỗi cấu hình | Thiếu `.env` hoặc `.env` cũ: chạy lại `cp .env.example .env` |
+| Đăng nhập xong bị đá ra / lỗi "Thiếu header chống CSRF" | Gọi API không qua `@fudii/api-client`, hoặc mở web bằng địa chỉ không có trong `TRUSTED_ORIGINS` |
+| Trang báo không tải được dữ liệu | `docker compose ps` xem `api` healthy chưa; `docker compose logs api` |
+| `pnpm install` báo "Ignored build scripts" / "minimumReleaseAge" | Chính sách bảo mật pnpm: chỉ duyệt gói cần thiết (`pnpm approve-builds <gói>`), chọn phiên bản đã phát hành đủ lâu |

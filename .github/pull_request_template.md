@@ -9,7 +9,7 @@ Closes #
 -
 
 ## Affected Modules
-<!-- Theo .github/fcdf/team.json: management-os, account-dashboards, landing, docs, framework, b2b-web, b2b-admin, b2b-affiliate, b2b-shared, b2b-backend, b2b-infra -->
+<!-- Theo .github/fcdf/team.json: management-os, account-dashboards, landing, docs, framework, b2b-web, b2b-admin, b2b-creator, b2b-shared, b2b-backend, b2b-infra -->
 
 ## Screenshots / Preview
 <!-- Thay đổi giao diện: ảnh trước/sau, desktop + mobile. -->

@@ -1,6 +1,6 @@
 # FUDII — hướng dẫn cho Claude
 
-FUDII: nền tảng hỗ trợ kinh doanh B2B, nhà cung cấp, cộng tác viên (CTV), KOL/KOC. **Hiện trạng repo:** `b2b/` có **khung MVP chạy được** — 3 web Next.js (B2B: Landing + Business Portal theo 12 nhóm khách hàng · Quản trị · Affiliate KOL/KOC/CTV) + backend FastAPI dùng chung + PostgreSQL/Redis/Celery/NGINX bằng Docker Compose ([b2b/README](b2b/README.md)); chưa có module nghiệp vụ. Các file `b2b/*.html` là prototype **chỉ để tham khảo**. `b2c/` đang trống. Bản đồ: [ARCHITECTURE_MAP](docs/development/ARCHITECTURE_MAP.md).
+FUDII: nền tảng hỗ trợ kinh doanh B2B, nhà cung cấp, cộng tác viên (CTV), KOL/KOC. **Hiện trạng repo:** `b2b/` là monorepo pnpm có **MVP chạy được** — Web B2B (Next.js: trang công khai SEO/GEO + WebMCP, đăng ký/đăng nhập, dashboard 11 loại hình), Web Admin và Web Creator (React + Vite), backend FastAPI dùng chung + PostgreSQL/Redis/Celery/NGINX bằng Docker Compose ([b2b/README](b2b/README.md), quy tắc riêng: [b2b/CLAUDE.md](b2b/CLAUDE.md)); chưa có module đơn hàng/hoa hồng. Bản thiết kế HTML gốc nằm trong `b2b/references/` — **chỉ để tham khảo**. `b2c/` đang trống. Bản đồ: [ARCHITECTURE_MAP](docs/development/ARCHITECTURE_MAP.md).
 
 Framework cộng tác: **FCDF** — GitHub là nguồn sự thật chung (Issues = nhiệm vụ, nhãn `status:*` = trạng thái, PR = thay đổi). Mọi thao tác GitHub đi qua `node scripts/development/fcdf.mjs` (skill `team`).
 
@@ -25,16 +25,17 @@ Framework cộng tác: **FCDF** — GitHub là nguồn sự thật chung (Issues
 - 17:00: lịch trên máy (`fcdf.mjs schedule`) chạy `fcdf.mjs sync`: checkpoint nhánh nhiệm vụ → push → PR nháp → ghi tiến độ. Chỉ cài khi người dùng đồng ý.
 
 ## File lớn
-Trong `b2b/`: `Langding_page*.html` (~27MB) và `TaiKhoan_*.html`, `Management.html` (~0.8–1MB) chứa ảnh base64. **Không Read cả file**; dùng Grep (có `-n`, `head_limit`) để tìm đoạn cần sửa rồi Read theo `offset/limit`.
+Trong `b2b/references/`: `landing/Langding_page*.html` (~27MB) và `account-templates/TaiKhoan_*.html`, `management/Management.html` (~0.8–1MB) chứa ảnh base64. **Không Read cả file**; dùng Grep (có `-n`, `head_limit`) để tìm đoạn cần sửa rồi Read theo `offset/limit`.
 
 ## Tìm context (chỉ đọc khi cần)
 | Cần | Đọc |
 |---|---|
 | Kiến trúc, module, file nào làm gì | docs/development/ARCHITECTURE_MAP.md |
-| Chạy/xem thử/kiểm thử hệ thống B2B (Docker, lệnh npm/pytest, sự cố) | b2b/README.md |
-| Kiến trúc B2B: API, phân quyền, cách thêm module/tích hợp | b2b/docs/ARCHITECTURE.md |
+| Chạy/xem thử/kiểm thử hệ thống B2B (Docker, lệnh pnpm/pytest, sự cố) | b2b/README.md |
+| Kiến trúc B2B: sơ đồ, API, đăng nhập/phân quyền, cách thêm module | b2b/docs/architecture/README.md, auth-and-routing.md |
+| SEO/GEO/AEO, WebMCP (bắt buộc khi sửa trang công khai) | b2b/docs/architecture/seo-geo-standards.md, webmcp-tools.md |
 | Quy ước code B2B (backend/frontend) | b2b/docs/CONVENTIONS.md |
-| 12 nhóm khách hàng, phân tích file HTML tham khảo | b2b/docs/REFERENCE_ANALYSIS.md |
+| 11 loại hình tài khoản, ánh xạ HTML tham khảo → route | b2b/docs/architecture/html-mapping.md |
 | Nghiệp vụ, nhóm người dùng, phạm vi | docs/development/BUSINESS_CONTEXT.md |
 | Màu, font, component | docs/development/DESIGN_SYSTEM.md |
 | Quy trình Git/PR, rủi ro, quality gates | docs/development/DEVELOPMENT_RULES.md |

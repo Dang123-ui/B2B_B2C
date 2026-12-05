@@ -40,6 +40,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         </p>
       )}
       <div className="mt-6">
+        <h2 className="sr-only">Danh sách sản phẩm</h2>
         <ProductGrid items={products.items} />
       </div>
       <JsonLd data={productListLd(c.name, products.items)} />

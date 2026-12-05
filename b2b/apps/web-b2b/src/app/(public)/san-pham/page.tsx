@@ -19,13 +19,15 @@ export async function generateMetadata({
   searchParams: Search;
 }): Promise<Metadata> {
   const { q, trang } = await searchParams;
+  const page = Math.max(1, Number(trang) || 1);
   return pageMetadata({
-    title: "Sản phẩm thực phẩm nhập khẩu giá sỉ",
+    title: `Sản phẩm thực phẩm nhập khẩu giá sỉ${page > 1 ? ` — trang ${page}` : ""}`,
     description:
       "Danh mục thực phẩm nhập khẩu chính ngạch: đồ hộp, dầu ô liu, nước cốt dừa, xốt, mì Ý, nước ép, nguyên liệu pha chế — quy cách thùng, xuất xứ, hạn dùng.",
-    path: "/san-pham",
-    // Trang kết quả tìm kiếm/phân trang: không index, canonical về trang gốc (tránh trùng lặp).
-    noindex: Boolean(q || trang),
+    // Phân trang: mỗi trang tự canonical (theo hướng dẫn Google, không gộp về trang 1) để crawler
+    // đi hết danh sách. Kết quả tìm kiếm nội bộ (?q=) thì không index.
+    path: page > 1 ? `/san-pham?trang=${page}` : "/san-pham",
+    noindex: Boolean(q),
   });
 }
 
@@ -73,6 +75,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         {q ? `${result.total} kết quả cho “${q}”` : `${result.total} sản phẩm`} · Giá sỉ hiển thị
         sau khi đăng nhập tài khoản doanh nghiệp.
       </p>
+      <h2 className="sr-only">Danh sách sản phẩm</h2>
       <ProductGrid items={result.items} />
       {pages > 1 && (
         <nav aria-label="Phân trang" className="mt-6 flex gap-2">

@@ -42,6 +42,13 @@ Chỉ skill được gọi mới nạp nội dung vào context (progressive disc
 | Playwright MCP, GitHub MCP | microsoft/playwright-mcp, github/github-mcp-server | — | — | **Không dùng**: CLI tương ứng đủ năng lực, tốn ít context hơn | — |
 | Vercel `deploy-to-vercel`, `vercel-optimize`, plugin `vercel` | vercel-labs/agent-skills, vercel/vercel-plugin | — | — | **Cấm**: triển khai/production thuộc Technical Lead | — |
 
+| **Claude SEO** | marketplace `AgriciDaniel/claude-seo` (MIT, ~34k sao); cài: `/plugin marketplace add AgriciDaniel/claude-seo` → `/plugin install claude-seo@agricidaniel-claude-seo` → `/seo setup` | 2.7.1 (01/12/2026) | Audit SEO/GEO/schema/agentic cho Web B2B (`/seo audit`, `/seo page`, `/seo geo`, `/seo schema`, `/seo agentic`) — quy trình trong `b2b/docs/architecture/seo-geo-standards.md` | **Dùng** — Technical Lead và người sửa trang công khai tự cài; **chưa bật cho toàn dự án** vì có hook PreToolUse chạy Python mỗi lần đọc/ghi file (cần Python 3.11–3.14) và script crawl; extension trả phí chỉ chạy khi có API key | Lighthouse CI + Unlighthouse (tự động trong CI) |
+| Lighthouse CI | npm `@lhci/cli` (Apache-2.0, Google) | 0.16.1 | Chấm SEO/A11y/Performance mỗi PR chạm Web B2B (`b2b/lighthouserc.cjs`) | **Dùng** (CI + `pnpm seo:lhci`) | — |
+| Unlighthouse | npm `unlighthouse` (MIT) | 0.20.0 | Crawl & audit nhiều trang; skill agent đi kèm gói **đã từ chối** khi cài | **Dùng** (dev/audit) | Lighthouse CI |
+| use-webmcp-tool, schema-dts | npm (Apache-2.0, Google) | 0.4.0 / 2.1.0 | WebMCP tool, kiểu JSON-LD trong Web B2B | **Dùng** (thư viện ứng dụng) | — |
+| WebMCP tools (Inspector, Evals) | github.com/GoogleChromeLabs/webmcp-tools (Apache-2.0) | — | Kiểm thử tool WebMCP (`b2b/tests/webmcp/eval-scenarios.json`) | **Tùy chọn** — cần Chrome có WebMCP + API key mô hình | Unit test `tools.test.ts` |
+| shadcn CLI | `pnpm dlx shadcn@4.24.1 add <component>` trong `b2b/packages/ui` (MIT) | 4.24.1 | Thêm component UI dùng chung | **Dùng** | — |
+
 Plugin cá nhân (cài ở user scope trên máy riêng) không được thêm vào `.claude/settings.json` của dự án nếu chưa qua quy trình dưới.
 
 ## Thêm hoặc cập nhật một skill/plugin

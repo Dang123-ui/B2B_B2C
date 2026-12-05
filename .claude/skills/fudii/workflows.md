@@ -28,5 +28,5 @@
 3. Có thể làm tiếp với dữ liệu giả **chỉ ở local**, đánh dấu rõ trong code (TODO + số issue), không gửi PR dùng mock cho production.
 
 ## Prototype HTML hiện tại
-- Một file chứa cả HTML/CSS/JS; dữ liệu demo lưu localStorage. Thay đổi nên nhỏ, đúng chỗ; tìm vị trí bằng Grep (vd. `const NAV=` trong b2b/Management.html).
+- Một file chứa cả HTML/CSS/JS; dữ liệu demo lưu localStorage. Thay đổi nên nhỏ, đúng chỗ; tìm vị trí bằng Grep (vd. `const NAV=` trong b2b/references/management/Management.html). Code ứng dụng thật nằm trong b2b/apps và b2b/backend.
 - Các file `TaiKhoan_*.html` có cấu trúc giống nhau: sửa một trang thì kiểm tra có cần sửa đồng bộ các trang còn lại không và hỏi người dùng.
