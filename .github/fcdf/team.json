@@ -1,26 +1,183 @@
 {
   "$comment": "FCDF Team Registry. Technical Lead cập nhật qua Pull Request. Ý nghĩa từng trường: docs/development/TECH_LEAD_GUIDE.md#team-registry",
   "baseBranch": "main",
-  "protectedBranches": ["main", "master", "develop", "release/*", "production"],
+  "protectedBranches": [
+    "main",
+    "master",
+    "develop",
+    "release/*",
+    "production"
+  ],
   "cacheTtlMinutes": 10,
   "promptCheckMinutes": 30,
   "project": null,
   "members": [
-    { "login": "Dang123-ui", "name": "Dang123-ui", "aliases": [], "role": "tech-lead", "modules": [] }
+    {
+      "login": "Dang123-ui",
+      "name": "Dang",
+      "aliases": [],
+      "role": "tech-lead",
+      "modules": []
+    }
   ],
-  "merge": { "method": "squash", "minApprovals": 0, "requiredChecks": ["policy", "framework-tests"], "approvalTtlMinutes": 30, "$comment": "minApprovals = 0 vì hiện chỉ có 1 thành viên; nâng lên 1 khi có thành viên thứ hai (rồi chạy: fcdf.mjs protect --apply)" },
-  "briefing": { "enabled": true, "days": [0, 1, 2, 3, 4, 5, 6], "$comment": "Bản tin 07:30 (giờ cron trong .github/workflows/fcdf-daily.yml). days: 0 = Chủ Nhật … 6 = Thứ Bảy. Tắt cho một người: \"briefing\": false trong members[]" },
-  "sync": { "draftPr": true, "quickCheck": null, "$comment": "Đồng bộ 17:00 trên máy. quickCheck: lệnh kiểm tra nhanh tùy chọn (vd. \"npm test --silent\") khi có code ứng dụng" },
+  "merge": {
+    "method": "squash",
+    "minApprovals": 0,
+    "requiredChecks": [
+      "policy",
+      "framework-tests"
+    ],
+    "approvalTtlMinutes": 30,
+    "$comment": "minApprovals = 0 vì hiện chỉ có 1 thành viên; nâng lên 1 khi có thành viên thứ hai (rồi chạy: fcdf.mjs protect --apply)"
+  },
+  "briefing": {
+    "enabled": true,
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "$comment": "Bản tin 07:30 (giờ cron trong .github/workflows/fcdf-daily.yml). days: 0 = Chủ Nhật … 6 = Thứ Bảy. Tắt cho một người: \"briefing\": false trong members[]"
+  },
+  "sync": {
+    "draftPr": true,
+    "quickCheck": null,
+    "$comment": "Đồng bộ 17:00 trên máy. quickCheck: lệnh kiểm tra nhanh tùy chọn (vd. \"npm test --silent\") khi có code ứng dụng"
+  },
   "modules": {
-    "management-os": { "description": "FUDII OS v6 - workspace quản trị và cộng tác viên (prototype HTML)", "paths": ["b2b/Management.html"], "owners": [], "risk": "medium" },
-    "account-dashboards": { "description": "Trang tài khoản FOOD2BIZ theo 12 ngành (prototype HTML)", "paths": ["b2b/TaiKhoan_*.html"], "owners": [], "risk": "medium" },
-    "landing": { "description": "Website/landing FUDII - FOOD2BIZ (prototype HTML)", "paths": ["b2b/Langding_page*.html"], "owners": [], "risk": "low" },
-    "docs": { "description": "Tài liệu dự án và tri thức chung", "paths": ["docs/", "CLAUDE.md"], "owners": [], "risk": "low" },
-    "framework": { "description": "FCDF: skills, agents, hooks, scripts, CI, quyền hạn", "paths": [".claude/", ".github/", "scripts/development/"], "owners": [], "risk": "high" }
+    "management-os": {
+      "description": "Bản thiết kế FUDII OS (Management.html: tab Admin → Web Admin, tab CTV → Web Creator) — chỉ tham khảo",
+      "paths": [
+        "b2b/references/management/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "account-dashboards": {
+      "description": "11 bản thiết kế trang tài khoản theo loại hình (TaiKhoan_*.html) — chỉ tham khảo",
+      "paths": [
+        "b2b/references/account-templates/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "landing": {
+      "description": "Bản thiết kế website FOOD2BIZ v8/v17 + sơ đồ/master prompt kiến trúc — chỉ tham khảo",
+      "paths": [
+        "b2b/references/landing/",
+        "b2b/references/architecture/"
+      ],
+      "owners": [],
+      "risk": "low"
+    },
+    "docs": {
+      "description": "Tài liệu dự án và tri thức chung",
+      "paths": [
+        "docs/",
+        "CLAUDE.md"
+      ],
+      "owners": [],
+      "risk": "low"
+    },
+    "framework": {
+      "description": "FCDF: skills, agents, hooks, scripts, CI, quyền hạn",
+      "paths": [
+        ".claude/",
+        ".github/",
+        "scripts/development/"
+      ],
+      "owners": [],
+      "risk": "high"
+    },
+    "b2b-web": {
+      "description": "Web B2B (Next.js): trang công khai SEO/GEO, WebMCP, đăng ký/đăng nhập, dashboard 11 loại hình",
+      "paths": [
+        "b2b/apps/web-b2b/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-admin": {
+      "description": "Web Admin (React + Vite) cho đội ngũ quản trị và vận hành FUDII",
+      "paths": [
+        "b2b/apps/web-admin/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-creator": {
+      "description": "Web Creator (React + Vite) cho KOL, KOC, CTV",
+      "paths": [
+        "b2b/apps/web-creator/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-shared": {
+      "description": "Package dùng chung: @fudii/ui (shadcn), @fudii/api-client, @fudii/auth-client + cấu hình pnpm/TS/ESLint",
+      "paths": [
+        "b2b/packages/",
+        "b2b/package.json",
+        "b2b/pnpm-lock.yaml",
+        "b2b/pnpm-workspace.yaml",
+        "b2b/tsconfig.base.json",
+        "b2b/eslint.config.mjs"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-backend": {
+      "description": "Backend FastAPI dùng chung: auth, users, organizations, catalog, content, tích hợp, worker",
+      "paths": [
+        "b2b/backend/"
+      ],
+      "owners": [],
+      "risk": "medium"
+    },
+    "b2b-infra": {
+      "description": "Docker Compose, NGINX, Dockerfile, CI của b2b",
+      "paths": [
+        "b2b/compose.yaml",
+        "b2b/infra/",
+        "b2b/backend/Dockerfile",
+        "b2b/.env.example",
+        "b2b/lighthouserc.cjs",
+        "b2b/unlighthouse.config.ts",
+        ".github/workflows/b2b-ci.yml"
+      ],
+      "owners": [],
+      "risk": "high"
+    }
   },
   "sensitivePaths": [
-    ".github/workflows/", ".github/CODEOWNERS", ".github/fcdf/", ".claude/settings.json", "scripts/development/",
-    "**/.env*", "**/auth/**", "**/permissions/**", "**/migrations/**", "**/alembic/**",
-    "**/*commission*", "**/*hoa-hong*", "**/integrations/**", "**/docker-compose*.yml", "**/Dockerfile", "nginx/", "infra/", "deploy/"
+    ".github/workflows/",
+    ".github/CODEOWNERS",
+    ".github/fcdf/",
+    ".claude/settings.json",
+    "scripts/development/",
+    "**/.env*",
+    "**/auth/**",
+    "**/permissions/**",
+    "**/migrations/**",
+    "**/alembic/**",
+    "**/*commission*",
+    "**/*hoa-hong*",
+    "**/integrations/**",
+    "**/docker-compose*.yml",
+    "**/Dockerfile",
+    "nginx/",
+    "infra/",
+    "deploy/",
+    "b2b/infra/",
+    "b2b/compose*.yaml",
+    "b2b/backend/app/core/security.py",
+    "b2b/backend/app/core/config.py",
+    "b2b/backend/app/modules/auth/",
+    "b2b/backend/app/modules/users/",
+    "b2b/backend/app/core/middleware.py"
   ]
 }

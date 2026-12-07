@@ -1,0 +1,7 @@
+# File tham khảo/thiết kế và tài liệu: không tự định dạng lại
+*.html
+*.md
+*.png
+backend/
+**/.next/
+package-lock.json

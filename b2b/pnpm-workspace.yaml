@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  puppeteer: false
+  vue-demi: true
+permissions:
+  unlighthouse:
+    skills: false

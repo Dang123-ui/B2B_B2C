@@ -1,0 +1,118 @@
+# FUDII B2B: kiểm tra b2b/ (backend dùng chung + 3 web). Chỉ chạy khi b2b/ hoặc file này đổi.
+# Không cần secret: test dùng SQLite + Redis giả; một PostgreSQL tạm của runner để chạy migration.
+name: B2B CI
+
+on:
+  pull_request:
+    paths: ["b2b/**", ".github/workflows/b2b-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["b2b/**", ".github/workflows/b2b-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b2b-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: b2b/backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: fudii
+          POSTGRES_USER: fudii
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fudii" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cài thư viện (Python 3.12 có sẵn trên runner)
+        run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+      - name: Lint & format
+        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - name: Unit/API test (auth, phân quyền, cô lập dữ liệu, catalog, nội dung)
+        run: .venv/bin/pytest -q
+      - name: Migration lên/xuống + nạp dữ liệu tham khảo trên PostgreSQL thật
+        env:
+          DATABASE_URL: postgresql+psycopg://fudii:ci-only-password@localhost:5432/fudii
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          .venv/bin/alembic upgrade head && .venv/bin/alembic downgrade base && .venv/bin/alembic upgrade head
+          .venv/bin/python -m app.cli seed-reference && .venv/bin/python -m app.cli seed-reference
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: b2b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm install -g pnpm@12.26.0 && pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run typecheck
+      - name: Unit test (api-client, WebMCP tools, tính giá vốn)
+        run: pnpm run test
+      - run: pnpm run build
+
+  lighthouse:
+    # Lighthouse CI cho trang công khai khi PR chạm Web B2B / package dùng chung / backend.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: b2b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Có thay đổi ảnh hưởng Web B2B?
+        id: changed
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^b2b/(apps/web-b2b|packages|backend|infra|compose\.yaml|lighthouserc\.cjs)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Web B2B không đổi — SKIPPED"
+          fi
+      - name: Dựng stack (dữ liệu tham khảo dev)
+        if: steps.changed.outputs.run == 'true'
+        run: cp .env.example .env && docker compose up --build -d --wait
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: 22
+      - name: Lighthouse CI (SEO ≥ 95, Accessibility ≥ 95, CLS ≤ 0.1 bắt buộc)
+        if: steps.changed.outputs.run == 'true'
+        run: npm install -g pnpm@12.26.0 && pnpm install --frozen-lockfile && pnpm run seo:lhci
+      - name: Lưu báo cáo Lighthouse
+        if: always() && steps.changed.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: b2b/.lighthouseci/
+          retention-days: 14
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: b2b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Kiểm tra cấu hình Docker Compose hợp lệ
+        run: cp .env.example .env && docker compose config --quiet

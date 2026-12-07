@@ -1,0 +1,11 @@
+# Context build web: bỏ file tham khảo lớn, mã backend và kết quả build cũ
+**/node_modules
+**/.next
+**/dist
+references
+backend
+docs
+reports
+.lighthouseci
+.unlighthouse
+.env

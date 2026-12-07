@@ -1,0 +1,27 @@
+{
+  "name": "@fudii/auth-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@fudii/api-client": "workspace:*",
+    "@fudii/ui": "workspace:*",
+    "@hookform/resolvers": "7.0.10",
+    "react-hook-form": "7.92.0",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5",
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "5.108.4",
+    "@types/react": "19.3.3",
+    "react": "19.3.1"
+  }
+}

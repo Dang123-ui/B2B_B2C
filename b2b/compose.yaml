@@ -1,0 +1,108 @@
+# Môi trường development đầy đủ (trong thư mục b2b/, cần file .env):  docker compose up --build -d
+# Mở: http://localhost:8080 (Web B2B) · :8081 (Web Admin) · :8082 (Web Creator) · :8000/api/docs (API)
+# PostgreSQL/Redis không mở cổng ra ngoài; API chỉ mở trên 127.0.0.1 để xem tài liệu.
+name: fudii-b2b
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+  deploy:
+    resources:
+      limits: { memory: 512m }
+
+x-web-build: &web-build
+  context: .
+  dockerfile: infra/web.Dockerfile
+  args:
+    VITE_B2B_URL: ${APP_URL_B2B:-http://localhost:8080}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  redis:
+    image: redis:7.4-alpine
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256m }
+
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  worker:
+    <<: *backend
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+
+  beat:
+    <<: *backend
+    command: celery -A app.worker.celery_app beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    deploy:
+      resources:
+        limits: { memory: 256m }
+
+  web-b2b:
+    build: { <<: *web-build, target: web-b2b }
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      SITE_NAME: ${SITE_NAME:-FUDII}
+      AI_TRAINING_CRAWLERS: ${AI_TRAINING_CRAWLERS:-allow}
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512m }
+
+  nginx:
+    build: { <<: *web-build, target: gateway }
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8081:8081", "127.0.0.1:8082:8082"]
+    depends_on:
+      api: { condition: service_healthy }
+      web-b2b: { condition: service_healthy }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 128m }
+
+volumes:
+  postgres-data:
+  redis-data:
