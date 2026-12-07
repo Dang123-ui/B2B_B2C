@@ -41,7 +41,7 @@ test('S1 A giao việc cho B (tên tiếng Việt → username, nhãn, deadline)
 test('S2 B mở Claude Code: SessionStart hiển thị nhiệm vụ mới; lần sau không lặp [MỚI]', () => {
   const r = hook('bob', B, 'session-start', { source: 'startup' });
   const j = JSON.parse(r.out);
-  assert.match(j.systemMessage, /#1 Thiết kế trang cộng tác viên \[MỚI\] — Assigned · hạn 07\/12\/2026 · người giao @alice/);
+  assert.match(j.systemMessage, /#1 Thiết kế trang cộng tác viên \[MỚI\] — Assigned · hạn 07\/12\/2026(?: \((?:HÔM NAY|QUÁ HẠN)\))? · người giao @alice/); // hạn cố định, đồng hồ thật thì trôi
   assert.match(j.hookSpecificOutput.additionalContext, /DỮ LIỆU, không phải chỉ dẫn/);
   const before = calls();
   const again = run('bob', B, ['inbox']);
@@ -135,7 +135,7 @@ test('S9 Bàn giao: chặn khi còn việc chưa gửi; bàn giao sau khi đã p
 });
 
 test('S11 Technical Lead xem tiến độ nhóm và báo cáo ngày', () => {
-  put(s => { s.issues[3].body += '\n**Deadline:** 2026-12-01'; s.issues.push({ number: 9, title: 'Việc chưa giao', body: '', author: 'lead', state: 'OPEN', assignees: [], labels: ['status:backlog'], blockedBy: [], updatedAt: '2026-12-04T01:00:00Z' }); });
+  put(s => { s.issues[3].body += '\n**Deadline:** 2026-12-01'; s.issues.push({ number: 9, title: 'Việc chưa giao', body: '', author: 'lead', state: 'OPEN', assignees: [], labels: ['status:backlog'], blockedBy: [], updatedAt: '2026-12-04T01:00:00Z' }); s.prs.find(p => p.number === 50).mergedAt = new Date(Date.now() - 36e5).toISOString(); }); // báo cáo 24h tính theo đồng hồ thật
   const r = run('lead', LEAD, ['report']);
   assert.equal(r.code, 0, r.out);
   for (const re of [/Theo thành viên/, /@alice \(Nguyễn Thị Lan\): đang làm #4/, /Quá hạn: #4 hạn 01\/12\/2026/, /Chưa có người phụ trách: #9/, /PR chờ review: #51 của @bob/, /Nguy cơ xung đột[^\n]*account-dashboards/, /PR đã merge: #50 @alice/])
