@@ -15,7 +15,11 @@
     {
       "login": "Dang123-ui",
       "name": "Dang",
-      "aliases": [],
+      "aliases": [
+        "Agent A",
+        "Agent B",
+        "Agent C"
+      ],
       "role": "tech-lead",
       "modules": []
     }
@@ -66,7 +70,7 @@
       "risk": "medium"
     },
     "landing": {
-      "description": "Bản thiết kế website FOOD2BIZ v8/v17 + sơ đồ/master prompt kiến trúc — chỉ tham khảo",
+      "description": "Bản thiết kế website FOOD2BIZ v17 (Feedback 8.12) + sơ đồ/master prompt kiến trúc — chỉ tham khảo",
       "paths": [
         "b2b/references/landing/",
         "b2b/references/architecture/"
@@ -78,7 +82,9 @@
       "description": "Tài liệu dự án và tri thức chung",
       "paths": [
         "docs/",
-        "CLAUDE.md"
+        "CLAUDE.md",
+        "b2b/docs/",
+        "b2b/AGENT_RULES.md"
       ],
       "owners": [],
       "risk": "low"

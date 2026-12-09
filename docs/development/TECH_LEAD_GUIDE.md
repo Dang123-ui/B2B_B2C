@@ -5,7 +5,7 @@ Repo GitHub: `Dang123-ui/b2b_b2c`. Thư mục gốc repo (`b2b_b2c/`) chứa FCD
 
 FCDF được đưa vào bằng PR từ nhánh `chore/thiet-lap-fcdf` (guard chặn push thẳng vào `main`). Ở PR này, bước `policy` báo SKIPPED vì `main` chưa có FCDF — bình thường; từ PR sau sẽ chạy đầy đủ. Mỗi người tự đăng nhập: `gh auth login --web`.
 
-Lưu ý: `Langding_page*.html` ~27MB/file (giới hạn GitHub 100MB/file). Mỗi lần sửa làm lịch sử nặng thêm cỡ đó; cân nhắc tách ảnh base64 hoặc Git LFS trước khi team sửa nhiều.
+Lưu ý: `FOOD2BIZ_v17_Feedback_8-12.html` ~34MB (giới hạn GitHub 100MB/file). Mỗi lần sửa làm lịch sử nặng thêm cỡ đó; cân nhắc tách ảnh base64 hoặc Git LFS trước khi team sửa nhiều.
 
 ## 2. Team registry
 Sửa `.github/fcdf/team.json` (qua PR sau lần đầu):
