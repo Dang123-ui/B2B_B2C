@@ -1,4 +1,4 @@
-"""Trích dữ liệu công khai từ bản thiết kế FOOD2BIZ v17 (references/landing/Langding_page_v2.html).
+"""Trích dữ liệu công khai từ bản thiết kế FOOD2BIZ v17 (references/landing/FOOD2BIZ_v17_Feedback_8-12.html).
 
 Chạy lại khi file tham khảo đổi (trong thư mục b2b/backend):
     python scripts/extract_reference.py
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 B2B = Path(__file__).resolve().parents[2]
-SOURCE = B2B / "references/landing/Langding_page_v2.html"
+SOURCE = B2B / "references/landing/FOOD2BIZ_v17_Feedback_8-12.html"
 OUT_JSON = B2B / "backend/app/seed/reference_data.json"
 OUT_IMG = B2B / "apps/web-b2b/public/images/products"
 
@@ -199,7 +199,7 @@ def main() -> int:
         )
 
     data = {
-        "source": "references/landing/Langding_page_v2.html — FOOD2BIZ v17 (bản thiết kế); không gồm giá",
+        "source": "references/landing/FOOD2BIZ_v17_Feedback_8-12.html — FOOD2BIZ v17 (bản thiết kế); không gồm giá",
         "companies": companies,
         "category_groups": [g_["n"] for g_ in g["FUDII_CAT_GROUPS"]],
         "categories": categories,

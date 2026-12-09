@@ -25,7 +25,7 @@ Framework cộng tác: **FCDF** — GitHub là nguồn sự thật chung (Issues
 - 17:00: lịch trên máy (`fcdf.mjs schedule`) chạy `fcdf.mjs sync`: checkpoint nhánh nhiệm vụ → push → PR nháp → ghi tiến độ. Chỉ cài khi người dùng đồng ý.
 
 ## File lớn
-Trong `b2b/references/`: `landing/Langding_page*.html` (~27MB) và `account-templates/TaiKhoan_*.html`, `management/Management.html` (~0.8–1MB) chứa ảnh base64. **Không Read cả file**; dùng Grep (có `-n`, `head_limit`) để tìm đoạn cần sửa rồi Read theo `offset/limit`.
+Trong `b2b/references/`: `landing/FOOD2BIZ_v17_Feedback_8-12.html` (~34MB) và `account-templates/TaiKhoan_*.html`, `management/Management.html` (~0.8–1MB) chứa ảnh base64. **Không Read cả file**; dùng Grep (có `-n`, `head_limit`) để tìm đoạn cần sửa rồi Read theo `offset/limit`.
 
 ## Tìm context (chỉ đọc khi cần)
 | Cần | Đọc |

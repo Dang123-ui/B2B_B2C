@@ -2,7 +2,7 @@
 
 Hiện có **hai bộ token** — chưa thống nhất. Khi sửa một file, dùng đúng bộ của file đó; việc hợp nhất là quyết định riêng (issue `type:question`).
 
-## A. Website FUDII/FOOD2BIZ + trang tài khoản (`Langding_page*.html`, `TaiKhoan_*.html`)
+## A. Website FUDII/FOOD2BIZ + trang tài khoản (`FOOD2BIZ_v17_Feedback_8-12.html`, `TaiKhoan_*.html`)
 | Token | Giá trị | Dùng cho |
 |---|---|---|
 | `--navy` / `--bd` | `#0B2545` | nền đậm, tiêu đề |
