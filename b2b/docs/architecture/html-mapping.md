@@ -37,14 +37,17 @@ SPA 2 không gian (`const NAV`). Bỏ cơ chế chuyển tab Admin/CTV: tách th
 | Nhóm menu gốc (admin) | Route Web Admin | Quyền | API | Trạng thái |
 |---|---|---|---|---|
 | Tổng quan | `/` (trạng thái hệ thống, số tài khoản chờ duyệt) | `admin:access` | `/health/ready`, `/admin/accounts` | ✅ |
+| Hàng hóa → Sản phẩm | `/san-pham` | `admin:access` (route); dữ liệu API công khai | `/catalog/products`, `/catalog/categories` | 🟡 tìm/lọc/phân trang dữ liệu thật; chưa sửa sản phẩm hay giá |
 | Khách hàng → duyệt tài khoản (mới, theo luồng đăng ký) | `/tai-khoan` | `accounts:manage` (admin) | `/admin/accounts`, `.../approve`, `.../reject` | ✅ |
 | Hệ thống → Tích hợp | `/tich-hop` | `admin:access` | `/admin/integrations` | ✅ trạng thái cấu hình |
-| Trung tâm điều hành, AI Copilot, Bán hàng (đơn, vận chuyển, hội thoại, livestream), Hàng hóa, CRM, tích điểm, đánh giá, Marketing, Kênh bán & Website/SEO, Tài chính & báo cáo, Cộng tác viên (hoa hồng, danh sách, thanh toán), Nhân viên & phân quyền, Flow | hiển thị trong menu với nhãn "sắp có" | — | — | ⏳ (POS/thanh toán ngoài phạm vi) |
+| Kênh bán → Website & SEO | `/website-seo` | `admin:access` (route); dữ liệu API công khai | `/catalog/index-entries`, `/content/index-entries` | 🟡 inventory URL đủ điều kiện sitemap; chưa có audit/biên tập/AI |
+| Trung tâm điều hành, AI Copilot, Bán hàng (đơn, vận chuyển, hội thoại, livestream), Hàng hóa, CRM, tích điểm, đánh giá, Marketing, Kênh bán & sàn TMĐT, Tài chính & báo cáo, Cộng tác viên (hoa hồng, danh sách, thanh toán), Nhân viên & phân quyền, Flow | hiển thị trong menu với nhãn "sắp có" | — | — | ⏳ (POS/thanh toán ngoài phạm vi) |
 
 | Menu gốc (ctv) | Route Web Creator | Quyền | Trạng thái |
 |---|---|---|---|
-| Tổng quan | `/` | `creator:access` (kol/koc/ctv) | ✅ hồ sơ + lối tắt dữ liệu công khai |
-| Trợ lý AI, Liên kết & QR, Sản phẩm & hoa hồng, Trang giới thiệu, Khách tiềm năng, Đơn hàng & hoa hồng, Khách của tôi, Thanh toán, KPI & referral, Hạng & điểm, Quà tặng, Tài nguyên, Livestream & marketing, Mời CTV, Hồ sơ & hợp đồng | menu "sắp có" | — | ⏳ cần chốt quy tắc hoa hồng (rủi ro cao) |
+| Tổng quan | `/` | `creator:access` (kol/koc/ctv) | ✅ hồ sơ + số nội dung công khai thật |
+| Tài nguyên bán hàng | `/tai-nguyen` | `creator:access` | 🟡 tìm sản phẩm, xem công thức và bài viết từ API thật; chưa có link affiliate |
+| Trợ lý AI, Liên kết & QR, Sản phẩm & hoa hồng, Trang giới thiệu, Khách tiềm năng, Đơn hàng & hoa hồng, Khách của tôi, Thanh toán, KPI & referral, Hạng & điểm, Quà tặng, Mời CTV, Hồ sơ & hợp đồng | menu "sắp có" | — | ⏳ cần dữ liệu và quy tắc nghiệp vụ thật |
 
 ## 3. 11 file `account-templates/TaiKhoan_*.html` → một dashboard dùng chung
 
@@ -58,7 +61,7 @@ So sánh trực tiếp (bỏ dòng ảnh base64): **cùng khung giao diện, cù
 
 | Mã (route `/tai-khoan` theo tài khoản) | Loại hình | Trạng thái |
 |---|---|---|
-| `sieu-thi-mini`, `tap-hoa`, `me-be`, `nhap-khau`, `nha-hang`, `cafe`, `khach-san`, `bep-an`, `dai-ly` | Khách hàng doanh nghiệp | 🟡 khung + phân quyền ✅, dữ liệu tab ⏳ |
+| `sieu-thi-mini`, `tap-hoa`, `me-be`, `nhap-khau`, `nha-hang`, `cafe`, `khach-san`, `bep-an`, `dai-ly` | Khách hàng doanh nghiệp | 🟡 hồ sơ/quyền và giải pháp thật; đơn hàng/chứng từ ⏳ |
 | `nha-may` | Nhà máy · Nhãn hàng | 🟡 |
 | `chuyen-gia-khu-vuc` | Chuyên gia Phát triển Khu vực | 🟡 |
 

@@ -18,7 +18,7 @@ export async function GET() {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "Mua hàng trên website bán hàng chính thức của đơn vị phân phối; giá sỉ chỉ hiển thị cho tài khoản doanh nghiệp đã duyệt.",
+    "Mua hàng trên website bán hàng chính thức của đơn vị phân phối khi có liên kết. FUDII hiện không công bố giá sỉ hoặc đồng bộ đơn hàng.",
     "",
     "## Giải pháp theo mô hình kinh doanh",
     ...solutions.map((s) => link(s.name, `/giai-phap/${s.segment}`, s.tagline)),

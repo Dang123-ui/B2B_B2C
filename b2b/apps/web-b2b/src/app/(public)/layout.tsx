@@ -22,7 +22,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="noi-dung" className="mx-auto max-w-6xl px-4 py-8">
         {children}
       </main>
-      <SiteFooter companies={companies} />
+      <div className="pb-16 md:pb-0">
+        <SiteFooter companies={companies} />
+      </div>
       <JsonLd data={[organizationLd(companies), websiteLd()]} />
       <AgentTools
         names={[
