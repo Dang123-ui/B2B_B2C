@@ -72,8 +72,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         ))}
       </nav>
       <p className="mb-4 text-sm text-muted-foreground">
-        {q ? `${result.total} kết quả cho “${q}”` : `${result.total} sản phẩm`} · Giá sỉ hiển thị
-        sau khi đăng nhập tài khoản doanh nghiệp.
+        {q ? `${result.total} kết quả cho “${q}”` : `${result.total} sản phẩm`} · Xem quy cách và
+        nguồn gốc; đặt hàng trên website bán hàng của đơn vị phân phối khi có liên kết.
       </p>
       <h2 className="sr-only">Danh sách sản phẩm</h2>
       <ProductGrid items={result.items} />

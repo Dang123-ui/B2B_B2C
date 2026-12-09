@@ -10,6 +10,8 @@
 | [seo-geo-standards.md](seo-geo-standards.md) | Chuẩn SEO/GEO/AEO bắt buộc cho trang công khai, crawler, đo lường |
 | [webmcp-tools.md](webmcp-tools.md) | Hợp đồng 11 tool WebMCP, bảo mật, kiểm thử |
 | [dependencies.md](dependencies.md) | Thư viện/repo đã dùng, phiên bản, license |
+| [post-task-4-gap-analysis.md](post-task-4-gap-analysis.md) | Đối chiếu yêu cầu sau Task #4 với code: Implemented / Partial / Missing / Incorrect, cây thư mục, công cụ và giới hạn |
+| [ai-seo-growth-boundaries.md](ai-seo-growth-boundaries.md) | Ranh giới module Website & SEO, LangGraph, human-in-the-loop, xuất bản trực tiếp lên Web B2B — **thiết kế, chưa triển khai runtime** |
 
 ## Sơ đồ
 
@@ -46,8 +48,8 @@ flowchart LR
 | Thành phần | Đường dẫn | Có gì |
 |---|---|---|
 | Web B2B | `apps/web-b2b/src` | `app/(public)` 14 route công khai; `app/(auth)` đăng nhập/đăng ký; `app/(protected)/tai-khoan`; `sitemap.ts`, `robots.ts`, `llms.txt`; `lib/seo` (metadata, JSON-LD schema-dts); `lib/webmcp` (11 tool); `features/` (catalog, knowledge, dashboards, auth) |
-| Web Admin | `apps/web-admin/src` | đăng nhập, layout + menu theo `Management.html`, Tổng quan, Duyệt tài khoản, Tích hợp |
-| Web Creator | `apps/web-creator/src` | đăng nhập, layout + menu CTV, Tổng quan |
+| Web Admin | `apps/web-admin/src` | đăng nhập, layout + menu theo `Management.html`, Tổng quan, Duyệt tài khoản, danh mục sản phẩm đọc từ API, Tích hợp, Website & SEO (inventory URL công khai; chưa có AI/audit/biên tập) |
+| Web Creator | `apps/web-creator/src` | đăng nhập, layout + menu CTV, Tổng quan, Tài nguyên bán hàng đọc sản phẩm/công thức/bài viết từ API công khai; chưa có affiliate/hoa hồng |
 | Backend | `backend/app` | phiên cookie + CSRF, đăng ký/duyệt, role/permission/organization, catalog (không giá), content, health, worker/beat |
 | Dữ liệu | `backend/app/seed/reference_data.json` | 130 sản phẩm, 13 danh mục, 9 giải pháp, 16 công thức, 9 bài viết, 4 eCatalogue, 2 công ty |
 | Hạ tầng | `compose.yaml`, `infra/` | PostgreSQL 17, Redis 7.4, API, worker, beat, web-b2b, NGINX (+ file tĩnh), giới hạn RAM, healthcheck, sao lưu/khôi phục |
@@ -73,3 +75,5 @@ Lỗi: `{"detail": "..."}` · 401 chưa đăng nhập · 403 thiếu quyền/ch�
 
 ## Chưa làm (có chủ đích)
 Báo giá (quotations), giá theo tài khoản, đơn hàng/chứng từ, affiliate & hoa hồng, AI/LangGraph (chưa chọn nhà cung cấp), màn hình sửa SEO/nội dung ở Admin, xác minh email, giới hạn đăng nhập sai, HTTPS/tên miền/giám sát production, giao diện giống bản HTML gốc từng chi tiết.
+
+Sau Task #4, phạm vi tiếp theo được phân tách theo [gap analysis](post-task-4-gap-analysis.md) và [ranh giới AI SEO & Growth Agent](ai-seo-growth-boundaries.md). Menu “sắp có”, cột `seo_*` và registry tích hợp hiện tại không được tính là chức năng đã hoạt động.

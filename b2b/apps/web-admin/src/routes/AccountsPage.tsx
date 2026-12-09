@@ -36,6 +36,7 @@ const ROLE: Record<string, string> = {
 export function AccountsPage() {
   const qc = useQueryClient();
   const [status, setStatus] = useState<AccountStatus | "">("pending");
+  const [search, setSearch] = useState("");
   const accounts = useQuery({
     queryKey: ["accounts", status],
     queryFn: () => getAccounts(status || undefined),
@@ -47,6 +48,11 @@ export function AccountsPage() {
       ok ? approveAccount(id) : rejectAccount(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["accounts"] }),
   });
+  const filtered = accounts.data?.filter((account) =>
+    `${account.full_name} ${account.email} ${account.organization?.name ?? ""}`
+      .toLocaleLowerCase("vi-VN")
+      .includes(search.toLocaleLowerCase("vi-VN")),
+  );
 
   return (
     <>
@@ -55,27 +61,44 @@ export function AccountsPage() {
         Thẩm định doanh nghiệp, KOL/KOC/CTV đăng ký trên website. Duyệt thì tài khoản và doanh
         nghiệp được kích hoạt.
       </p>
-      <label className="mt-4 flex items-center gap-2 text-sm">
-        Trạng thái
-        <select
-          className="rounded border bg-card px-2 py-1"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as AccountStatus | "")}
-        >
-          <option value="">Tất cả</option>
-          {Object.entries(STATUS).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="text-sm">
+          Trạng thái
+          <select
+            className="mt-1 block min-h-10 rounded border bg-card px-3 py-2"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as AccountStatus | "")}
+          >
+            <option value="">Tất cả</option>
+            {Object.entries(STATUS).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-52 flex-1 text-sm">
+          Tìm tài khoản
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Tên, email hoặc doanh nghiệp…"
+            className="mt-1 block min-h-10 w-full rounded border bg-card px-3 py-2"
+          />
+        </label>
+      </div>
       {change.isError && (
         <p role="alert" className="mt-2 text-destructive">
           {change.error.message}
         </p>
       )}
-      <div className="mt-4 rounded-lg border bg-card">
+      {accounts.isError && (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          Không tải được tài khoản: {accounts.error.message}
+        </p>
+      )}
+      <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -90,7 +113,7 @@ export function AccountsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {accounts.data?.map((a) => (
+            {filtered?.map((a) => (
               <TableRow key={a.id}>
                 <TableCell>
                   <div className="font-medium">{a.full_name || "—"}</div>
@@ -136,8 +159,8 @@ export function AccountsPage() {
             ))}
           </TableBody>
         </Table>
-        {accounts.data?.length === 0 && (
-          <p className="p-4 text-muted-foreground">Không có tài khoản.</p>
+        {filtered?.length === 0 && (
+          <p className="p-4 text-muted-foreground">Không có tài khoản phù hợp.</p>
         )}
         {accounts.isPending && <p className="p-4 text-muted-foreground">Đang tải…</p>}
       </div>
