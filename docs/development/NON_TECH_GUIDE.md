@@ -39,6 +39,7 @@ Cần bạn review: PR #21 của `minh`
 | Sửa giao diện | Gửi ảnh + "Chỉnh trang này giống hình tôi gửi" — muốn sửa tiếp cứ nói tiếp |
 | Báo lỗi | "Trang tài khoản café bấm nút Lưu không được" (kèm ảnh nếu có) |
 | Xem thử | "Mở cho tôi xem trang vừa sửa" |
+| Chạy thử hệ thống B2B (3 web) | "Chạy thử hệ thống B2B và mở web quản trị cho tôi xem" · "Mở Business Portal của nhóm quán café" · "Tạo cho tôi một tài khoản thử vai trò KOL" (máy cần Docker Desktop — Claude sẽ hướng dẫn cài nếu thiếu) |
 | Báo tiến độ | "Cập nhật: xong phần giao diện, còn phần lọc" · "Cập nhật rằng tôi đang chờ Backend" |
 | Gửi kiểm duyệt | "Kiểm tra và gửi công việc của tôi để review" |
 | Sửa theo góp ý | "Reviewer yêu cầu sửa, xử lý giúp tôi" |

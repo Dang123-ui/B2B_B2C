@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": { "@fudii/ui/*": ["./src/*"] }
+  },
+  "include": ["src"]
+}

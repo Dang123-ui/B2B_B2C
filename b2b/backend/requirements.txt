@@ -1,0 +1,10 @@
+# Thư viện chạy backend — ghim phiên bản; lý do chọn: docs/development/adr/0003-kien-truc-mvp-b2b.md
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+redis==8.2.0
+celery[redis]==5.7.0
+pydantic-settings==2.16.4
+pwdlib[argon2]==0.4.2

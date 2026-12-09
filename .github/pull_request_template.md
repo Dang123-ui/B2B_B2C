@@ -9,7 +9,7 @@ Closes #
 -
 
 ## Affected Modules
-<!-- Theo .github/fcdf/team.json: management-os, account-dashboards, landing, docs, framework ... -->
+<!-- Theo .github/fcdf/team.json: management-os, account-dashboards, landing, docs, framework, b2b-web, b2b-admin, b2b-creator, b2b-shared, b2b-backend, b2b-infra -->
 
 ## Screenshots / Preview
 <!-- Thay đổi giao diện: ảnh trước/sau, desktop + mobile. -->
@@ -22,6 +22,12 @@ Closes #
 | Kiểm tra | Kết quả | Bằng chứng |
 |---|---|---|
 | `fcdf.mjs precheck` |  |  |
+<!-- Nếu sửa b2b/: thêm các dòng phù hợp (CI "B2B CI" cũng chạy lại các kiểm tra này)
+| Backend: `ruff check` · `ruff format --check` · `pytest` |  |  |
+| Frontend: `npm run lint` · `format:check` · `typecheck` · `build` |  |  |
+| Chạy thật: `docker compose up --build` + mở trang liên quan |  |  |
+-->
+
 
 ## Breaking Changes
 <!-- API, schema, quyền, shared component, luồng người dùng. "Không có" nếu không có. -->

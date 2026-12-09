@@ -1,0 +1,19 @@
+# Next.js
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+celerybeat-schedule*
+
+# Vite build output, Lighthouse CI, Unlighthouse
+dist/
+.lighthouseci/
+.unlighthouse/
+
+# Bản sao lưu database (có thể chứa dữ liệu khách hàng)
+backups/

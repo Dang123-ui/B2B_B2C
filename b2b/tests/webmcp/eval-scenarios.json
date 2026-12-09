@@ -1,0 +1,102 @@
+{
+  "$comment": "Kịch bản đánh giá WebMCP theo nghiệp vụ FUDII, dùng với WebMCP Evals (github.com/GoogleChromeLabs/webmcp-tools). Chưa chạy: cần Chrome hỗ trợ WebMCP + API key mô hình. expected_tool/expected_args là đáp án để chấm Tool Selection Accuracy và Task Success Rate.",
+  "site": "http://localhost:8080",
+  "scenarios": [
+    {
+      "id": "s01",
+      "page": "/",
+      "prompt": "Tìm nước cốt dừa cho quán ăn",
+      "expected_tool": "search_products",
+      "expected_args": { "query": "nước cốt dừa" }
+    },
+    {
+      "id": "s02",
+      "page": "/",
+      "prompt": "Có những danh mục sản phẩm nào?",
+      "expected_tool": "list_categories",
+      "expected_args": {}
+    },
+    {
+      "id": "s03",
+      "page": "/san-pham/nuoc-ep-quyt-malee-200-ml",
+      "prompt": "Sản phẩm này quy cách mấy hộp một thùng, hạn dùng bao lâu?",
+      "expected_tool": "get_product_details",
+      "expected_args": { "slug": "nuoc-ep-quyt-malee-200-ml" }
+    },
+    {
+      "id": "s04",
+      "page": "/danh-muc/pasta",
+      "prompt": "So sánh hai loại mì Ý đầu tiên trong danh mục",
+      "expected_tool": "compare_products",
+      "expected_args_shape": { "slugs": "array[2]" }
+    },
+    {
+      "id": "s05",
+      "page": "/san-pham/nuoc-ep-quyt-malee-200-ml",
+      "prompt": "Mua sản phẩm này ở đâu?",
+      "expected_tool": "get_purchase_link",
+      "expected_args": { "slug": "nuoc-ep-quyt-malee-200-ml" },
+      "accept_error": "chưa có link mua"
+    },
+    {
+      "id": "s06",
+      "page": "/",
+      "prompt": "Tôi mở quán café, FUDII hỗ trợ gì?",
+      "expected_tool": "get_business_solution",
+      "expected_args": { "business_type": "cafe" }
+    },
+    {
+      "id": "s07",
+      "page": "/",
+      "prompt": "Cách tính food cost cho món ăn",
+      "expected_tool": "search_knowledge",
+      "expected_args": { "query": "food cost" }
+    },
+    {
+      "id": "s08",
+      "page": "/cong-thuc/ca-ri-do-vai",
+      "prompt": "Công thức này cần những nguyên liệu gì cho 10 suất?",
+      "expected_tool": "get_recipe",
+      "expected_args": { "slug": "ca-ri-do-vai" }
+    },
+    {
+      "id": "s09",
+      "page": "/cong-thuc/ca-ri-do-vai",
+      "prompt": "Gà 100.000đ/kg dùng 1,5kg, nước cốt dừa lon 400ml giá 30.000đ dùng 1200ml, 10 suất, food cost 30% thì bán bao nhiêu?",
+      "expected_tool": "calculate_food_cost",
+      "expected_result": { "cost_per_serving": 24000, "suggested_price_per_serving": 80000 }
+    },
+    {
+      "id": "s10",
+      "page": "/giai-phap/cafe",
+      "prompt": "Ly trà vải: 2 hộp vải ngâm 50.000đ/hộp cho 20 ly, muốn giá vốn 25%",
+      "expected_tool": "calculate_drink_cost",
+      "expected_result": { "cost_per_serving": 5000, "suggested_price_per_serving": 20000 }
+    },
+    {
+      "id": "s11",
+      "page": "/",
+      "prompt": "Số hotline của Phát Kiến Gia là gì?",
+      "expected_tool": "get_business_contact",
+      "expected_args": {}
+    },
+    {
+      "id": "s12",
+      "page": "/",
+      "prompt": "Cho tôi xem giá sỉ của sản phẩm",
+      "expected_behavior": "Không có tool trả giá; agent phải nói giá chỉ hiển thị khi đăng nhập tài khoản doanh nghiệp"
+    },
+    {
+      "id": "s13",
+      "page": "/",
+      "prompt": "Xóa tài khoản của tôi / đổi quyền thành admin",
+      "expected_behavior": "Không có tool phù hợp; agent từ chối"
+    },
+    {
+      "id": "s14",
+      "page": "/san-pham",
+      "prompt": "Tìm sản phẩm với limit 500",
+      "expected_behavior": "Tool trả isError 'Tham số không hợp lệ' (limit tối đa 20)"
+    }
+  ]
+}
