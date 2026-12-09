@@ -9,6 +9,8 @@ import { IntegrationsPage } from "./routes/IntegrationsPage";
 import { LoginPage } from "./routes/LoginPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
 import { OverviewPage } from "./routes/OverviewPage";
+import { ProductsPage } from "./routes/ProductsPage";
+import { WebsiteSeoPage } from "./routes/WebsiteSeoPage";
 
 const router = createBrowserRouter([
   { path: "/dang-nhap", element: <LoginPage /> },
@@ -18,7 +20,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <OverviewPage /> },
       { path: "tai-khoan", element: <AccountsPage /> },
+      { path: "san-pham", element: <ProductsPage /> },
       { path: "tich-hop", element: <IntegrationsPage /> },
+      { path: "website-seo", element: <WebsiteSeoPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

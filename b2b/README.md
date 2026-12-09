@@ -3,11 +3,11 @@
 | Web | Dành cho | Công nghệ | Địa chỉ (Docker) |
 |---|---|---|---|
 | **Web B2B** | Khách công khai (sản phẩm, giải pháp, công thức, kiến thức) + doanh nghiệp đăng nhập (dashboard theo 11 loại hình) | Next.js (server-render, SEO/GEO, WebMCP) | http://localhost:8080 |
-| **Web Admin** | Đội ngũ quản trị, vận hành | React + Vite | http://localhost:8081 |
+| **Web Admin** | Đội ngũ quản trị, vận hành; Website & SEO hiện có inventory URL công khai, chưa có AI/audit/biên tập | React + Vite | http://localhost:8081 |
 | **Web Creator** | KOL, KOC, CTV | React + Vite | http://localhost:8082 |
 | API | Lập trình viên | FastAPI | http://localhost:8000/api/docs |
 
-Cả 3 web dùng chung **một backend, một hệ thống đăng nhập, một PostgreSQL**. Tài liệu: [kiến trúc](docs/architecture/README.md) · [ánh xạ HTML → route](docs/architecture/html-mapping.md) · [đăng nhập & phân quyền](docs/architecture/auth-and-routing.md) · [chuẩn SEO/GEO](docs/architecture/seo-geo-standards.md) · [WebMCP](docs/architecture/webmcp-tools.md) · [thư viện & license](docs/architecture/dependencies.md) · [quy ước](docs/CONVENTIONS.md) · [báo cáo đo](reports/) · quy tắc cho Claude: [CLAUDE.md](CLAUDE.md).
+Cả 3 web dùng chung **một backend, một hệ thống đăng nhập, một PostgreSQL**. Tài liệu: [kiến trúc](docs/architecture/README.md) · [gap analysis sau Task #4](docs/architecture/post-task-4-gap-analysis.md) · [ranh giới AI SEO & Growth Agent (chưa triển khai)](docs/architecture/ai-seo-growth-boundaries.md) · [ánh xạ HTML → route](docs/architecture/html-mapping.md) · [đăng nhập & phân quyền](docs/architecture/auth-and-routing.md) · [chuẩn SEO/GEO](docs/architecture/seo-geo-standards.md) · [WebMCP](docs/architecture/webmcp-tools.md) · [thư viện & license](docs/architecture/dependencies.md) · [quy ước](docs/CONVENTIONS.md) · [báo cáo đo](reports/) · quy tắc cho Claude: [CLAUDE.md](CLAUDE.md).
 
 > **Thành viên không lập trình:** nói với Claude *"Chạy thử hệ thống B2B và mở web cho tôi xem"* — Claude làm các bước bên dưới.
 

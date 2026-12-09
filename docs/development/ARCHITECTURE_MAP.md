@@ -1,10 +1,12 @@
 # Bản đồ kiến trúc FUDII
 
-> Khảo sát ngày 04/12/2026. Phần "Hiện trạng" là **đã xác minh** từ file trong repo; phần "Định hướng" là **chưa có code**.
+> Khảo sát gốc ngày 04/12/2026; cập nhật phần B2B sau Task #4 ngày 07/12/2026. Phần "Hiện trạng" là **đã xác minh** từ file trong repo; phần "Định hướng" là **chưa có code**.
 
 ## Hiện trạng (đã xác minh)
 
 Repo `b2b_b2c` gồm thư mục `b2b/` và `b2c/` (đang trống). Từ issue #4, `b2b/` là monorepo pnpm có **MVP chạy được**: Web B2B (Next.js, `apps/web-b2b`), Web Admin và Web Creator (React + Vite, `apps/web-admin`, `apps/web-creator`), 3 package dùng chung (`packages/`), backend FastAPI (`backend/`), Docker Compose + NGINX — chi tiết: [b2b/docs/architecture/](../../b2b/docs/architecture/README.md), quyết định: [ADR 0003](adr/0003-kien-truc-mvp-b2b.md).
+
+Đối chiếu trạng thái từng yêu cầu sau khi PR #6 merge: [Architecture Gap Analysis](../../b2b/docs/architecture/post-task-4-gap-analysis.md). Ranh giới AI SEO & Growth Agent là [ADR 0004 (đề xuất)](adr/0004-ranh-gioi-ai-seo-growth-agent.md); LangGraph và module Website & SEO chưa chạy.
 
 Các file **prototype HTML** (bảng dưới) nằm trong `b2b/references/` làm tài liệu tham khảo thiết kế (ánh xạ sang route: [b2b/docs/architecture/html-mapping.md](../../b2b/docs/architecture/html-mapping.md)). `TaiKhoan_dieu-hanh.html` đã gỡ (không dùng). Mỗi file tự chứa HTML + CSS + JavaScript + ảnh base64; dữ liệu demo nằm trong `localStorage`, không gọi API.
 
