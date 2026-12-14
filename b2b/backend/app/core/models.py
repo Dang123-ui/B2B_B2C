@@ -3,7 +3,7 @@ Next.js tự sinh metadata từ nội dung; các trường seo_* chỉ để nh�
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import BigInteger, DateTime, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -15,6 +15,9 @@ class TimestampMixin:
 
 
 class PublishableMixin(TimestampMixin):
+    # Nullable during expand/backfill; the reader switches only after Q4 validation.
+    kind: Mapped[str | None] = mapped_column(String(20))
+    version: Mapped[int | None] = mapped_column(BigInteger)
     seo_title: Mapped[str | None] = mapped_column(String(70))
     meta_description: Mapped[str | None] = mapped_column(String(170))
     social_image_url: Mapped[str | None] = mapped_column(String(500))

@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -11,6 +11,7 @@ class Company(TimestampMixin, Base):
     __tablename__ = "companies"
 
     code: Mapped[str] = mapped_column(String(10), primary_key=True)
+    published: Mapped[bool | None] = mapped_column(Boolean)
     name: Mapped[str] = mapped_column(String(120))
     full_name: Mapped[str] = mapped_column(String(255))
     website: Mapped[str | None] = mapped_column(String(300))

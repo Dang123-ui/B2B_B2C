@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, String, Text
+from sqlalchemy import JSON, Boolean, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -45,6 +45,7 @@ class KnowledgeHub(TimestampMixin, Base):
     __tablename__ = "knowledge_hubs"
 
     slug: Mapped[str] = mapped_column(String(60), primary_key=True)
+    published: Mapped[bool | None] = mapped_column(Boolean)
     name: Mapped[str] = mapped_column(String(120))
     description: Mapped[str | None] = mapped_column(Text)
     image_url: Mapped[str | None] = mapped_column(String(500))
