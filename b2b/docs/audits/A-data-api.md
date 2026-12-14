@@ -4,14 +4,14 @@
 |---|---|
 | Issue | [#13](https://github.com/Dang123-ui/B2B_B2C/issues/13) · Agent A (Data/API/backend) · Wave W0 |
 | Base SHA | `363cb9c6d1a7ddff37a0bb680798598ae31e5170` (main sau PR #18) |
-| Trạng thái | **Đề xuất — chờ chủ dự án duyệt, chờ B (#14) và C (#15) review contract.** Chưa phải quyết định đã chốt. |
+| Trạng thái | **A0-FINAL · PROPOSED**. Kiến trúc đích theo yêu cầu chủ dự án §3.1. Contract và thông số vận hành chờ duyệt §9–11. |
 | Migration head hiện tại | `0001` (một head duy nhất) |
 | Contract đề xuất | API `0.3.0` (bổ sung, không phá vỡ `0.2.0`) · Event `schema_version: 1` |
-| Phạm vi file | Chỉ thêm file này. Không sửa code backend, migration, `apps/**`, `packages/**`, Docker/CI. |
+| Phạm vi file | Chỉ cập nhật tài liệu này. Không sửa code backend, migration, `apps/**`, `packages/**`, Docker/CI. |
 
 ## Kết luận vòng thiết kế
 
-**NOT READY FOR MERGE**. W0 chỉ thay đổi tài liệu. Kiểm kê `0001` ở §2, thiết kế W1 ở §3–8, quyết định và điều kiện bàn giao ở §9–13. Chưa áp dụng DDL W1. Giữ 30 operation và 11 tool, quyền phát hành thuộc người được ủy quyền. Mọi định danh mới, giới hạn, port và chính sách đều là đề xuất chờ review.
+**NOT READY FOR MERGE**. Kiểm kê `0001` ở §2, quyền sở hữu dịch vụ §3.1–2, thiết kế Core W1 §4–8.10, contract dự kiến các wave sau §8.11–14, quyết định và thứ tự merge §9–11, kiểm chứng và ngân sách tải §12. Giữ 30 operation và 11 tool. Chỉ người được ủy quyền phát hành. W0 chưa áp dụng DDL, bật dịch vụ hay benchmark.
 
 ## 1. Phương pháp và nguồn
 
@@ -26,7 +26,7 @@
 | Thành phần | Thực tế (đã kiểm) | Ghi chú cho thiết kế |
 |---|---|---|
 | PostgreSQL | 17.12 (Alpine), extension duy nhất `plpgsql` | Chưa có `pg_trgm`, `pgvector`; không cần cho W1 |
-| ORM/driver | SQLAlchemy 2.1.9 **đồng bộ (sync)** + psycopg 3.3.9; `create_engine`, `Session` mỗi request | Bộ kit giả định async/asyncpg → **giữ sync**, không đổi framework (AGENT_RULES §1) |
+| ORM/driver | SQLAlchemy 2.1.9 **đồng bộ (sync)** + psycopg 3.3.9; `create_engine`, `Session` mỗi request | Giữ ORM sync cho transaction, async I/O theo workload §8.10 |
 | Migration | Alembic 1.20.1, `env.py` chỉ chạy online, `target_metadata = Base.metadata` | `alembic check` sạch: model khớp migration |
 | API | FastAPI 0.165.1, OpenAPI 3.1, `version 0.2.0`, prefix `/api/v1` | Lỗi dạng `{"detail": ...}` |
 | Redis | redis-py 8.2.0, client sync `socket_timeout=2` | Dùng cho phiên + broker Celery + heartbeat. SSE cần client riêng (timeout dài, `redis.asyncio`) |
@@ -139,15 +139,45 @@ KEEP giữ quy ước, EXTEND thêm khả năng, NEW cần cấu trúc mới, DE
 | knowledge_hubs | KEEP bảng hub. NEW chủ đề và phân loại bài có FK, sinh danh sách bài từ quan hệ | W1 hub/topic chỉ đọc, chưa có biên tập độc lập. Q12 nếu cần nhiều chủ đề |
 | Revision, review, publication, restore | NEW sổ định danh, snapshot đầy đủ, một quyết định/revision, lịch sử phát hành, khóa lặp, audit, outbox | §5–7. DEFER bảng nhiều vòng duyệt đến khi có nhiều quyết định cho cùng snapshot |
 | Trang tĩnh, navigation, redirect, sources | KEEP trang Next và `source_note` được duyệt. DEFER CMS, bảng dẫn nguồn và redirect | Khi cần nhiều nguồn, đổi URL hoặc biên tập trang. W1 không tái sử dụng khóa/slug |
-| Jobs, processed_events, cache Redis | KEEP Celery. NEW outbox làm hàng đợi bền vững. DEFER bảng jobs, inbox từng consumer và cache đọc | Khi có job người dùng, side effect không lặp an toàn hoặc có số đo tải. `event_id` không thay thế khóa nghiệp vụ |
+| Job, inbox, cache | KEEP Celery, NEW outbox W1. Job bền vững ở miền có tác vụ thật, inbox cho consumer có side effect | Cache dùng chung chỉ sau gate an toàn và tải §8.10, không cache quyết định quyền |
 | Giá / ranking / analytics | BLOCKED giá riêng và dữ liệu bán chưa có quyền. Không trả giá sỉ, không checkout, không tự dựng thứ hạng | Chỉ xét dữ liệu nội bộ có quyền và nguồn thật. DEFER analytics đến W4 có consent |
 | RFQ, lead, consent, plans, partner, outbound clicks | DEFER W2+ theo Q6/Q7/Q13. Tính chi phí hiện ở browser | Khi lưu kế hoạch cần đơn vị, decimal, phiên bản công thức và consent theo mục đích |
-| AI, messages, SEO/GEO, distribution | DEFER W3. Kit AI đề xuất Gemini qua adapter, không mặc định RAG. Chưa có runtime này trong kiểm kê | C xác nhận provider, ngân sách, phạm vi dữ liệu, đánh giá và phê duyệt của người thật |
+| AI, messages, SEO/GEO, distribution | DEFER W3. API trước, dự phòng Serverless GPU qua Gateway C, không mặc định RAG. Chưa có runtime này trong kiểm kê | C xác nhận provider, ngân sách, phạm vi dữ liệu, đánh giá và phê duyệt của người thật |
 | integrations, mappings, webhook, sync, order refs | KEEP registry kiểm cấu hình. DEFER adapter và bảng W4 | Cần quyền từng shop, mapping và xác nhận field ownership. Không tiếp nhận đơn qua API FUDII |
 
 **Bằng chứng bổ sung.** Đếm trực tiếp `app/seed/reference_data.json` trên nhánh #13 cho 464 liên kết catalogue (116 × 4), 98 nguyên liệu (43 có mã), 38 nhãn phân khúc, 27 liên kết bài–sản phẩm, 18 bài–công thức. Ba hub, sáu topic, chín tham chiếu bài khớp cả hai chiều, không lặp bài. Có 9 khối `tip`. Đây là mốc kiểm tra seed, không dùng làm số đếm bắt buộc cho DB khác.
 
 **Ánh xạ route kit.** KEEP toàn bộ §2.4, gồm cả hai `index-entries`, pagination offset, `purchase_url` và công cụ tính giá đầu vào. EXTEND sáu DTO §8.2. NEW Admin dùng chung theo loại và SSE §8.3 thay cho router quản trị sản phẩm riêng. `collections` dùng ecatalogues. DEFER pages, jobs, private stream, nhà cung cấp nhiều link, lưu phép tính, RFQ/leads/plans, AI/SEO và đồng bộ ngoài theo bảng trên.
+
+### 3.1 Backend Architecture & Service Ownership
+
+**Đích đã chốt cho A0-FINAL.** Microservices theo miền, FastAPI hybrid sync/async, PostgreSQL, Redis, Celery, sự kiện sau commit. Ba web tiếp tục một bề mặt `/api/v1`. K3s trên một VPS do C vận hành, AI ưu tiên API và có đường dự phòng Serverless GPU. Đây là thay đổi so với modular monolith ở `AGENT_RULES.md` §2 và `b2b/CLAUDE.md` §Kiến trúc. Chủ dự án đồng bộ ADR/quy tắc trước rollout. §2 mô tả mã hiện có. Một VPS là một miền sự cố chung, nhiều process không bảo đảm sống sót khi mất máy.
+
+| Miền, thời điểm mở | Dữ liệu và lệnh do dịch vụ sở hữu | Giao tiếp và cô lập sự cố |
+|---|---|---|
+| Core Catalog & Publishing, W1 | catalog, CMS, hub, snapshot, policy đọc, provenance, publication, audit, receipt, outbox, API §8. Identity/Org là module có giao diện riêng trong Core giai đoạn này vì khóa actor và các FK §5 | Một DB transaction cho duyệt/phát hành. Không RPC vào AI, search, web, Redis hay hàng đợi trong transaction. Đọc công khai vẫn chạy khi dịch vụ phụ mất |
+| Realtime, W1 | Kết nối, cursor, buffer tạm theo process. Không sở hữu bản sao nội dung | Đọc public stream và xác minh lô với Core. Core relay là tiến trình riêng thuộc Core, chỉ nó được claim outbox. Realtime chết thì HTTP vẫn đọc được |
+| Customer/Planning, khi W2 được duyệt | RFQ, consent, lead, plan/version, input calculator riêng theo tenant | Tham chiếu SKU bằng ID ngoài, kiểm khả dụng qua Core tại lúc dùng. Không giữ transaction khi xác minh. Tự xử lý trạng thái chờ nếu dependency lỗi |
+| AI Workspace, W3 | hội thoại, message, run, task, artifact, phê duyệt đề xuất, usage. SEO dùng chung runtime, queue riêng | Gọi AI Gateway của C, tool theo quyền. Có thể tắt mà Catalog và Admin vẫn hoạt động. Chỉ Core sở hữu bản nháp CMS |
+| Tool/MCP, khi có consumer | registry version trong code, adapter stateless, không tạo DB danh mục thứ hai | Gọi application service của miền, không nối DB. Có thể đặt adapter cùng tiến trình miền trước khi cần cô lập tải |
+| Integration, W4 sau khi duyệt từng shop | kết nối, mapping, dedup webhook, staging và checkpoint | Adapter của C, logic đối soát của A. Gửi đề xuất tới Core, không ghi products. Chậm hoặc bị giới hạn không chặn Core |
+
+- Một PostgreSQL ban đầu, schema/role/migration riêng theo chủ dữ liệu. Bảng hiện tại thuộc Core. Tên trong §5 là cục bộ. Chỉ FK/join/transaction bên trong cùng dịch vụ. Miền khác lưu ID bất biến, version và nguồn, không quyền sửa hoặc đọc SQL chéo. Tách Identity khi có contract thu hồi và thay thế khóa/FK actor đã kiểm chứng, không chia từng router thành một service. Giữ Alembic một head cho Core, không dùng DB chung để đồng bộ release.
+- Ba web gọi API Gateway của C qua shared client. Gateway chuyển request tới owner, không cho browser truy cập service nội bộ. SSR và tool dùng cùng logic nghiệp vụ. Không gọi vòng A → B → A. View tổng hợp đọc theo lô hoặc projection riêng cập nhật bằng sự kiện. Mất dữ liệu phụ cho phép thiếu phần tùy chọn, dữ liệu nhạy cảm chưa xác minh phải chặn. Thay đổi nhiều miền dùng trạng thái pending → confirmed/rejected, bù trừ ở owner qua command có key, không commit hai DB hay hứa exactly once.
+- Tách API version khỏi phiên bản event/tool. Chủ service xuất OpenAPI và fixture, consumer test cả N/N−1 trước switch. Thêm optional trước, chỉ yêu cầu sau cutover. Thay đổi phá vỡ cần phiên bản mới song song, theo dõi consumer cũ và cửa sổ rollback. §8.5 vẫn là **diff W1**. Các cổng dưới đây không tính vào 42 operation.
+
+### 3.2 Cổng nội bộ và quyền dịch vụ (đề xuất cho review)
+
+Mọi đường dẫn sau chỉ ở mạng dịch vụ. C cấp danh tính workload và kênh xác thực hai chiều. Owner kiểm issuer, audience đúng một service, subject, scope, exp, jti và chữ ký bằng khóa được phép. Capability ngắn hạn (đề xuất ≤60 s) ràng buộc service + actor + tenant + session_epoch + purpose. Loại header danh tính do client gửi, không chuyển tiếp cookie, token người dùng hoặc tin tenant trên body. Workload chỉ đọc public không nhận quyền người dùng. Không dùng bearer làm quyền vĩnh viễn của job.
+
+| Owner / operation | Input → output | Giới hạn |
+|---|---|---|
+| Core `POST /internal/v1/authz/check` | capability + {action,resource_type,resource_id,expected_epoch} → {allowed,actor_id,tenant_id,epoch,expires_at} theo session và membership hiện hành | Chỉ service được cấp scope. Quyền hiệu lực là giao của actor, service, agent và ACL tại owner. Quyết định deny không tiết lộ object |
+| Core `POST /internal/v1/catalog/resolve` | {items:[{type,key,version?}],purpose} → {items:[{type,key,version,slug,canonical_url,updated_at,source_ref?}]} chỉ các đích còn hiệu lực | ≤100, bảo toàn thứ tự phần còn thấy, thiếu = không dùng. Không cho nhập URL. Đọc hiện hành kể cả khi số version không đổi |
+| Core `POST /internal/v1/events/verify` | {items:[{type,slug,version,action}]} → {decisions:[allow/resync]} cùng vị trí, kiểm điều kiện §8.6 | Chỉ Realtime, ≤100/lần, không có snapshot/PII. Sai số lượng hoặc timeout thì resync |
+| Owner job `execute_job(job_id: str)` và Gateway `stream` | §8.11 và §8.14. ID tham chiếu trạng thái bền vững, không truyền prompt hay secret qua broker | Kiểm quyền lại lúc nhận, resume, trước ghi và trước trả dữ liệu riêng |
+
+HTTP JSON đóng, ID UUID trừ khóa tự nhiên §5.3. Truyền trace/request ID và deadline còn lại. Đọc nội bộ tối đa 200 ms hoặc thời gian còn lại nếu ngắn hơn, fan-out song song có semaphore, tối đa một retry lỗi tạm khi còn đủ hạn. Không nhân retry qua các tầng. 401 sai danh tính, 403 thiếu quyền, 404 che object, 409 lệch phiên bản, 422 input, 429 quota, 503 dependency. Lệnh có side effect cần receipt cục bộ và kiểm quyền lại kể cả khi replay. Tenant lấy từ context đã xác minh, predicates áp cho cả list, count, export, cache, queue, stream. Ghi chéo miền chuẩn bị ngoài transaction rồi xác minh lại ngay tại owner khi thực thi. Quyết định yêu cầu thu hồi nguyên tử phải được thực thi ngay trong miền đang giữ quyền đó.
 
 ## 4. ERD
 
@@ -206,6 +236,7 @@ erDiagram
   content_items ||--o{ publications : versions
   content_revisions ||--o{ publications : snapshot
   publications ||--o| outbox_events : emits
+  outbox_events ||--o| cache_revalidations : invalidates
   users |o--o{ audit_logs : actor
   users ||--o{ command_receipts : retries
   content_items ||--o{ command_receipts : scope
@@ -237,7 +268,7 @@ Mỗi lần phát hành thuộc một loại duy nhất. Chỉ lần mới nhấ
 ### 4.3 Khả năng mở rộng (DEFER, chưa tạo bảng)
 
 - W2: một tổ chức có nhiều yêu cầu, một yêu cầu có nhiều dòng tham chiếu SKU. PK nội bộ UUID, FK con `(organization_id, request_id)` đến UQ cùng cặp, RESTRICT xóa khi còn chứng từ. Consent riêng theo chủ thể, mục đích, phiên bản chính sách, lúc cấp/rút. Khách vãng lai cần quy trình xác minh tách riêng Q6. Kế hoạch có phiên bản bất biến, đầu vào và kết quả riêng tư. Cấm lấy `company_code` làm tenant.
-- W3: run thuộc người/tenant, liên kết revision gợi ý bằng FK, duyệt qua cùng chính sách. Không thêm đường ghi công khai. Xóa/ẩn PII theo thời hạn Q7 độc lập với lịch sử bài.
+- W3: run thuộc người/tenant, lưu revision_id và data_hash do Core trả khi tạo nháp từ đề xuất, không FK chéo dịch vụ, duyệt qua cùng chính sách. Không thêm đường ghi công khai. Xóa/ẩn PII theo thời hạn Q7 độc lập với lịch sử bài.
 - W4 hoặc sớm hơn khi Q5 yêu cầu: nhóm sản phẩm 1:N SKU, SKU N:M công ty qua offer có UQ(company, supplier_sku), FK SKU nội bộ, link và quy cách theo offer. Backfill từng code cũ thành một SKU và một offer, giữ code/slug và FK công thức. Chỉ trả link đơn khi có lựa chọn chính thức, mơ hồ trả null. Không ép GTIN unique trước khi kiểm quy cách.
 - Hai kết nối Phát Kiến Gia/Đồng Thắng riêng, UQ(provider, shop), mỗi kết nối thuộc một company. Map product ngoài → nhóm, variant ngoài → offer, UQ(connection, external_id dạng chuỗi) riêng từng loại, kiểm cùng công ty. Dedup webhook theo (connection, provider_event_id). Nhà cung cấp sở hữu dữ kiện ngoài, giá/tồn/đơn. FOOD2BIZ sở hữu taxonomy, biên tập, SEO, bản công khai. Dữ liệu nhập qua staging, kiểm nguồn và duyệt, không ghi trực tiếp.
 
@@ -437,9 +468,10 @@ Bổ sung FK articles.hub_slug → knowledge_hubs và FK cặp như placement, C
 | Bảng | Cột | Ràng buộc và index |
 |---|---|---|
 | `outbox_events` | event_id uuid PK, item_id uuid, version v, event_type varchar(80), schema_version smallint default 1, payload jsonb, correlation_id varchar(64)?, created_at ts default now, attempts int default 0, next_attempt_at ts default now, lease_until ts?, published_at ts?, last_error varchar(500)?, failed_at ts? | FK(item_id,version) → publications, UQ(item_id,version), CHECK schema_version=1, attempts ≥ 0, payload object, không đồng thời delivered/failed, khi kết thúc lease NULL. Index (next_attempt_at,created_at,event_id) WHERE published_at IS NULL AND failed_at IS NULL, index published_at cho purge |
+| `cache_revalidations` | event_id uuid PK FK outbox_events, created_at ts default now, attempts int default 0, next_attempt_at ts default now, lease_until ts?, published_at ts?, failed_at ts?, last_error varchar(500)? | Cùng CHECK và index pending như outbox, ACK này chỉ xác nhận purge. Tạo cùng giao dịch nếu có handler, sau retention xóa dòng con đã ACK trước cha. Không thêm endpoint |
 | `audit_logs` | id bigint identity PK, occurred_at ts default now, actor_id uuid? FK users, action varchar(60), item_id uuid? FK items, revision_id uuid?, outcome varchar(10), correlation_id varchar(64), metadata jsonb? | FK(item_id,revision_id) → revisions(item_id,id), CHECK có revision phải có item, outcome ∈ success/denied/failed. Index (item_id,occurred_at DESC,id DESC). Actor NULL cho hệ thống/ẩn danh. Metadata chỉ version, event_id, request_id, decision, action, mã lỗi, self_review |
 
-`publications` và audit chỉ INSERT/SELECT cho runtime. Dọn bản ghi kỹ thuật không cascade sang lịch sử. Outbox không ghi bản nháp. Envelope dựng từ publication, item và payload trong §8.6. Thời điểm giao thành công khác thời điểm đổi trạng thái.
+`publications` và audit chỉ INSERT/SELECT cho runtime. Dọn bản ghi kỹ thuật không cascade sang lịch sử. Outbox không ghi bản nháp. Envelope dựng từ publication, item và payload trong §8.6. Thời điểm giao thành công khác thời điểm đổi trạng thái. Khi bật cache §8.10 mới thêm `cache_generations(bucket smallint PK CHECK 0..31, generation bigint NN DEFAULT 0 CHECK >=0)` thuộc Core, nạp đủ 32 hàng trước mở cache. Thiếu bucket thì bỏ cache.
 
 ### 5.4 Kiểm soát tải
 
@@ -496,7 +528,10 @@ Hash chỉ server tính trên object `{schema_version,entity_type,entity_key,bas
 ### 7.2 Đồng thời, idempotency và rollback
 
 1. Xác thực, giới hạn, validate shape trước khóa. Mỗi lệnh ghi có `Idempotency-Key` UUID mới do client sinh. Lưu key này vào command_receipts.request_id, phân biệt với request_id truy vết HTTP mới mỗi lần gửi. Cùng actor và key dùng khóa giao dịch theo cặp (PG advisory xact lock trên hash 64 bit, va chạm chỉ tăng chờ). Kiểm lại quyền hiện tại trước trả kết quả cũ. `request_hash` tính trên operationId, path chuẩn gồm các ID và body chuẩn như trên. Trùng request trả nguyên status/result đã commit trong 24h, không chạy lại kể cả khi live đã đổi. Khác request → 409 `idempotency_conflict`. Sau hạn, không tự retry, đọc lại trạng thái trước khi tạo lệnh mới. Không bảo đảm dedup vô hạn cho create/restore.
-2. PostgreSQL READ COMMITTED. Thứ tự khóa chung: receipt → user hiện tại FOR SHARE (đọc lại active/role) → item FOR UPDATE → revision FOR UPDATE → các đích tham chiếu theo thứ tự (kind,key) FOR SHARE. Với W1 dùng **một** advisory xact lock riêng cho mọi thay đổi publication, lấy trước item để tuần tự hóa đồ thị phụ thuộc, kể cả gỡ danh mục và xuất bản sản phẩm. Không dùng khóa này cho sửa draft. Không gọi mạng khi giữ khóa. Giới hạn chờ 2 s, deadlock/serialization rollback toàn bộ, retry tối đa 2 lần cùng request, hết lượt trả 503 Retry-After. Đo contention trước khi thay bằng khóa từng nhóm.
+2. PostgreSQL READ COMMITTED, một transaction Core. Sau khóa receipt và khóa actor FOR SHARE (đọc lại active, role và session_epoch), đọc trước revision, head và khóa phụ thuộc cũ/mới, kể cả company, category, hub, topic và cha cần kiểm tra. Với publish/gỡ/republish, lấy advisory xact lock **theo tài nguyên** theo thứ tự tăng dần của ID khóa ổn định từ (namespace,kind,key), độc quyền đích ghi, chia sẻ cho đích chỉ đọc. Gộp trùng theo chế độ mạnh nhất, không nâng khóa giữa chừng. Bao gồm slug product khi tranh tên và hai hub bị ghi lại JSON tương thích. Dùng namespace tách receipt. Mọi writer liên quan, kể cả vận hành, dùng cùng thứ tự hoặc đóng ghi trước bảo trì. Không có mutex publication toàn hệ thống.
+   - Tiếp theo khóa item đích FOR UPDATE, revision FOR UPDATE, đọc lại head, dependency set, quyền và hash. Nếu tập khác lúc tính khóa, rollback và tính lại, không nối thêm khóa sai thứ tự. Dòng chưa tồn tại dùng khóa định danh + UQ, không dựa vào FOR UPDATE dòng vắng. Khi gỡ cha chỉ khóa cha và kiểm predicate §8.1 lúc đọc, không khóa cả tập con. Lệnh draft khóa item và revision, kiểm tham chiếu bằng FK, không đổi projection. Tăng generation nếu bật §8.10 theo thứ tự bucket cuối transaction.
+   - Không chờ RPC hoặc Redis khi giữ khóa. Lock timeout 200 ms cho lệnh online, deadline ghi 2 s, tối đa hai lần thử lại có jitter trong deadline, chỉ cho deadlock/serialization/tập khóa đổi và cùng receipt. Hết hạn → 503 Retry-After. Lệch version, slug, hash → 409 không retry mù. DDL theo ngân sách riêng §6.
+
 3. Khi tạo nháp, `INSERT ... ON CONFLICT(kind,key) DO NOTHING` rồi đọc item có khóa trong lệnh kế tiếp, recheck base. Cấp số bằng `UPDATE ... SET next_no=next_no+1 RETURNING next_no-1` trong cùng transaction, không dùng MAX+1. Baseline cấp số 1 và để next_no=2. Create NULL khi đã có dòng → 409 already_exists. Chỉ khóa theo revision sau khi resolve item và kiểm lại liên kết. Không giữ khóa qua nhiều HTTP request.
 4. Khi cập nhật, ghi audit action theo operationId, bổ sung decision hoặc action của publication trong metadata. Mọi thay đổi thành công cùng commit với audit và receipt. Thất bại rollback cả snapshot, con, projection, publication, outbox, receipt và success audit. Ghi audit denied/failed đã lọc bằng giao dịch riêng, không lưu nguyên request. Mất kết nối sau commit → client retry cùng key. Không trả thành công trước commit.
 
@@ -518,11 +553,12 @@ BEGIN theo thứ tự trên, trả sớm nếu trúng receipt
       visible = true
   kiểm Q1 và quyền trên item, kiểm slug bất biến
   nếu visible: kiểm hash, snapshot, tham chiếu và chính sách hiện tại, kể cả republish
-  lấy khóa phụ thuộc cũ và mới, v = COALESCE(head.version,0)+1
+  dùng tập phụ thuộc cũ và mới đã khóa, kiểm lại theo bước 2, v = COALESCE(head.version,0)+1
   INSERT publication(item, v, R, action, visible, actor, reason)
   nếu visible: module sở hữu upsert nội dung từ R và tính lại search_text chỉ từ trường của chính dòng
   đặt version=v, published=visible, updated_at=thời điểm giao dịch
   INSERT đúng một outbox cho (item,v) với tag cũ ∪ mới
+  INSERT cache_revalidations nếu cấu hình, tăng generation trong cùng commit nếu đã chuyển chế độ
   INSERT audit và receipt với kết quả, kể cả event_id
 COMMIT
 ```
@@ -531,14 +567,15 @@ Ba nhánh loại trừ nhau. Gỡ giữ nguyên các trường đã chiếu, ch�
 
 ### 7.3 Relay, thứ tự và phục hồi
 
-Outbox là hàng đợi duy nhất. Một chuyển trạng thái thành công → một event, kể cả republish (suffix published). Baseline, sửa, duyệt, restore không phát. Không gọi HTTP/XADD trong transaction phát hành. Không xác nhận đồng bộ khi chỉ mới commit.
+PostgreSQL outbox lưu công việc chưa giao. Mỗi thay đổi hiển thị thêm một event cùng transaction với publication và audit, republish dùng suffix published. Không phát baseline, nháp, duyệt hay restore. Mốc `published_at` của outbox và `last_event` trên Admin chỉ nói tới ACK ghi stream, không cam kết mọi tab đã render hoặc purge xong.
 
-1. `app.core.events.relay_once(limit: int = 10) -> RelayResult{claimed,delivered,failed}` xử lý 1..10 bản ghi mỗi lượt. C gọi qua Beat mỗi 2 s, tối đa 2 worker chuyên trách lúc đầu. Mỗi worker **nhận từng dòng** khi rảnh. Dừng nhận sau 20 s/lượt, không xếp chồng lịch vô hạn. `failed` đếm lần chưa giao được, gồm cả lần hẹn lại.
-2. Trong transaction ngắn, lọc chưa delivered, chưa failed, next_attempt_at ≤ DB clock, lease NULL hoặc hết hạn. Chỉ chọn version nhỏ nhất chưa delivered của mỗi item (`NOT EXISTS` version thấp hơn, kể cả đang thuê hoặc failed), ORDER BY next_attempt_at,created_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED. Tăng attempts và đặt lease_until = clock_timestamp()+30 s rồi commit RETURNING event_id và attempts làm fencing token. Không giữ connection PG khi gọi mạng.
-3. Validate envelope §8.6. POST ký riêng tới từng replica cache hoặc một cache chung có xác nhận toàn cụm (tổng ngân sách 5 s song song). Chỉ khi tất cả ACK mới XADD `fudii:events:public` MAXLEN xấp xỉ 10000, timeout 2 s. Kiểm lại lease trước từng pha, giới hạn toàn việc 10 s/dòng. Stream chỉ có tên event và public JSON. Không phát trực tiếp actor hay payload nội bộ.
-4. Mọi cập nhật sau claim dùng WHERE event_id, attempts khớp, lease_until > clock_timestamp(), published_at và failed_at NULL. Thành công đặt published_at, xóa lease/error. Lỗi bỏ lease, ghi mã lỗi đã lọc, hẹn lại sau min(300,2^min(attempts,9)+jitter[0..1]) s. Không cập nhật được dòng → mất lease, bỏ kết quả. Không reset attempts khi replay. Nếu Redis mất toàn bộ nonce thì ngừng nhận chữ ký cũ, xoay khóa hoặc đợi quá cửa sổ timestamp tối đa (610 s) trước khi nhận lại. Lỗi mạng, 409 nonce, 429, 5xx retry. 400/401/403/413/422, cấu hình sai hoặc attempts ≥ 10 và chưa giao → failed_at, alert ngay, vẫn giữ dòng. Worker chết sau claim được nhận lại khi hết hạn, cảnh báo riêng nếu attempts ≥ 10 do crash liên tục.
-5. C theo dõi tuổi đầu hàng, pending, failed và lease hết hạn. A cấp thao tác vận hành được phân quyền, ghi audit, sửa nguyên nhân rồi mở lại **cùng** event_id (xóa failed_at, đặt next_attempt_at=now). Nếu attempts đã ≥10, một lần replay lỗi lại vào failed. Không bỏ qua version bị chặn. Các item khác tiếp tục. Revalidate chỉ vô hiệu cache, không ghi snapshot. Worker cũ vẫn có thể gửi muộn sau khi mất lease, nên side effect phải lặp an toàn.
-6. `purge_delivered(older_than_days: int = 7) -> int` do C gọi hằng ngày sau Q7, xóa lô ≤ 500 đã ACK đủ tuổi, không xóa pending/failed. Receipt dọn riêng sau 24h. Sau mất Redis không phát lại toàn lịch sử đã purge, dùng snapshot và resync §8.7. Không cần bảng processed_events cho consumer chỉ đọc.
+1. A giữ `app.core.events.relay_once(limit: int = 10) -> RelayResult{claimed,delivered,failed}`. C chạy hai vòng relay có giới hạn trên queue `relay`, prefetch 1, gọi lượt kế ngay khi còn backlog. Khi rỗng poll sau 100–250 ms có jitter. Tín hiệu sau commit chỉ để đánh thức, mất tín hiệu vẫn quét PG. Beat chỉ kiểm tra vòng relay chết và dọn dẹp, không chờ tick 2 giây, không tạo task vô hạn. Mỗi lượt nhận tuần tự tối đa 10, chỉ claim khi còn slot. Dừng nhận sau 1 s và trả slot sau dòng đang xử lý. failed đếm lần chưa giao được, kể cả hẹn lại.
+2. Trong transaction ngắn chọn dòng chưa delivered/failed, đến hạn và lease NULL hoặc đã hết. Loại dòng hết lease ở ngưỡng thất bại bước 4. `NOT EXISTS` version thấp hơn chưa delivered của cùng item, gồm cả failed. ORDER BY next_attempt_at,created_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED. Index UQ(item_id,version) hỗ trợ tra trước, đo index partial cùng cặp WHERE published_at IS NULL khi lịch sử lớn. Tăng attempts và đặt lease_until=clock_timestamp()+30 s rồi commit trả event_id, attempts. Thả connection trước I/O.
+3. Kiểm envelope và policy §8.6 theo lô nhỏ, XADD `fudii:events:public` MAXLEN xấp xỉ 10000, timeout 250 ms, tổng deadline 1 s/dòng. Chỉ tên sự kiện + public JSON hoặc resync. Không chờ HTTP hay ACK từng replica. Khi Redis nhận, CAS theo event_id, attempts, lease còn hiệu lực, pending và chưa failed, đóng published_at và bỏ lease/error. Mất lease thì bỏ kết quả. Crash sau XADD có thể giao trùng. Version chỉ có thứ tự theo item, event cũ gửi muộn không được ghi đè state hay mở lại nội dung.
+4. Lỗi tạm còn lease dùng cùng CAS, xóa lease và hẹn `min(300,2^min(attempts,9)+jitter)` giây. Schema sai hoặc thất bại lần ≥10 đặt failed_at, xóa lease và alert. **Worker chết không ACK**: mỗi vòng quét trước claim, CAS theo event_id, attempts, lease_until cũ khác NULL đã hết hạn, attempts ≥10, pending → failed_at=now, lease=NULL, alert. Không có lần nhận tự động thứ 11. Lần chết sớm hơn cho nhận lại với token lớn hơn.
+5. C theo dõi oldest, pending, failed và lease. Chỉ replay vận hành đã duyệt có audit, giữ nguyên event_id và attempts, xóa failed_at, lease NULL, next_attempt_at=now. Ở ngưỡng ≥10 chỉ cho một lần thử sau mỗi phê duyệt. Không vượt version lỗi của cùng item, item khác tiếp tục. `purge_delivered(older_than_days: int = 7) -> int` mỗi ngày sau Q7, lô ≤500, không xóa failed/pending hoặc bản ghi còn sink phụ. Receipt dọn riêng sau 24h. Redis reset → resync từ dữ liệu chuẩn.
+6. **Purge độc lập.** A cung cấp `revalidate_once(limit: int = 10) -> RelayResult` cho worker purge của C. Xử lý `cache_revalidations` riêng khỏi thứ tự stream, dùng cơ chế claim/lease/fencing ở trên theo event_id, không cần kiểm version liền trước, HTTP §8.7 tối đa 2 s. Một ACK từ handler cho lớp cache chung hoặc đích logic, không yêu cầu từng pod. Cache cục bộ khác luôn kiểm generation hoặc chỉ giữ phần không thu hồi. 409 nonce, 429, 5xx, timeout retry bằng nonce mới. Lỗi schema/quyền hoặc hết lượt → failed và cảnh báo. Chỉ purge lặp an toàn, không ghi nội dung từ payload. Không lấy ACK purge thay cho kiểm quyền.
+7. **Event liên miền có tác dụng ghi** (khi có consumer): không dựa trên lịch sử SSE. Producer ghi delivery riêng UQ(consumer,event_id) cùng outbox cục bộ, giao lại đến ACK sau commit. Envelope v1 gồm event_id UUID, event_type, schema_version, aggregate_type/id/version, occurred_at UTC, correlation_id, scope_ref và payload đóng theo loại. Consumer ghi inbox PK(producer,event_id) và mutation cùng transaction, version cũ bỏ qua, gap lấy snapshot có quyền từ owner, side effect bên ngoài có idempotency key và đối soát. Thời hạn dedup ≥ cửa sổ replay. Không chuyển nguyên envelope sang public.
 
 ### 7.4 Ma trận sự cố
 
@@ -546,12 +583,12 @@ Outbox là hàng đợi duy nhất. Một chuyển trạng thái thành công �
 |---|---|
 | DB rollback hoặc receipt lỗi | Không có thay đổi một phần. Đọc lại/truy vấn bằng cùng key nếu mất phản hồi |
 | Commit xong, worker chết | Hàng vẫn chờ. Admin thấy pending. API đã phục vụ theo DB mới |
-| Một replica lỗi / Redis mất | Chưa ACK, retry, không serve stale. Cách ly replica không cùng chính sách |
+| Một web replica lỗi / Redis mất | Lỗi purge retry độc lập. Redis mất thì chưa ACK stream, chuyển sang đọc primary có giới hạn. Session lỗi trả 503, không phục vụ bản cũ |
 | XADD xong nhưng mất ACK | Có thể lặp. Không bảo đảm exactly once. Consumer so version theo (type,slug), khi gap tải lại, không áp delta |
 | Gỡ bị kẹt sau event lỗi | Quyền đọc đã đổi ở DB. Không phụ thuộc outbox để chặn, alert và replay theo thứ tự |
 | Stream trim, mất cursor, khởi động lại | Tải baseline hiện hành khi kết nối lại, không dùng ID UUID làm cursor |
 
-## 8. Contract diff W1
+## 8. Contract diff W1 và giao diện dự kiến W2–W4
 
 Đề xuất `0.3.0` trên `/api/v1`, chờ Q15, không đổi version thực tế trong W0. §8 là nguồn diff cho OpenAPI 3.1 và `@fudii/api-client` viết tay. 12 operation đề xuất = 9 trước đây + submit, listRevisions và restore. Republish dùng chung publish với action tường minh. Không có endpoint thanh toán, giá sỉ, preview công khai hay gửi URL tùy ý.
 
@@ -572,7 +609,7 @@ Ba tập tham chiếu tĩnh trên chỉ được nạp/thu hồi bằng đợt v
 
 ### 8.2 Tương thích
 
-Giữ path, method, operationId tự sinh, query, cookie, DTO, lỗi và status của 30 operation §2.4. Thêm `version` (integer v, bắt buộc sau switch) vào ProductDetail→Product, CategoryOut→Category, RecipeDetail→Recipe, ArticleDetail→Article, EcatalogueOut→Ecatalogue, SolutionOut→Solution ở **mọi** route đang trả đúng DTO đó. Thêm `seo: SeoOut` (client `seo?: Seo` khi chạy hỗn hợp) vào EcatalogueOut ở cả list và detail để metadata dùng noindex và SEO hiện có. Không đổi Summary, HubOut, SearchHit hay IndexEntry. Client trong giai đoạn chạy hỗn hợp nhận `version?: number`, thiếu thì đọc lại, không suy là version=1. Deploy server trước khi yêu cầu trường mới. Không dùng version một item làm ETag cho cả đồ thị. Test cùng client cũ và mới, 11 tên/input/output tool §2.4 giữ nguyên. Calculator dùng giá do người dùng nhập, không đưa vào catalog/event.
+Giữ path, method, operationId tự sinh, query, cookie, DTO, lỗi và status của 30 operation §2.4. Thêm `version` (integer v, bắt buộc sau switch) vào ProductDetail→Product, CategoryOut→Category, RecipeDetail→Recipe, ArticleDetail→Article, EcatalogueOut→Ecatalogue, SolutionOut→Solution ở **mọi** route đang trả đúng DTO đó. Thêm `seo: SeoOut` (client `seo?: Seo` khi chạy hỗn hợp) vào EcatalogueOut ở cả list và detail để metadata dùng noindex và SEO hiện có. Không đổi Summary, HubOut, SearchHit hay IndexEntry. Client trong giai đoạn chạy hỗn hợp nhận `version?: number`, thiếu thì đọc lại, không suy là version=1. Deploy server trước khi yêu cầu trường mới. Không dùng version một item làm ETag cho cả đồ thị. Test cùng client cũ và mới, 11 tên/input/output tool §2.4 giữ nguyên. Calculator dùng giá do người dùng nhập, không đưa vào catalog/event. Đề xuất 503 khi kho phiên hỏng (§8.9) cần diff lỗi riêng cho route cũ và kiểm consumer trước triển khai, chưa nằm trong §8.5.
 
 ### 8.3 OpenAPI operation và client
 
@@ -1459,7 +1496,7 @@ Fixture mẫu (B/C dùng cho test, chỉ trong thư mục test):
 }
 ```
 
-**Bất biến ngoài schema.** `aggregate_type=kind`, `aggregate_id=key`, `aggregate_version=version`, occurred_at và revision_id từ publication. Actor nếu có phải khớp actor_id của publication, không dùng created_by của draft. Prefix catalog chỉ cho product/category, còn lại content. Tên SSE giữ event_type. `public` chỉ lấy {schema_version,type=kind,slug,version}, solution dùng segment. Validate trùng khớp trước gửi. Nội dung ẩn từ baseline chưa từng công khai không được gửi định danh qua SSE. Chỉ publication ngoài baseline sinh event. Trước XADD, nếu event bật đã lỗi thời hoặc đích không còn visible thì phát control frame resync_required (reason=stream_reset) thay định danh. Với gỡ, chỉ gửi *.unpublished khi có lần publish/republish cho cùng khóa đã qua policy, nếu không thì resync_required. Vẫn ACK cùng event sau khi invalidate. Kiểm lại trước gửi kể cả replay bằng truy vấn ngắn theo lô, không giữ session lúc chờ. Khi nghi ngờ trạng thái hoặc yêu cầu ẩn cả định danh, chỉ báo resync. Payload của thông báo nội dung chỉ có bốn trường.
+**Bất biến ngoài schema.** `aggregate_type=kind`, `aggregate_id=key`, `aggregate_version=version`, occurred_at và revision_id từ publication. Actor nếu có phải khớp actor_id của publication, không dùng created_by của draft. Prefix catalog chỉ cho product/category, còn lại content. Tên SSE giữ event_type. `public` chỉ lấy {schema_version,type=kind,slug,version}, solution dùng segment. Validate trùng khớp trước gửi. Nội dung ẩn từ baseline chưa từng công khai không được gửi định danh qua SSE. Chỉ publication ngoài baseline sinh event. Trước XADD, nếu event bật đã lỗi thời hoặc đích không còn visible thì phát control frame resync_required (reason=stream_reset) thay định danh. Với gỡ, chỉ gửi *.unpublished khi có lần publish/republish cho cùng khóa đã qua policy, nếu không thì resync_required. ACK stream sau XADD theo §7.3, purge có trạng thái riêng. Kiểm lại trước gửi kể cả replay bằng truy vấn ngắn theo lô, không giữ session lúc chờ. Khi nghi ngờ trạng thái hoặc yêu cầu ẩn cả định danh, chỉ báo resync. Payload của thông báo nội dung chỉ có bốn trường.
 
 **Đồ thị vô hiệu hóa.** Đường đọc chứa nội dung có thể gỡ luôn đi theo §8.1. Mọi bản cache phụ trợ phụ thuộc phải gắn `public:all`, nhóm danh sách tương ứng kể cả trang chi tiết, và tag đích trực tiếp nếu có. Mọi thay đổi bao gồm `index-entries` và `public:shared` (home, layout, liên hệ, điều hướng, sitemap, index-entries, llms.txt, metadata, JSON-LD, social và kết quả tool nếu có). Trang kết hợp lấy hợp nhóm của các nguồn đã đọc. Không cache truy vấn riêng tư.
 
@@ -1481,7 +1518,7 @@ Tính cả hai phía **trước khi mất liên kết**, chỉ dùng slug chuẩ
 
 Cam kết áp dụng cho lần đọc bắt đầu sau commit. Không thể thu hồi byte đã gửi, tab offline, ảnh đã tải hay index bên thứ ba. Tab mất kết nối ẩn phần chưa xác minh, refetch khi focus/pageshow và khi reconnect. Trong thời gian chờ relay, kiểm lại snapshot mỗi 30 s khi tab hiện (jitter, gộp tải, không giữ dữ liệu cũ khi lỗi). Đây là mục tiêu phát hiện thay đổi, không phải bảo đảm xóa lập tức trên thiết bị.
 
-**SSE** `GET /api/v1/events/public` public, text/event-stream UTF-8, Cache-Control: no-store, X-Accel-Buffering: no. Không giữ DB session. Comment ping mỗi 20 s. Client dùng EventSource cùng origin, đăng ký tên theo §8.6, thông báo đồng bộ là control frame độc lập.
+**SSE** `GET /api/v1/events/public` public, text/event-stream UTF-8, Cache-Control: no-store, X-Accel-Buffering: no. Không giữ DB session. Comment ping mỗi 20 s. Client dùng fetch streaming cùng origin theo B0 §5.3, đăng ký tên theo §8.6, thông báo đồng bộ là control frame độc lập.
 
 ```text
 retry: 5000
@@ -1498,9 +1535,12 @@ data: {"schema_version":1,"reason":"cursor_expired"}
 
 ```
 
-- ID là Redis Stream ID (hai uint64 thập phân nối dấu gạch ngang). Server chốt mốc cuối trước mở luồng (rỗng `0-0`), đọc tiếp XREAD sau ID. Last-Event-ID hợp lệ còn trong stream thì replay sau ID đó, tối đa 200 bản ghi tồn. ID sai/mất, vượt cuối, trim, backlog lớn hoặc reset → `resync_required` chỉ {schema_version:1,reason:cursor_expired/invalid_cursor/stream_reset/overflow}, id=mốc cuối mới. Đọc theo cursor độc lập từng kết nối/replica, không consumer group. Kiểm lại trim khi đọc lô, nghi ngờ mất đoạn thì resync.
-- B subscribe trước, buffer trong lúc tải snapshot ở **mỗi** open/resync, sau đó áp thông báo mới, loại trùng theo (type,slug,version) của nguồn. Không dùng số phiên bản cha để so với con. Gỡ thì ẩn ngay phần chịu ảnh hưởng, tải lại nguồn và các view phụ thuộc kể cả version con không đổi. Hủy request cũ/loại phản hồi trễ theo thứ tự lần tải. Gap, loại lạ, frame lỗi → resync. 404 bỏ dữ liệu, lỗi 5xx ẩn và thử lại. Redis lỗi trước headers trả 503, sau đó đóng stream. Nhiều instance đều đọc cùng stream.
-- **Revalidate** POST nội bộ tới origin cố định `WEB_B2B_INTERNAL_URL/api/revalidate`, không mang cookie. Chỉ chấp nhận ≤ 8 KiB JSON §8.6. Header `x-fudii-timestamp` Unix giây, `x-fudii-nonce` UUID mới mỗi lần gửi/mỗi replica, `x-fudii-signature: sha256=<hex thường>`. HMAC-SHA256 với `REVALIDATE_SECRET` trên bytes UTF-8 của `timestamp+"."+nonce+"."` nối raw body đúng như gửi. B so hằng thời gian, lệch >300 s hoặc sai chữ ký → 401. Sau xác thực dùng Redis chung SET NX EX 610 theo nonce, lặp → 409, kho nonce lỗi → 503. Không parse và ký lại JSON. Schema sai → 422, tag ngoài allowlist → 400, thiếu secret → 503. 200 chỉ sau khi đã invalidate toàn bộ tag tại đích. ACK mất gửi lại cùng event_id và nonce mới. C cung cấp HTTPS nội bộ, key riêng môi trường, đồng bộ thời gian và xoay khóa có cửa sổ chuyển tiếp. Không log body, chữ ký hay khóa.
+- Realtime dùng **một XREAD/process** qua redis.asyncio trên stream public, cursor độc lập giữa các process, không consumer group phát chia tải. Cursor là cặp uint64 Redis so theo số. XREAD BLOCK 10 s, socket timeout 15 s, COUNT 100. Đọc một lần, kiểm lô qua Core §3.2, chia sẻ frame immutable tới các socket, không query PG từng người. Tách pool đọc chặn khỏi pool replay và phiên. Giới hạn đồng thời replay 8/process, gộp yêu cầu cùng cursor, dư tải chuyển snapshot. Trước khi mở stream, 429 khi vượt quota, 503 khi đầy process, cả hai có Retry-After.
+- Khi kết nối, đăng ký buffer trước rồi chụp high-water H tại reader (rỗng `0-0`). Replay đúng `(Last-Event-ID,H]` tối đa 200 bằng XRANGE exclusive, kiểm lại hiệu lực qua Core kể cả replay. Tiếp tục bản tin >H đã đệm, bỏ trùng ID. Lần đầu không có cursor dùng snapshot và nhận từ H. Cursor sai, mất do trim, sau H, reset hay >200 bản → control frame `resync_required` kèm id=H, reason=invalid_cursor/cursor_expired/stream_reset/overflow. Client mất cursor khi đổi leader vẫn an toàn nhờ snapshot mỗi open. Mất stream giữa chừng hoặc buffer tràn thì resync rồi đóng nếu không ghi kịp. Không dựa vào version liên tục. Khi reader khởi động lấy ID cuối làm H rồi đọc từ H. Sau mất kết nối, reset hoặc phát hiện trim vượt cursor, buộc resync mọi tab của process và lấy mốc mới. Kiểm mốc đầu/cuối khi đọc lại, kể cả lúc XREAD hết hạn.
+- B đề xuất một leader/origin qua Web Locks + BroadcastChannel, nếu thiếu thì một kết nối/tab trong quota. Chỉ public mới phát liên tab. Leader thay thế phải lấy snapshot. Ping 20 s, C tắt buffering/nén và đặt proxy timeout ≥60 s. B đọc `: ping` bằng fetch, watchdog 45 s, lưu id sau frame hoàn chỉnh, chuyển cursor cho leader mới, gửi Last-Event-ID bằng header. Không thêm event heartbeat. Khi gặp 429/503 trước header SSE, tôn trọng Retry-After và thêm jitter. Lỗi mạng dùng exponential full jitter trần 30 s. Giới hạn gửi 5 s, queue ≤200 frame và ≤16 KiB/client, vượt thì resync hoặc ngắt, giải phóng subscription khi hủy. Backlog lớn không nhân bản 200 payload mỗi socket.
+- B subscribe trước, tải snapshot ở mỗi open/resync, sau đó áp thông báo mới, bỏ trùng (type,slug,version) của nguồn. Khi gỡ ẩn ngay vùng chịu tác động. Tải lại cả view phụ thuộc khi version con không đổi. Bỏ phản hồi cũ nếu lần tải mới hơn đã bắt đầu. 404 bỏ dữ liệu, 5xx ẩn và thử lại. Mất Redis trước headers → 503, sau đó ngắt stream. Gộp refresh theo view, dàn đều tối đa 1 s khi khỏe, khi bão reconnect tách kịch bản phục hồi §12.4.
+
+- **Revalidate** POST nội bộ tới origin cố định `WEB_B2B_INTERNAL_URL/api/revalidate`, không mang cookie. Chỉ chấp nhận ≤ 8 KiB JSON §8.6. Header `x-fudii-timestamp` Unix giây, `x-fudii-nonce` UUID mới mỗi lần gửi, `x-fudii-signature: sha256=<hex thường>`. HMAC-SHA256 với `REVALIDATE_SECRET` trên bytes UTF-8 của `timestamp+"."+nonce+"."` nối raw body đúng như gửi. B so hằng thời gian, lệch >300 s hoặc sai chữ ký → 401. Sau xác thực dùng Redis chung SET NX EX 610 theo nonce, lặp → 409, kho nonce lỗi → 503. Không parse và ký lại JSON. Redis mất nonce → xoay khóa hoặc chặn nhận trong 610 s trước khi mở lại. Schema sai → 422, tag ngoài allowlist → 400, thiếu secret → 503. 200 chỉ sau khi đã invalidate toàn bộ tag tại đích logic. Không đợi mọi replica. ACK mất gửi lại cùng event_id và nonce mới. C cung cấp HTTPS nội bộ, key riêng môi trường, đồng bộ thời gian và xoay khóa có cửa sổ chuyển tiếp. Không log body, chữ ký hay khóa.
 
 ### 8.8 Cổng kiểm thử
 
@@ -1510,7 +1550,7 @@ Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, 
 
 | Bằng chứng và rủi ro | Kiểm soát bắt buộc |
 |---|---|
-| `auth/router.py`, `core/security.py`, `config.py`: session opaque Redis theo SHA-256, TTL 12 h, HttpOnly/Lax, Secure bắt buộc production | HTTPS, cookie host-only nếu có thể, giới hạn miền tin cậy Q16. Đổi token khi login/nâng quyền, hủy phiên cũ và mọi phiên khi khóa/hạ quyền qua auth epoch theo user trước khi cho kích hoạt lại. Redis lỗi → 503 cho private, không fallback. Logout xóa cả key và cookie. Không token trong URL/localStorage |
+| `auth/router.py`, `core/security.py`, `config.py`: session opaque Redis theo SHA-256, TTL 12 h, HttpOnly/Lax, Secure bắt buộc production | HTTPS, cookie host-only nếu có thể, giới hạn miền tin cậy Q16. Đổi token khi login/nâng quyền, hủy phiên cũ và mọi phiên khi khóa/hạ quyền qua auth epoch theo user trước khi cho kích hoạt lại. Theo C0, kho phiên lỗi đang có thể trả 500. A chuẩn hóa 503 unavailable cho private, login, logout khi không hoàn tất, không giả đã thu hồi hoặc fallback. Đây là diff lỗi hạ tầng cần test client cũ. Logout xóa cả key và cookie. Không token trong URL/localStorage |
 | `core/middleware.py` yêu cầu `x-fudii-csrf: 1` nhưng chỉ kiểm Origin khi có | Giữ API cũ. Cookie write Admin mới bắt buộc cả header và Origin chính xác theo scheme/host/port, cấm null/thiếu và CORS wildcard. Internal revalidate chỉ ở Next nội bộ theo HMAC, không mở ngoại lệ cho router cookie |
 | `auth/deps.py` cho pending qua current_user, `roles.py` cấp mọi Permission cho admin | Luôn require_permission và active, test quyền mới tường minh cả admin. Account signup chỉ public roles. Không lấy role/owner/approver từ request. Kiểm object sau khi resolve, không dùng ID biết trước làm quyền |
 | Scope W1 toàn hệ thống cho đội biên tập, chưa có nhà cung cấp tự quản | Admin có M/P, staff M, còn lại không có. M cho xem toàn bộ nội dung biên tập và tạo/restore. Chỉ người tạo hoặc admin được sửa/submit draft. P cần Q1, cấm tự duyệt bản đã tạo/sửa bằng cách đối chiếu các actor create/restore/update/submit trong audit, cấm tự cấp P. Publish và republish cũng phải khác các actor soạn/sửa/nộp. Người duyệt có thể phát hành nếu còn P. Gỡ khẩn cấp chỉ P, bắt buộc lý do. Không mặc nhiên cấp staff quyền ghi tài khoản |
@@ -1520,7 +1560,7 @@ Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, 
 | Audit, lỗi 422, trace, receipt và retry có thể sao chép dữ liệu | Tách role migration/runtime/worker/purge, thu hồi UPDATE/DELETE/TRUNCATE audit và publication, worker chỉ đọc envelope và cập nhật cột relay. Audit thành công thiếu → rollback. Không log cookie, token, nonce, query, note, body hay URL có PII. Dùng route template và request ID, loại input khỏi lỗi. Mã hóa backup và hạn chế đọc snapshot/receipt. PII bị cấm trong nội dung trừ liên hệ doanh nghiệp đã được phép. Q7 quyết định thời hạn và quy trình xử lý yêu cầu xóa |
 | AI/proxy công cụ không phải chủ thể duyệt | W1 không credential ghi cho AI. W3 cần cả capability agent và quyền user trên đối tượng, không chuyển cookie admin vào agent. Chỉ đề xuất nội dung qua đường riêng có provenance, không submit/approve/publish/restore, không SQL hay URL tùy ý. Đánh giá prompt injection và truy cập chéo tenant trước nối runtime |
 
-Đề xuất đầu vào cho C kiểm tải: gateway theo IP tin cậy (chỉ nhận forwarded từ proxy được cấu hình), login 5 lần lỗi/phút trên cặp IP và tài khoản băm, ghi 30/phút/actor trong đó publish/gỡ 10/phút, đọc admin 120/phút/actor, public 120/phút/IP, SSE 5 kết nối/IP. Dùng bộ đếm nguyên tử chia sẻ, 429 + Retry-After. Kho quota lỗi: khóa write/đăng nhập, public dùng trần tại proxy và vẫn kiểm PostgreSQL. Cần đo false positive với NAT, không ghi email trong key. Không dùng thông báo login để tiết lộ tài khoản.
+Đề xuất đầu vào cho C kiểm tải: gateway theo IP tin cậy (chỉ nhận forwarded từ proxy được cấu hình), login 5 lần lỗi/phút trên cặp IP và tài khoản băm, ghi 30/phút/actor trong đó publish/gỡ 10/phút, đọc admin 120/phút/actor, public 120/phút/IP, SSE thử 5 kết nối/IP ở smoke, điều chỉnh cho NAT theo Q16 (kết hợp hạn mức mỗi phiên và trần process, không coi IP là danh tính). Dùng bộ đếm nguyên tử chia sẻ, 429 + Retry-After. Kho quota lỗi: khóa write/đăng nhập, public dùng trần tại proxy và vẫn kiểm PostgreSQL. Cần đo false positive với NAT, không ghi email trong key. Không dùng thông báo login để tiết lộ tài khoản.
 
 ### 8.10 Kế hoạch truy vấn và giới hạn tài nguyên
 
@@ -1531,10 +1571,83 @@ Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, 
 | `content/router.py` lọc ingredient trong Python, trả danh sách không phân trang | Resolve code/slug sang tập SKU visible, dùng EXISTS trên index ngược, hydrate con theo lô. Sort title,slug, search giữ ưu tiên article rồi recipe. Không đổi kích thước contract cũ. Mở endpoint trang riêng trước khi response vượt 1 MiB hoặc p95 vượt mục tiêu |
 | Snapshot và các phiên bản cũ tăng theo lượt sửa | List chỉ lấy summary và counts, join trước với publication hiện hành, không trả tất cả lịch sử. Index có điều kiện cho queue. Kiểm bloat/WAL và autovacuum sau tải. Tách bảng/partition khi purge hay vacuum vượt cửa sổ bảo trì |
 | LIKE chứa từ, NFD/normalize theo code hiện có | Chưa bật pg_trgm ở `0001`. Đo 130, 10k, 100k bản ghi tổng hợp bằng EXPLAIN (ANALYZE, BUFFERS), cả truy vấn phổ biến/hiếm, offset sâu, số query, ghi và khóa. Chỉ thêm GIN/trigram hoặc composite index khi p95 DB >100 ms và plan chỉ rõ scan/sort là nguyên nhân |
-| Khóa publication toàn cục và cập nhật JSON tương thích | Đổi lấy thứ tự đơn giản khi ít biên tập, tăng thời gian chờ. Nếu p95 chờ >200 ms hoặc timeout >1% dưới tải mục tiêu, thử khóa theo tập phụ thuộc sắp thứ tự và chạy lại race suite trước thay. Bỏ ghi JSON cũ ở contract |
-| SQLAlchemy sync, Redis sync timeout 2 s | Route DB chạy trong worker thread, transaction ngắn. Mỗi API process pool 5 + overflow 2, mỗi worker 2 + 0, pool_timeout 2 s. Kiểm tổng theo **process** kể cả rollout, Beat/job và dự phòng vận hành ≤ 80% max_connections, nếu không thì giảm concurrency trước triển khai. Session trả về pool trước khi chờ I/O |
-| SSE giữ socket lâu | `redis.asyncio` riêng, XREAD BLOCK 10 s, socket timeout 15 s, tối đa 200 stream/process và 1/tab. Giới hạn lô 100, buffer 200 sự kiện hoặc 256 KiB/client, write timeout 5 s. Chậm → resync/đóng, giải phóng Redis connection khi hủy. Dự trù maxclients và file descriptors cho tổng replica. NGINX tắt buffering/compression, timeout đọc ≥ 60 s, heartbeat 20 s. Trước headers vượt trần process trả 503, vượt quota IP trả 429 |
-| Worker/SSE và no-store tăng tải | Theo dõi lag oldest, retry, dead letter, p95 API, PG pool, RAM, reconnect và thời gian commit→tab. Mục tiêu thử ≤2 s p95 khi khỏe, không cam kết khi lỗi. Alert khi failed >0 hoặc lag >30 s. Khi số client vượt ngân sách Redis chuyển sang một reader/process + fan-out có buffer và replay giới hạn, không dùng consumer group chia mất sự kiện |
+| Publication và JSON tương thích | Khóa đúng tập cũ/mới §7.2. Đo p95 chờ lock, deadlock, retry và số hàng bị ảnh hưởng khi gỡ cha. Nóng một hub thì bỏ mirror sau cửa sổ rollback thay vì tăng timeout |
+| Dữ liệu tăng | Chỉ sau EXPLAIN thêm partial index product(category_slug,name,code) WHERE published nếu lọc category trội, đo thêm chi phí ghi. Giữ offset API cũ. Khi trang sâu vượt ngưỡng, mở diff keyset (name,code) với cursor ký ràng buộc bộ lọc và scope. Backfill 100, purge 500 tối đa/lô, checkpoint, điều tiết theo lag/WAL |
+| Lịch sử và job | Index duy nhất theo scope, khóa lặp. Lấy job đến hạn bằng index partial theo status, next_attempt_at, id. Dùng paged reads, bỏ quét JSON. Không thay toàn ORM vì SSE |
+
+**Sync, async và admission.** Stateless ở ranh giới request. Không sticky session hay lưu khóa/quyền ở RAM process. Khởi tạo engine, Redis, HTTP client sau fork, đóng khi drain. Một event loop/process async. Profile khởi điểm §12.4, không nhân process mặc định theo CPU mà bỏ qua DB/RAM.
+
+- Query ngắn, SQLAlchemy sync và transaction §7 chạy trong thread giới hạn bằng semaphore **trước** offload. Một Session/request hoặc unit of work, không share thread, có rollback/close khi hủy. Không giữ thread hoặc checkout khi chờ stream/AI/HTTP. Event loop chỉ làm async network, SSE và timeout. CPU nặng sang Celery process. Chỉ thử async driver ở một đường đọc khi profile chứng minh thread chờ I/O chiếm ưu thế, phải giữ transaction/isolation và tổng budget kể cả pool mới.
+- Ngân sách thử cho Catalog p95 300 ms: ingress và admission 30, chờ DB ≤40, query/gate 100, cache và serialize 50, transport 80 ms. Đây là phân bổ thời gian, không cộng percentile để kết luận đạt. Deadline server đọc 700 ms, chừa 100 ms đường truyền cho p99. Đặt statement timeout theo hạn còn lại và hủy query khi hết hạn. Mỗi process Core tối đa 2×pool request DB đang chờ hoặc phục vụ, chỉ pool slot cho thread thực thi, chờ một lần tối đa 40 ms kể cả checkout. Đầy quota user → 429, quá tải dịch vụ → 503 + Retry-After, không queue vô hạn. Giữ slot đọc khi ghi nhiều, không retry mutation thiếu key. Auth/hash có limiter CPU riêng. Không bọc cả handler async quanh SQL chặn.
+- Cô lập pool Redis phiên/nonce, broker, stream và cache (không để eviction cache đẩy mất session/nonce). C đo memory và giới hạn thật. Cache timeout thử 20 ms rồi bypass, một probe half-open sau 5 s nếu 5 lỗi liên tiếp. Session lỗi trả 503, không giả 401. Mất Redis không được mở rộng tải PG vượt semaphore. Probe hiện tại §2 trả 503 nếu Redis lỗi. C cần tách readiness theo dependency của đường phục vụ để public Core còn nhận traffic khi PG khỏe. Giữ hành vi health cũ cho consumer cũ. Nếu chưa tách được thì chấp nhận 503 toàn tuyến. Khi drain, ngừng nhận request và claim mới, đóng SSE để nối lại, rollback việc chưa commit và trả connection.
+
+**Cache nhiều lớp, chỉ bật sau khi đạt V1/E2/P1.** W1b mặc định no-store cho mọi dữ liệu có thể thu hồi. L0 dùng chung kết quả trong một request đã xác thực, kể cả SEO. L1 LRU giới hạn theo byte/process (thử 16 MiB, TTL 5 s). L2 Redis chỉ DTO public được phép, TTL 60 s ±20% jitter. L1/L2 ban đầu chỉ cho dữ liệu an toàn. Xem xét bật nội dung thu hồi được khi PG pool >60% kéo dài hoặc TTFB p95 >400 ms theo B, có đo lợi ích và chứng minh guard bên dưới. Không cache cookie, 403/404/5xx, preview, dữ liệu tenant, prompt hoặc kết quả tính riêng. Không stale-while-revalidate cho dữ liệu bị thu hồi.
+
+1. Mọi reader xác minh generation từ **primary sau khi request bắt đầu**. Ghi thay đổi ảnh hưởng output, kể cả nguồn/ACL/cha, cùng transaction tăng bucket theo hash ổn định của (kind,key) modulo 32, khóa theo số tăng dần. Mỗi mutation chạm ít nhất bucket của nguồn. List, facet, search, sitemap, view ghép mặc định đọc cả 32 làm một vector trong một SELECT để chống phantom và quan hệ cũ/mới. Chỉ thu hẹp vector khi chứng minh tập phụ thuộc đầy đủ. Không dùng một counter toàn cục mỗi lần ghi. Mất update ngoài đường kiểm soát → vô hiệu cache trước sửa.
+2. Khóa `pub:{restore_epoch}:{schema}:{locale}:{route}:{normalized_query_hash}:{hash(vector)}`. Chuẩn hóa cả filter, sort, offset/cursor, scope public và format. Epoch mới bắt buộc sau PITR/rollback trước traffic, xóa namespace cũ sau đó. Xác minh hiệu lực §8.1 từ PG, kể cả quyền hết hạn theo thời gian. TTL không vượt thời điểm hết quyền sớm nhất. Thiếu bằng chứng hoặc dependency động không thể kiểm tra rẻ → đọc trực tiếp có policy hoặc 503, không cache. Khi tất cả đầu vào và quyền khớp mới dùng payload. Cache hit vẫn tốn DB, đo thời gian giữ connection thực.
+3. Khi miss, một leader theo đúng key trong process, liên process dùng lease ngắn Redis SET NX PX 1000 với token ngẫu nhiên, compare-and-delete. Waiter đợi tối đa 40 ms có jitter trong deadline, đọc lại key sau khi xác minh generation, nếu quá tải từ chối có kiểm soát. Owner dựng payload và vector cùng snapshot PG, khác vector ban đầu thì bỏ fill, kiểm lại trước ghi, chỉ ghi vào namespace đã đọc. Không giữ DB khi đợi Redis. Cache lỗi thì bypass có limiter. Purge tag §8.6 chỉ thu dọn, request sau commit không thể dùng namespace cũ.
+
+### 8.11 Job và queue theo miền (khi có workload, không thêm bảng W1)
+
+Mỗi service giữ job của mình. `jobs` có id UUID PK, scope_ref do server cấp (tenant + owner hoặc workspace riêng), actor_id, kind, request_key UUID, input_hash, state, attempt, lease_until?, deadline_at, next_attempt_at, progress_seq, percent?, result_ref?, error_code?, created_at, updated_at. UQ(kind,scope_ref,request_key), CHECK attempt/seq ≥0, percent 0..100 hoặc null. Index (scope_ref,created_at DESC,id), (state,next_attempt_at,id) cho pending và lease_until cho running. Kết quả và quyền nằm trong PG, không lấy Celery result làm nguồn chuẩn.
+
+- Owner xác thực, tính hash, kiểm quota và trần backlog trước khi nhận. Cùng key/body → cùng job, khác body → 409. Tạo job queued + dispatch outbox trong một commit trước 202. Celery nhận đúng `execute_job(job_id: str)`, route theo allowlist kind của owner, metadata message_id/trace/schema_version=1 ở header, không có PII, secret hoặc quyền từ payload. `GET /api/v1/jobs/{id}` theo owner được định tuyến bởi loại job đã đăng ký (ID ngoài dạng `owner:uuid`, không dùng làm quyền) → {id,state,attempt,progress_seq,percent,result_ref,error_code,updated_at}, 404 nếu khác scope. Private no-store.
+- Chuyển `queued → running → succeeded / failed / waiting_review`. Claim CAS tăng attempt, lease 30 s, heartbeat ≤10 s. Ghi tiến độ theo (job_id,attempt,seq) chỉ khi lease khớp, gộp tối đa 1 lần/s trừ terminal. Lỗi tạm → queued có backoff + jitter nếu còn deadline, không retry validation/deny. Sweeper thu hồi lease hết bằng CAS và dispatch lại nếu còn lượt và thời gian. Nếu quá hạn hoặc hết lượt thì failed, side effect chưa rõ thì waiting_review. Kiểm deadline cả khi còn queued. ACK sau commit, không giao đôi side effect. Timeout khi hệ thống ngoài có thể đã thực hiện → đối soát bằng operation key trước retry. Không xác định được thì chờ review.
+- `waiting_review` nhả slot, chỉ resume khi có quyết định hợp lệ và còn quyền, tạo dispatch cùng commit. Đề xuất POST /api/v1/jobs/{id}/cancel cùng ACL và idempotency như lúc tạo, trả 202 khi đã yêu cầu hoặc 200 cho terminal. Cancel CAS từ trạng thái chưa kết thúc sang cancel_requested, hủy upstream và kiểm trước mọi side effect, cuối cùng cancelled. Nếu terminal thắng trước, trả trạng thái đó, không ghi đè hoặc hứa đảo hành động đã thực hiện. Chỉ worker đang giữ lease hoặc sweeper có fencing được finalize, đúng một terminal. Hủy không xóa usage đã phát sinh.
+
+| Queue | Giới hạn khởi điểm để benchmark | Khi quá tải hoặc lỗi |
+|---|---|---|
+| relay, purge | Hai vòng relay ưu tiên §7.3. Purge theo lô, ưu tiên thấp | Không nhận AI hoặc batch. Đo backlog PG riêng, purge lỗi không giữ luồng phát |
+| ai.interactive | 24 lượt gọi Gateway đồng thời toàn dịch vụ, ≤2/user, 4/tenant, ngoài DB. Hàng chờ ≤48, chờ slot ≤2 s. Tối đa 3 lần gọi gồm cả fallback trong deadline 60 s từ admission | Hết quota 429, không có slot hoặc Gateway bị ngắt 503 trước admission. Sau 202 trả trạng thái job thật. Không retry mù sau token đầu |
+| ai.batch, seo | Process riêng khỏi interactive, prefetch 1, 1 job/process, deadline 300 s, tối đa 2 lần, hàng chờ ≤100/queue | Khi Core căng, dừng nhận thêm, không dùng slot tương tác |
+| integration | Process riêng, tối đa 1 lô/shop, hàng chờ ≤100/shop, deadline 60 s/lô, 3 lần, tôn trọng Retry-After | Checkpoint cursor sau commit, mở circuit theo shop, tiếp tục shop khác |
+
+Giới hạn là giả định Q16. C cấp route, prefetch, CPU/RAM, timeout mềm trước deadline để cleanup, hard timeout dự phòng sau đó, visibility timeout dài hơn hard timeout. A đặt deadline nghiệp vụ, semaphore có hạn, kiểm cancel và sweep. AI async chờ mạng ở executor riêng, không tạo 24 DB connection hoặc giữ 24 Celery process để đợi. Khi có nhiều executor, chia cứng slot theo process và tính cả rollout, không nhân trần toàn cục.
+
+### 8.12 Nguồn tri thức chung, SEO/GEO/AEO
+
+- Core dựng một bản đọc có kiểm quyền từ publication và các cạnh §5.3. Khóa thực thể ổn định `(kind,key)`, canonical theo route và origin đã duyệt, entity ID là canonical + fragment loại. Mỗi bản có version, revision_id nội bộ, published_at, updated_at, locale, title, summary, author công khai nếu được phép, robots, canonical, image và quan hệ product → supplier/category, recipe → ingredient → product, article → hub/topic/product/recipe. Không tự tạo giá, rating, tồn kho, tác giả, claim hay nguồn trích dẫn.
+- SEO web, JSON-LD, llms.txt, MCP và câu trả lời AI dùng cùng nguồn. Hai index-entries hiện tại giữ DTO, chỉ trả đường canonical có hiệu lực, không noindex. lastModified lấy thời điểm thay đổi thực sự ảnh hưởng bản đọc (gồm quan hệ/cha vừa thay), không dùng giờ cron. Khi sitemap lớn thì đọc theo lô keyset (type,slug), snapshot nhất quán, chia theo nhóm ở B. Title/description mặc định lấy từ nội dung đã duyệt. Nguồn không rõ thì hiện thiếu, không tạo bằng chứng từ `source_note` chưa xác minh.
+- Khi cần citation có kiểm chứng, Core thêm nguồn theo revision: source_id UUID, publisher, canonical_url đã duyệt, retrieved_at, verified_at?, valid_until?, rights_ref, digest và cờ revoked; nối UQ(revision_id,source_id,field_path). Không để URL nhập tự do trở thành lệnh fetch. Bằng chứng phục vụ câu trả lời gồm `{entity_type,key,version,field_path,source_id,url,as_of,verified_at}`. Trước xuất hoặc mở lại artifact kiểm hiệu lực, version, quyền Q4 và thời hạn. Đã gỡ/hết hạn hoặc thay version → bỏ trích dẫn, đánh dấu cần làm mới, không đưa bản cũ trở lại search hay prompt. Thay quyền nguồn cũng phải vô hiệu generation.
+- W1 dùng SQL và quan hệ đã chuẩn hóa. W3 SEO chỉ tạo đề xuất có nguồn, không tự index/publish. Chưa cần vector DB hay đồng bộ thêm bản sao tri thức. Nếu sau này thêm search index, chỉ dùng danh sách ID ứng viên rồi kiểm lại Core trước trả cả count và snippet.
+
+### 8.13 Shared Tool Registry, MCP và WebMCP
+
+A giữ contract chung theo (name,version) gồm JSON Schema input/output đóng, permission, tenant_scope, allowed_agents, read/compute/side_effect, timeout, max_calls, provenance và handler domain. W1 giữ B làm chủ `tools.ts`, Zod `inputSchemaOf`, cách đăng ký từng trang và output hiện tại. Lấy fixture từ B, test parity trước khi nối thêm MCP. Không đưa giao thức MCP vào browser hoặc buộc WebMCP gọi thêm service.
+
+| Tool giữ nguyên | Input hiện tại | Handler và output |
+|---|---|---|
+| search_products | query? ≤100, category? ≤60, brand? ≤120, limit 1..20 mặc định 10 | Catalog list → danh sách slug, name, brand, pack_size, origin, url |
+| list_categories | {} | Catalog → slug, name, product_count, uses, url từng dòng |
+| get_product_details / compare_products | slug 1..160 / slugs[2..4] cùng giới hạn | Một productFacts hoặc mảng đúng thứ tự, resolve theo lô. Whitelist name, brand, category, pack_size, unit, origin, shelf_life, gtin, distributor, url, purchase_url |
+| get_purchase_link | slug 1..160 | {product,purchase_url,seller_website} theo Q3, thiếu link trả lỗi gợi ý get_business_contact như hiện tại, không đặt hàng |
+| get_business_solution | business_type thuộc SOLUTION_SEGMENTS | name, tagline, tool, challenges(problem,context,solution), url |
+| search_knowledge | query 2..100 | Tối đa 10 SearchHit kèm url hợp lệ |
+| get_recipe | slug 1..120 | title, servings, time_minutes, steps, ingredients(name,quantity,unit,product_url?), url. Đích ẩn → null |
+| calculate_food_cost / calculate_drink_cost | servings >0, target_cost_percent? trong (0,100), 1..50 ingredients {name 1..200,quantity ≥0,purchase_quantity >0,purchase_price ≥0} | Shared deterministic calculator cho MCP. B giữ tính cục bộ. So fixture làm tròn VND sau tính tổng chưa làm tròn, cost_per_serving, suggested_price_per_serving hoặc null và lines. Dữ liệu người dùng, không công bố hay lưu vào catalog |
+| get_business_contact | {} | Chỉ thông tin doanh nghiệp được phép theo trường hiện tại, không lấy contact user |
+
+MCP backend khi được mở: negotiate version/capabilities, `tools/list` lọc theo principal, `tools/call` kiểm tên/version và schema trước gọi handler, kiểm lại quyền/visibility sau gọi và trước trả structuredContent. Giới hạn đề xuất 4 tool/run, 2 song song, 2 s/lần trong deadline run. Không cấp tool SQL/HTTP tùy ý, checkout, đổi quyền, gửi bài hay tự phát hành. Tách quyền dịch vụ, actor và agent. Kể cả ID hợp lệ vẫn kiểm scope theo §3.2, không cho dùng tenant từ arguments. Công cụ riêng bổ sung sau qua version và gate khác. Reject input ngoài schema, audit kết quả/mã lỗi đã lọc, không ghi đối số nhạy cảm. Lỗi tool trả kết quả lỗi rõ, không giả dữ liệu. Không gắn citation bằng cách đổi output 11 tool cũ, truyền trong envelope nội bộ của run.
+
+### 8.14 AI Workspace và cổng C (đề xuất W3)
+
+Dùng một hợp đồng cho ba web. Prefix `/api/v1`, auth cookie, CSRF/Origin và Idempotency-Key cho mutation, object ACL cả khi replay, private no-store. Chỉ bật sau Q7/Q13/Q16 cho phạm vi tương ứng. Mặc định không guest khi chưa có chính sách. Không đưa endpoint W3 vào spec W1.
+
+| Thao tác | Dữ liệu và kết quả tối thiểu |
+|---|---|
+| POST /ai/conversations | {workspace,agent_code} theo allowlist role → 201 {conversation_id,created_at}. Tenant lấy từ context |
+| POST /ai/conversations/{id}/messages | {text,context_refs[],expected_sequence} → 202 {message_id,run_id,job_id,state,events_url}. Cùng transaction khóa conversation, kiểm sequence và budget, ghi message + run + job + dispatch. Một run chưa kết thúc/conversation lúc đầu, 409 nếu cạnh tranh, replay key cũ trả cùng ID |
+| GET /ai/runs/{id} | Snapshot {state,last_sequence,final_message?,partial_text?,artifacts[],usage,allowed_actions[],error_code?}. Chỉ owner hoặc reviewer được cấp scope cụ thể |
+| GET /ai/runs/{id}/events?after=N | Fetch streaming riêng có auth, cursor số theo run. Chỉ phát seq>N. Cursor ngoài retention → 409 resync_required trước headers, tải snapshot rồi nối từ last_sequence. Không đưa token vào query |
+| POST /ai/runs/{id}/cancel | Yêu cầu dừng idempotent → 202 cancel_requested hoặc 200 nếu đã kết thúc. B hủy fetch **và** gửi cancel, mất socket không tự kết thúc job |
+| POST /ai/runs/{id}/approvals | {artifact_id,version,digest,action,decision,expected_sequence} → 200 quyết định hoặc 409 khi stale/đã dùng. Chỉ chấp thuận đề xuất đúng phạm vi, không cấp quyền phát hành |
+
+- Workspace giữ conversations(id,scope_ref,owner_id,agent_code,last_sequence), messages UQ(conversation_id,seq), runs(id,conversation_id,input_message_id,job_id UNIQUE,prompt_version,policy_version,deadline,state_seq), tasks UQ(run_id,step_no) với tool/call_id, state, input_digest và output_ref. Mỗi run có một job, lấy state từ job. Final message UQ(run_id) cho role final. Các FK cục bộ kèm scope_ref, index (scope_ref,owner_id,updated_at,id) cho history, không dùng tenant NULL chung giữa cá nhân. Mọi bảng nhạy cảm theo Q7, không lưu reasoning, credentials hoặc payload provider nguyên bản.
+- `run_events` PK(run_id,seq) append theo CAS, gộp delta tối đa 100 ms/lần trước persist và emit. Frame {schema_version:1,run_id,seq,type,occurred_at,data}. Chỉ `run.started`, `tool.started`, `tool.completed`, `message.delta`, `artifact.ready`, `run.completed`, `run.failed`, `run.cancelled`. Data lần lượt chứa state, nhãn/call_id, outcome/call_id, text an toàn, artifact_ref, final_message_id + usage, error_code, lý do chuẩn hóa. Terminal và final nếu có ghi một lần cùng trạng thái job. Tách seq theo run khỏi last_sequence của conversation. Chỉ trả partial_text và final đã lọc, kiểm lại quyền các nguồn cả khi replay, che phần không xác minh được. Khi waiting_review, artifact.ready chỉ dẫn action, snapshot cho trạng thái. Khi reconnect lấy PG theo seq, Redis chỉ đánh thức, khử trùng trước nối chữ. Kiểm quyền mỗi lần nối, mỗi lô và trước trả artifact, đóng khi phiên bị thu hồi. Không giữ PG khi đợi model. Giới hạn riêng, queue đầy thì đóng và resume, không rơi dữ liệu bền vững.
+- `artifacts` UQ(run_id,artifact_id,version) với kind, schema_version, digest, payload, sources[], as_of, allowed_actions[]. Phối hợp B cho ProductCardArtifact, CostBreakdownArtifact, CanvasPatchArtifact, SeoBriefArtifact, SeoDraftArtifact, ChecklistArtifact. Server validate theo kind/version, B từ chối loại lạ. Tham chiếu thay đổi → đánh dấu stale và kiểm §8.12, không tự apply. Approval UQ(run_id,artifact_id,version,action), gắn digest, actor, thời điểm, hết hạn và consumed_at. CAS một lần, kiểm lại ACL và hash. Người thật dùng lệnh Core M để chuyển đề xuất thành nháp với revision_id/data_hash, rồi duyệt theo Q1. Không chuyển quyền P vào AI. Thay nội dung hoặc quyền phải duyệt lại.
+- A gọi đúng port C `stream(request: ModelRequest, cancel: CancelSignal) -> AsyncIterator[ModelEvent]`. Truyền request_id, messages đã tối thiểu hóa, prompt/skill version, tool allowlist, output schema, deadline và token budget. C map text delta, tool request, usage, typed final hoặc error; A kiểm schema và gọi registry, không chuyển tiếp lời gọi thô. C quản lý SDK, secret, routing và GPU. A hủy qua CancelSignal, ngừng tool sau cancel, không giữ SQL transaction trong stream.
+- API-first. Chỉ dùng Serverless GPU nếu C xác thực đích, model có capability tương đương, policy dữ liệu và ngân sách cho phép, API lỗi tạm trước output/tool và còn lượt/deadline. Cùng run, attempt mới có provenance. Không fallback khi deny/validation, thiếu quyền, đã có side effect hoặc chưa rõ kết quả; không chuyển dữ liệu âm thầm. Không có đích hợp lệ → disabled/503 trước nhận hoặc failed sau 202.
+- Usage ledger UQ(run_id,attempt,provider_call_id) giữ route, model, input/output tokens, đơn giá phiên bản, currency, cost decimal và trạng thái reserved/settled/unknown. Khóa budget theo tenant/user/kỳ, reserve tối đa trước gọi, cảnh báo ở 80%, chặn vượt hạn mức kể cả fallback. Settle theo usage thật đúng một lần, giải phóng phần dư sau đối soát. Hủy/time-out vẫn ghi chi phí đã phát sinh, thiếu usage giữ unknown để đối soát. Không lẫn giá sử dụng AI nội bộ với giá công khai.
 
 ## 9. Bảng duyệt một lần Q1–Q16
 
@@ -1570,37 +1683,41 @@ Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, 
 
 Mỗi P0 đã có phương án. Không xem là đã khắc phục ở runtime khi chưa có kiểm thử tương ứng.
 
-## 10. Bàn giao contract
+## 10. Bàn giao contract và dependency
 
-**B [#14](https://github.com/Dang123-ui/B2B_B2C/issues/14)** đã review bản `2c52432` trong [B0 §7.1](https://github.com/Dang123-ui/B2B_B2C/blob/60180ef0f61c00589327ea981301a1865d1b491c/b2b/docs/audits/B-ui-seo.md). [PR #19](https://github.com/Dang123-ui/B2B_B2C/pull/19) đóng, chưa merge ở lần kiểm tra này. Đây chưa phải đồng ý với bản cuối.
+So với A0 `040ff783dd35baa774e48c3d896400e04d6c73db`, giữ nguyên khối OpenAPI §8.5, 30 operation cũ + 12 mới, 11 tool và bốn trường thông báo nội dung. §3.1–2, §7.2–3, §8.7–14 và §12.4–5 bổ sung ranh giới dịch vụ, đổi cách giao sự kiện và thêm điều kiện đo. Phản hồi trước đây chỉ áp dụng cho SHA đã đọc. B/C xác nhận trên **SHA mới** hoặc ghi rõ điểm lệch và fixture cần thay. Q15 chưa freeze.
 
-- [x] Tiếp nhận tag ecatalogue hai phía, catalog:categories và content:hubs. B gắn thêm public:shared cho index-entries và public:all làm fallback. Giữ bốn trường SSE. Tiếp nhận SEO catalogue và tóm tắt Admin tránh N+1. Đưa hash/base vào lịch sử phân trang thay vì mảng vô hạn.
-- [ ] B xác nhận diff OpenAPI §8.5 và 12 operation, tên và nullable §8.2–5, hash mới, submit/review/restore, preview, lỗi 409 và trạng thái pending/failed. DEFER filter segment vì seed lưu nhãn, cần mapping Q12. DEFER sort public mới đến diff riêng, giữ thứ tự hiện có.
-- [ ] B xác nhận no-store, resync và E2E hai tab. Handler nội bộ từ chối tag lạ 400 như B đề xuất, schema sai 422, nonce lặp 409, secret thiếu 503. Bản ký mới có nonce, hai header cũ không còn đủ. Kiểm fixture §8.4 và §8.6 và ca âm §12.
-
-**C [#15](https://github.com/Dang123-ui/B2B_B2C/issues/15)** chưa có xác nhận bản này.
-
-- [ ] C review constraints org/owner, backfill Q4, tranh slug, diff OpenAPI §8.5, FK, phục hồi tới commit cuối, quyền DB, lifecycle session, quotas, PII và test PG/Redis thật. Chốt Q7/Q14/Q16 và ngân sách tải với chủ dự án.
-- [ ] C sở hữu task/Beat gọi hàm §7.3, không tự ghi bảng của A. Giám sát pending/failed, replay vận hành, TLS và rotation. Chỉ worker và Next server nhận secret. Chặn public `api/revalidate` và `api/internal/*` ở proxy, SSE không buffer, cùng stream trên nhiều API.
-- [ ] B+C kiểm HMAC, mất Redis, thu hồi khi một replica hỏng, reconnect và cleanup. Xác nhận bằng commit SHA và kết quả kiểm từng gate. Thay đổi tiếp theo qua diff có lý do, ảnh hưởng và test trên base mới.
-
-## 11. Đề xuất A1 (chưa tạo, chưa bắt đầu)
-
-Điều kiện đầu vào: A0 và contract được duyệt, merge bởi người có quyền, issue riêng từ main mới và `scope:approved` cho phần rủi ro cao. A sở hữu ORM, Alembic, router, auth, shared api-client và test domain. B sở hữu apps/UI và Next handler. C sở hữu worker runtime, provider, NGINX, CI và env. Một writer cho mỗi file, không sửa chéo lockfile.
-
-| Phần đề xuất | Phạm vi, dependency | Acceptance |
+| Đối chiếu | Phần tiếp nhận | Cần xác nhận trên diff này |
 |---|---|---|
-| A1a dữ liệu và API | Expand/backfill/validate §5–6, projection, Admin, permission, OpenAPI/client, publication + outbox. A cung cấp port relay test độc lập, không import task chưa merge | M1–M3, R1–R3, V1, S1–S2. Đủ bản đọc an toàn trước switch. Chưa bật UI ghi khi hạ tầng thiếu |
-| C1a + B1 chuẩn bị | Sau freeze, dùng fixture và port đã duyệt để làm runtime, handler, UI đọc/preview, proxy. C nối task khi có hàm thật | Không mock thành công trong production. Chốt HMAC, topology cache và giới hạn. Test consumer cũ/mới |
-| A1b tích hợp | A nối SSE, revalidate và đăng ký sau dependency tương ứng, phối hợp B1 và C1. Không phụ thuộc vòng vào module trên nhánh chưa merge | E1, E2, P1 với hệ thống thật. Chỉ switch khi bảo đảm thu hồi, audit, khôi phục và kiểm tra hai tab. Chủ dự án duyệt rollout |
+| [B0 #14](https://github.com/Dang123-ui/B2B_B2C/blob/89c81f901b565126f648cfcd485e53bb0fbc100b/b2b/docs/audits/B-ui-seo.md) · [phản hồi](https://github.com/Dang123-ui/B2B_B2C/issues/14#issuecomment-7687058242) | no-store, Q4/Q11, ghép tag cũ/mới, leader theo origin, SSR giới hạn fan-out, fixture V1 | B xác nhận fetch, ping, cursor và resync §8.7, 503 phiên, purge độc lập, kiểm 3 web, 2 tab và nhiều replica. Cung cấp trace GET/SSR, E2E hiển thị đúng sau commit, parity 11 tool. Đối chiếu 8 event riêng và 6 artifact trước W3 |
+| [C0 #15](https://github.com/Dang123-ui/B2B_B2C/blob/5d39f3f685fad17358fc8ab68380241090ae290d/b2b/docs/audits/C-platform-security-ai.md) · [phản hồi](https://github.com/Dang123-ui/B2B_B2C/issues/15#issuecomment-7686574042) | relay_once, purge_delivered, execute_job, prefetch 1, session_epoch, CAS khi chết lần 10 và port Gateway | C xác nhận vòng relay nhanh thay lịch Beat 2 s trên đường phát, ACK XADD độc lập purge qua revalidate_once, readiness khi Redis lỗi, proxy SSE, HTTPS nội bộ, giới hạn PG/Redis/FD, danh tính service và môi trường K3s §12.4. Xác nhận routing, cancel, usage và điều kiện GPU trước W3 |
+| A + B + C | A giữ schema, API, shared api-client, policy và test domain. B giữ apps, Next handler, WebMCP client. C giữ runtime worker, K3s, CI/CD, secrets và Gateway | A cung cấp fixture, workload và metric theo SHA. B kiểm qua browser thật, C cấp proxy, môi trường và telemetry. Kịch bản smoke cũ không thay cho §12.4. Chốt xử lý 503 kho phiên trên API cũ bằng diff riêng trước bật hành vi đó. Không mở thêm route W2–W4 khi freeze W1 |
 
-RFQ, kế hoạch, AI, tích hợp shop, đa tenant và analytics theo §4.3. Không triển khai trong A0.
+- **SC-01.** `catalog_epoch` là token opaque từ restore_epoch và vector generation §8.10. B không tự đọc DB, không dựa vào slug/version để tái sử dụng HTML. W1b `FEATURE_SHARED_CACHE=false`. Nếu trace xác nhận SSR gọi 5–7 lần/trang và trượt TTFB p95 400 ms, thử view tổng hợp home/product tại Core qua Gateway (mục tiêu 1–2 lần, SQL theo lô). Diff riêng phải chứng minh V1/E2, quyền và tính mới trên từng request trước khi chia sẻ cache hoặc thêm endpoint.
+- **SC-02.** Chọn fetch streaming và wake-up sau commit theo B0 §5.3, giữ poll dự phòng. C xác nhận proxy không bỏ Last-Event-ID, Retry-After, ping và timeout.
+- **SC-03.** Đề xuất trường tùy chọn trên snapshot run §8.14, `execution_status` thuộc queued/warming_up/running/fallback_active, `retry_after_ms` nguyên không âm. C ánh xạ cold_start → warming_up. Khi terminal bỏ hai trường, không thêm loại event. Trước admission trả 429 budget_exceeded hoặc 503 provider_unavailable. B không kéo dài deadline run hoặc hứa hủy miễn phí.
+
+C chặn public tới handler revalidate và các route nội bộ, chỉ worker và Next nhận secret ký purge. B kiểm cả chữ ký, nonce và allowlist tag. Cân đối cùng ngân sách tài nguyên trên một máy. Nếu C chưa có đích GPU hợp lệ thì tắt fallback. Không để đường dự phòng trở thành dependency của Catalog.
+
+## 11. Implementation roadmap và thứ tự merge đề xuất
+
+Từng PR dựa trên main mới, một writer/file, có issue và `scope:approved` cho phần rủi ro cao. Tách merge khỏi bật traffic. Tên A1a/A1b dưới đây chỉ phân phần đề xuất cho A1, chưa tạo issue hoặc triển khai.
+
+| Thứ tự | Phạm vi và dependency | Điều kiện qua bước |
+|---|---|---|
+| W0 | B/C review đúng SHA, chủ dự án duyệt các Q chặn freeze và cập nhật định hướng kiến trúc trong quy ước dự án. Người có quyền freeze trước merge tài liệu contract, rồi đồng bộ tài liệu consumer | Q1/5/10/11/12/15, CI và review A0. Không yêu cầu runtime W1 ở W0 |
+| W1 · A1a | Core expand/backfill/validate, policy và projection, Admin, transaction + outbox, OpenAPI/client và port relay có test độc lập. Merge contract/port trước adapter sử dụng | M1–M3, R1–R3, V1 và S1–S2 phần Core. Writer và switch còn khóa |
+| W1 · C1a và B1 chuẩn bị song song | Sau freeze dùng fixture xây runtime, proxy, môi trường đo và handler/UI. Chỉ nối task vào port, consumer vào client sau merge A1a | C xác minh `relay_outbox(limit=10)` gọi port §7.3, không ghi trực tiếp DB Core. B kiểm client cũ/mới, preview, HMAC và no-store. Không import module từ nhánh khác |
+| W1 · A1b rồi tích hợp B/C | Nối relay, Realtime, purge và quan sát failure. Merge adapter sau dependency tương ứng. Chạy chung trên staging cùng SHA | E1–E2, V1, S1–S2 và P1. Trước switch phải đạt §6, Q2/4/7/9/14/16 theo phạm vi, chủ dự án duyệt rollout. Contract DB sau cửa sổ rollback |
+| W2 → W3 → W4 | W2 scope org và Planning/job sau Q6/13. W3 registry, Gateway C, AI Workspace và SEO với B sau khi duyệt policy, quota và retention. W4 adapter sau phê duyệt từng shop | §12.5 và đo lại §12.4 khi thêm workload. Chỉ tạo service, schema và OpenAPI mới ở wave có consumer |
 
 ## 12. Bằng chứng và ma trận nghiệm thu
 
 ### 12.1 Đã chạy trên code hiện có
 
-Base và file nguồn theo §1. Vòng cuối dùng container tạm cùng network namespace cô lập, không mở port, PostgreSQL 17.12 trong tmpfs, Redis 7.4.12, mount backend read-only. Chỉ áp migration có sẵn lên DB tạm trống. Hai container đã dừng. Kết quả cũ có ghi nguồn riêng.
+Base và file nguồn theo §1. Vòng kiểm tra trước A0-FINAL dùng container tạm cùng network namespace cô lập, không mở port, PostgreSQL 17.12 trong tmpfs, Redis 7.4.12, mount backend read-only. Chỉ áp migration có sẵn lên DB tạm trống. Hai container đã dừng. Kết quả cũ có ghi nguồn riêng.
+
+Đối chiếu A0-FINAL trên source hiện tại. `backend/app/core/db.py` dùng `create_engine(..., pool_pre_ping=True)` chưa ấn định budget §12.4. `backend/app/worker/celery_app.py` chỉ có lịch heartbeat 30 s. `apps/web-b2b/src/lib/webmcp/tools.ts` định nghĩa 11 tool §8.13. §10 ghi SHA tài liệu B/C dùng đối chiếu. Các phát hiện riêng của C về phiên chưa được A tái hiện trong vòng này.
 
 | Kiểm tra | Trạng thái | Bằng chứng và giới hạn |
 |---|---|---|
@@ -1629,19 +1746,62 @@ Chạy trên PG và Redis thật, DB/volume cô lập, backend và client build 
 | M2 A | Chạy lại seed sau sửa version 1, version cao hơn, khi chỉ có nháp và khi đã gỡ. Thử bốn tổ hợp cờ gốc × quyền Q4 và manifest thiếu/sai hash. Ghi thiếu cờ, sai FK/UQ/CHECK, hai owner đồng thời, mất owner cuối, xóa cha | Không ghi đè hay tự công khai, DB từ chối vi phạm, giữ audit |
 | M3 A+C | Lỗi DDL/timeout trước switch, dừng ứng dụng sau commit, restore backup + WAL sang DB khác, rollback reader rồi tiến lại | Không mất giao dịch đã xác nhận, không bật lại dữ liệu gỡ, giữ lịch sử/receipt/outbox, đo RPO/RTO |
 | R1 A | Hai phiên cùng tạo mới, tranh số, sửa cùng hash, duyệt khi sửa, reject rồi thử submit lại cùng ID (409 invalid_transition), tạo draft ID mới trên base hiện tại rồi submit (200), đổi actor giữa phiên | Không trùng số, không duyệt nhầm nội dung, 403/409 đúng trường hợp |
-| R2 A | Cùng expected_version khác key/revision, cùng key cùng/khác body, hai code tranh một slug (một 200, một 409 already_exists, snapshot và hash bên thua bất biến), response mất sau commit, inject lỗi sau từng INSERT | Một publication/outbox/success audit mỗi chuyển đổi, replay cùng kết quả hoặc 409, rollback nguyên tử |
+| R2 A | Cùng expected_version khác key/revision, cùng key cùng/khác body, hai code tranh một slug (một 200, một 409 already_exists, snapshot và hash bên thua bất biến), hai item độc lập không chờ cùng khóa, cạnh cha/con đổi khi tính khóa, response mất sau commit, inject lỗi sau từng INSERT | Một publication/outbox/success audit mỗi chuyển đổi, replay cùng kết quả hoặc 409, rollback nguyên tử |
 | R3 A+B | Từ baseline v1 duyệt nháp và publish v2, gỡ v3, republish v4, restore baseline vào draft base=4 rồi duyệt và publish v5. Thử restore khác item, gỡ baseline, stale base, FK ẩn và hash sai | Đúng chuỗi, một bản hiện hành, lịch sử dựng lại đủ quan hệ. Không phát hành baseline chưa duyệt hoặc public preview |
 | V1 A+B | So OpenAPI cũ/mới, TS client cũ/mới, 11 tool thật. Gỡ rồi bật lại category có một con đang bật và một con gỡ riêng, chỉ con đủ quyền hiện lại và cả hai giữ version. Gỡ từng cha/con, kiểm list/count, detail, filter, search, gợi ý, hub, sitemap, HTML, RSC, JSON-LD, llms.txt, cache proxy và WebMCP | 30 operation cũ tương thích, 12 mới đúng schema/lỗi. Không giá, nháp, slug/link ẩn hoặc checkout. Kiểm cả GET mới và tab đang mở |
-| S1 A+C | Ma trận mọi role/trạng thái, hai tenant, ID khác item, thiếu Origin/CSRF, cookie cũ sau khóa/đổi quyền, self-review, AI, quyền DB và quota song song | 401/403/404/429 đúng, không đổi ngoài phạm vi, không xóa/sửa audit, không PII log |
+| S1 A+C | Ma trận mọi role/trạng thái, hai tenant, ID khác item, thiếu Origin/CSRF, cookie cũ sau khóa/đổi quyền, self-review, AI, quyền DB và quota song song, giả scope, sai audience, epoch cũ, Redis phiên hỏng | 401/403/404/429/503 đúng, không đổi ngoài phạm vi, không xóa/sửa audit, không PII log |
 | S2 A+B+C | Field cấm lồng nhau, script/JSON-LD, redirect/IP nội bộ, HMAC body đổi, nonce lặp xuyên replica, timestamp lệch, tag lạ, thiếu secret | Không thực thi hoặc fetch tùy ý, từ chối theo §8.5 và §8.7, không purge trái phép |
-| E1 A+C | Hai worker, batch hết hạn, worker cũ trả muộn, crash sau HTTP/XADD, version bị chặn, Redis mất, replay và purge | Không ACK sai lease, không mất pending, không đảo side effect, cấp lại nonce, cảnh báo và khôi phục được |
-| E2 A+B+C | Admin → PG → worker → 2 web + 2 API + 2 tab. Thay cả liên kết cũ/mới, 20/21 tag, một replica lỗi, Redis/revalidate tắt, trim/restart, snapshot đua event, tab chậm | Vượt 20 dùng public:all, reconnect không bỏ bản mới, thu hồi không phục vụ stale ngay cả khi SSE hỏng. Kiểm proxy và UI thực |
-| P1 A+C | Dữ liệu, tải và ngưỡng §8.10, kịch bản thừa kết nối, hủy và reconnect hàng loạt | Query không N+1, kiểm tra plan, pool và FD trở về mức nền, 429/503 đúng, công bố p95 và điểm nghẽn |
+| E1 A+C | Hai relay, mất wake-up, worker muộn, crash sau XADD hoặc HTTP, chết ở lần 10, Redis mất, purge treo và replay | CAS đúng lease, không có lần 11 tự động. Item khác tiến triển, cùng item không vượt bản lỗi. XADD không chờ ACK purge. Trùng không ghi đè bản mới, replay có audit |
+| E2 A+B+C | Admin → PG → worker → 2 web replica + 2 Realtime + 2 tab. Thay cả liên kết cũ/mới, 20/21 tag, một replica lỗi, Redis/revalidate tắt, trim/restart, snapshot đua event, tab chậm, 4 ca leader B0 §5.3, cache miss đồng loạt và PITR đổi epoch | Vượt 20 dùng public:all, reconnect không bỏ bản mới, thu hồi không phục vụ stale ngay cả khi SSE hỏng. Kiểm proxy và UI thực |
+| P1 A+B+C | §8.10 và §12.4, đo qua ingress, EXPLAIN, tranh lock, tenant, hủy và reconnect hàng loạt | Không N+1, pool và FD trở về nền, 429/503 khi overload, báo cáo từng SLO, SHA và giới hạn đo được |
 
 ### 12.3 Kiểm tra chéo tài liệu
 
 Đọc các khối JSON trực tiếp từ Markdown. Ghép diff §8.5 với OpenAPI 0.2.0 trong bộ nhớ, kiểm tra 30 operation gốc và 12 operation mới, $ref, DTO, request và response mẫu. Kiểm SHA-256 snapshot v1, Draft 2020-12 kèm format, liên kết ID/slug/version/actor/tag và SSE. Thử thêm trường cấm, tag trùng/21 tag, version không hợp lệ. Kiểm 12 operationId không trùng, 11 tên tool khớp nguồn, các bảng Markdown, thứ tự mục và quan hệ chính giữa ERD với từ điển. Đây là kiểm tra tĩnh và đọc chéo, không phải chạy pseudocode hay migration mới.
 
+### 12.4 Capacity Plan & Performance Budget — NOT RUN
+
+**Giả định cho Q16.** U là số người hoạt động đồng thời trên ba web cộng lại. Phát tải theo lịch cố định từ máy ngoài VPS, không giảm tốc khi server chậm. Giả định 1 hành trình/20 s/người. Theo B0 §7.2, 45% catalog/landing SSR, 30% product/recipe detail SSR, 20% search/filter API, 5% Admin/Portal có auth. Trong nhóm cuối thử 2% ghi, trong số ghi 20% đổi visibility. Giả định K = 3 request Backend/trang SSR, 1 cho mỗi hành trình còn lại. RPS nền = U/20 × (0,75 × K + 0,25). Dùng trace của B hiệu chỉnh K và tách histogram Catalog theo route.
+
+| U | Hành trình/s | RPS nền | SSE public 60% U | GET đồng bộ /s | Run AI/s | Run đang chạy | Tổng RPS vào |
+|---|---|---|---|---|---|---|---|
+| 1000 | 50 | 125 | 600 | 20 | 0,2 | 4 | 145,4 |
+| 3000 | 150 | 375 | 1800 | 60 | 0,6 | 12 | 436,2 |
+| 5000 | 250 | 625 | 3000 | 100 | 1 | 20 | 727 |
+
+- Tính dư 1 GET/30 s mỗi tab hiện có SSE, 1 kết nối/người. AI trên conversation đã có, U/5000 run/s, trung bình 20 s/run gồm đợi tool → số run trung bình, mỗi run thêm 1 POST và 1 GET stream riêng. Tổng = nền + SSE/30 + 2 × run/s, chưa tính burst, reconnect và RPC. W1 bỏ cột AI khỏi tổng. Không quy đổi socket mở thành RPS. Với K=5 tải nền tăng lên 200/600/1000 RPS. Không cộng thêm traffic SSR đã tính trong K.
+- Tại 5.000, thêm 150 chu kỳ ping/s, tối đa 4 tool/run trong kịch bản (4 gọi/s trung bình nếu dùng hết), xác minh quyền mỗi lô, 20 run phát liên tục ở 10 lô/s có thể thêm 200 lần ghi delta/s và 200 lần kiểm quyền/s. Đo riêng tải này, polling relay, verify theo process, SSR nhiều GET và retry, cộng vào tải từng owner. Đo lại với gateway chậm 40 s/run (nhu cầu 40 slot vượt 24), từ chối có giới hạn trước khi ảnh hưởng Core.
+- Thử đổi nội dung chạm 10% tab trong 1 s (+60/180/300 GET), rồi chạm tất cả. Thử 100% U mở SSE, đồng bộ định kỳ U/30 và kết nối lại toàn bộ trong 10 s (handshake + snapshot thêm 200/600/1000 RPS trung bình). Đo riêng tab trùng, phân bố lệch process, client chậm và reset stream khi rollout.
+
+**Trần thử nghiệm, C xác nhận trước chạy.** Ví dụ PostgreSQL cho phép 100 connection gồm dự phòng. Pool theo process, max_overflow=0. Chỉ khởi động miền đã mở, giảm trần hoặc chia lại nếu máy không đủ. Không tăng replica trước khi kiểm tổng mới.
+
+| Chủ pool | Process × pool | Tối đa PG |
+|---|---|---|
+| Core gồm Identity và RPC | 4 × 8 | 32 |
+| Planning, AI Workspace | 2 × 3 mỗi miền | 12 |
+| Integration API | 1 × 2 | 2 |
+| Worker ai.interactive, ai.batch, seo, integration | 4 × 2 | 8 |
+| Relay, dispatcher/purge | 2 × 2 + 1 × 2 | 6 |
+| Realtime public, MCP | không nối PG | 0 |
+| Vận hành/migration, process chồng khi rollout | 4 + 16 | 20 |
+| Tổng sử dụng tối đa / còn dự phòng | 100 | 80 / 20 |
+
+- 725 request Core/s × 20 ms giữ PG một lần ≈ 14,5 connection bận trung bình. Đếm lại theo tổng thời gian checkout thực/request cả RPC, không dùng trung bình để kết luận p99. Cảnh báo thử ở 75% pool kéo dài 1 phút, giảm batch trước. Theo dõi từng process, queue wait, lock, CPU, RAM, IOPS, WAL, lag và event-loop lag.
+- Thử 4 process Realtime × 1600 socket, 4 XREAD riêng + tối đa 32 kết nối replay. Tại 5000 socket, riêng queue 16 KiB cần trần khoảng 78 MiB, chưa tính TLS, TCP, proxy và runtime. C cộng FD hai đầu proxy, pool Redis phiên/nonce/cache/broker riêng, maxclients và phần dư cho drain vào manifest đo. Hết slot thì từ chối có kiểm soát, không giữ PG. Đo headroom khi mất một process.
+- Realtime phân bổ 250 ms đánh thức, 150 ms claim/verify/XADD, 150 ms đọc/verify/fan-out, 1000 ms dàn refresh, 450 ms tải và hiển thị. Đo trực tiếp cùng event từ commit tới tab đang hoạt động thấy version mới hoặc ẩn đúng, ghi riêng tới lúc nhận SSE. Đồng bộ đồng hồ và ghi sai số. Mất event hoặc phải đợi poll 30 s là trượt mục tiêu khi khỏe.
+
+**Quy trình và điều kiện đạt.**
+
+1. C ghi SHA, cấu hình VPS thực (vCPU, RAM, disk, network), K3s, quota, số process, PG/Redis/broker, ingress/TLS, vị trí máy tạo tải. A chuẩn bị dữ liệu tổng hợp §8.10, nhiều tenant, hot key, trang sâu, cache lạnh/ấm và no-store. B đo 3 web qua proxy và kiểm E2E §12.2. Dùng nguồn IP phân bố thật và thử riêng NAT §8.9, không giả header để né quota. Smoke Compose chỉ kiểm đường đi.
+2. Chạy E2E theo B0 với ramp 3/5/5 phút, giữ 15/15/10 phút. Đo ổn định Backend riêng với warm-up 10 phút, giữ 30 phút × 3 lần/mức, soak 2 giờ ở mức cao nhất đạt. Giữ cùng lịch, seed và dữ liệu để so AI tắt/bật, job nền và burst. Ghi offered/completed RPS, p50/p95/p99 mỗi route và tổng, hàng chờ, lỗi, số mẫu, oldest outbox, thời gian khôi phục. Bổ sung chuỗi publish có đánh dấu để đủ mẫu đo realtime. Tách overload, kill process, Redis down, purge hỏng, rollback khỏi plateau khỏe, công bố riêng mọi lần rớt.
+3. Mỗi mức khỏe phải đạt Catalog **p95 ≤300 ms, p99 ≤800 ms**, realtime **p95 ≤2 s**, lỗi **<0,5%**. Đo API từ client qua ingress tới byte cuối, stream tính mở và đứt riêng. Mẫu số là toàn bộ request hợp lệ theo lịch, tính cả 429, 5xx, timeout, bị bỏ và sai kết quả, không che lỗi bằng retry. Không pool timeout, không tăng vô hạn backlog/FD, không lộ chéo tenant hoặc trả dữ liệu gỡ cho request mới kể cả lúc lỗi. AI bật và AI quá tải phải giữ SLO và thông lượng Core ở cùng tải hợp lệ. Nếu trượt, công bố nút thắt và mức đạt gần nhất, đo lại sau chỉnh. Chỉ xác nhận mức đã đo trên cấu hình tương ứng.
+
+### 12.5 Nghiệm thu theo wave sau — NOT RUN
+
+- W2 thử giao job hai lần, crash sau side effect, lease cũ, cancel đua complete và role bị thu hồi. Chỉ một kết quả có hiệu lực, progress tăng, không truy cập job khác scope.
+- W3 chạy cùng fixture qua 11 WebMCP và registry, từ chối tool ngoài quyền, nguồn bị gỡ, artifact sai hash và approval dùng lại. Thử mất stream giữa delta, cancel lúc gọi tool, API lỗi trước/sau token đầu, GPU không đủ policy, đối soát usage trùng hoặc thiếu. Không tự duyệt, không ghi đôi, không rò dữ liệu, không nghẽn Core.
+- W4 thử webhook trùng/đảo thứ tự, checkpoint sau crash, một shop bị throttle. Không tự sửa dữ liệu đã phát hành, shop khác vẫn tiến triển.
+
 ## 13. Trạng thái bàn giao
 
-**NOT READY FOR MERGE.** Còn thiếu xác nhận trên đúng diff cuối từ B/C, quyết định các mục BLOCKED liên quan freeze, chủ dự án duyệt và PR A0 có base SHA qua CI. Các mục TBD thuộc wave sau phải giữ đúng phạm vi đã hoãn. W0 không yêu cầu có implementation W1. Các FAIL hiện hữu phải được chủ dự án ghi nhận và có test hồi quy trước khi mở tính năng. Không tự chuyển sang A1 hay cập nhật nhánh khác.
+**NOT READY FOR MERGE.** Chờ B/C xác nhận SHA mới, chủ dự án duyệt Q1/5/10/11/12/15 cho freeze và PR tài liệu qua review/CI. Các Q còn lại chặn đúng bước §9. Ba lỗi đã tái hiện ở §12.1 cần test hồi quy trước bật tính năng. W0 chỉ sửa A0. Chưa triển khai W1, chưa freeze, chưa xác nhận năng lực 1.000–5.000 người dùng. Môi trường một VPS, ngân sách tài nguyên và benchmark thực là điều kiện công bố tải.
