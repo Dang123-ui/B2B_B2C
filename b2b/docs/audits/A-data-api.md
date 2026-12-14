@@ -402,9 +402,9 @@ Mọi `[]` là default ORM. Các cột không ghi default không có default. C�
 
 Trong các FK trên `items` và `revisions` viết tắt cho `content_items` và `content_revisions`. FK `(item_id,base_version)` → publications(item_id,version) thêm sau tạo bảng. NULL chỉ khi chưa từng có bản đích tại lúc tạo. `restored_from` cùng item và số revision nhỏ hơn, không tự trỏ. Không cần FK vòng khi insert vì baseline có base NULL. CHECK trạng thái:
 
-- `baseline` chỉ cho migration, revision_no=1, base NULL, không actor/decision. Giữ trạng thái hiển thị gốc trong visible. Baseline version 1. `unpublish` bắt buộc visible=false, `publish/republish` bắt buộc true.
+- `baseline` chỉ cho migration, revision_no=1, base NULL, không actor/decision. Ghi visible theo giao của quyền Q4 và cờ gốc (§6), không dùng cờ gốc làm bằng chứng quyền. Baseline version 1. `unpublish` bắt buộc visible=false, `publish/republish` bắt buộc true.
 - `draft/submitted/approved/rejected` có created_by và updated_by. Draft không có submitted_at. Ba trạng thái còn lại phải có submitted_at. Chỉ approved/rejected có đủ reviewed_by và reviewed_at. Rejected cần note không trống. Ngoài quyết định thì note NULL. Đóng băng nội dung sau submit, chỉ cho chuyển trạng thái theo §7. Không lưu thêm status published/superseded trên revision.
-- Sáu bảng đọc giữ PK, thêm `kind` varchar(20) hằng CHECK đúng bảng và `version` v. FK `(kind, PK hiện tại, version)` → publications(kind,key,version). Map product→products.code (20), category→categories.slug (60), article/recipe→slug (120), ecatalogue→slug (60), solution→segment (40). CHECK kind thuộc sáu giá trị, key đúng chiều dài tương ứng. Cấm đổi PK, slug đã cấp. Mọi snapshot của cùng product phải giữ slug từ lần publish đầu, kể cả khi cập nhật bản nháp tạo từ trước. UQ products.slug kể cả khi ẩn. CHECK servings > 0, time_minutes/read_minutes > 0 nếu có. `published` NN default false ở cả ORM/DB sau switch.
+- Sáu bảng đọc giữ PK, thêm `kind` varchar(20) hằng CHECK đúng bảng và `version` v. FK `(kind, PK hiện tại, version)` → publications(kind,key,version). Map product→products.code (20), category→categories.slug (60), article/recipe→slug (120), ecatalogue→slug (60), solution→segment (40). CHECK kind thuộc sáu giá trị, key đúng chiều dài tương ứng. Cấm đổi PK, slug đã cấp. Sau lần publish đầu, mọi bản mới của cùng code phải dùng slug đã cấp. Giữ nguyên các snapshot tạo trước đó, kể cả slug khác. Nháp dựa trên base cũ bị stale, không tự sửa slug hoặc tính lại hash của bản đó. UQ products.slug kể cả khi ẩn. CHECK servings > 0, time_minutes/read_minutes > 0 nếu có. `published` NN default false ở cả ORM/DB sau switch.
 - Trong cùng transaction ghi publication trước khi upsert bản đọc. Service kiểm phiên bản liền kề, trạng thái khớp visible, loại và dữ liệu đúng revision. Đối soát qua join version lớn nhất với projection, thiếu/sai thì chặn phục vụ đối tượng và báo động. Không có cờ “current” thứ hai.
 
 **Quan hệ theo snapshot — module sở hữu nội dung nguồn**
@@ -423,6 +423,12 @@ Riêng hub_topics là danh mục độc lập. Mỗi dòng con revision dưới 
 Bổ sung FK articles.hub_slug → knowledge_hubs và FK cặp như placement, CHECK topic NULL hoặc hub khác NULL. Hai cột là bản chiếu. Sinh `topics[].articles` từ bài hiện hành đã lọc, sắp sort_order rồi slug. Giữ thứ tự seed qua sort_order. Không có hai danh sách bài có thể chỉnh độc lập. Mapping snapshot ⇄ storage: `ecatalogues` ↔ product_ecatalogues, `ingredients` ↔ recipe_ingredients, `product_slugs/recipe_slugs` ↔ article_products/article_recipes, `hub_slug/topic_slug/sort_order` ↔ article_placement. Các cột FK sống trong bảng con, không nhân bản trong JSONB của revision. `recipes.segments` hiện là nhãn tự do (Café, Bếp ăn…), giữ JSON text như `audience`, không dùng làm quan hệ hay phân quyền. Nếu Q12 cần lọc theo mã, chuyển sang danh mục mã FK và bảng nối theo revision sau khi map nhãn được duyệt. `solutions.segment` kiểm theo mã code-owned, không FK giả.
 
 **Tài khoản.** Đề xuất users.session_epoch bigint NN DEFAULT 0 CHECK ≥ 0 cho §8.9, tăng trong transaction đổi trạng thái/quyền. Phiên Redis lưu (user_id, epoch), kiểm với DB mỗi lần. Triển khai riêng có duyệt auth, kết thúc phiên legacy có thông báo trước, không chấp nhận epoch thiếu sau switch. Giữ nguyên shape cookie. CHECK users.role/status theo enum §2.5 và §5.2 sau khi preflight, không suy org_role thành quyền toàn hệ thống.
+
+**Organization và membership (W1, đề xuất).** Giữ UUID PK, FK NN, hai index FK và UQ(user_id,organization_id) của §5.2. Không thêm vai trò hoặc bảng mới.
+
+- `organizations`: CHECK `btrim(name) <> ''`, `status IN ('pending','active','rejected','suspended')`, `tax_code IS NULL OR btrim(tax_code) <> ''` (không UNIQUE, Q8). CHECK business_type thuộc bản chụp 11 mã `BUSINESS_TYPE_CODES` của §2.5 tại thời điểm migration. Đóng băng literal trong migration, đối chiếu tập mã với code trong CI, thêm mã DB trước writer.
+- `memberships`: CHECK `org_role = 'owner'` theo đường tạo hiện tại, không dựa vào default để cấp quyền. Index UNIQUE có điều kiện `(organization_id) WHERE org_role='owner'` bảo đảm tối đa một owner. Đổi cả hai FK từ CASCADE sang RESTRICT để không mất liên kết khi xóa tài khoản/đơn vị. Khóa org khi thay đổi và kiểm cuối giao dịch bằng constraint trigger deferred trên org và membership: mỗi org còn tồn tại phải có đúng một owner, kể cả khi xóa/đổi liên kết cuối. Tạo org + membership cùng transaction. Không dùng CHECK liên bảng.
+- Trước validate, đối soát role lạ, mã ngoài danh sách, owner thiếu/trùng, user nhiều membership và NULL/chuỗi trắng. Có sai lệch thì dừng, không tự chọn owner hoặc đổi role. W1 chỉ mở portal khi user business và org đều active, tìm thấy đúng một membership hợp lệ. Không suy quyền từ dòng đầu tiên. Q13 phải duyệt lại CHECK role, điều kiện active và chuyển owner trước khi mở nhiều thành viên/tenant.
 
 **Dữ liệu tham chiếu.** Thêm `published boolean NN DEFAULT false` cho companies, knowledge_hubs và hub_topics. Trong expand cho NULL tạm, backfill theo manifest đã duyệt rồi validate trước switch (§8.1). Đổi cờ qua thủ tục vận hành ở §8.1. Các cột JSON quan hệ cũ `products.ecatalogues`, `recipes.ingredients`, `articles.product_slugs/recipe_slugs` và `knowledge_hubs.topics` chỉ tồn tại để tương thích đến contract.
 
@@ -445,12 +451,14 @@ A là người duy nhất tạo Alembic revision. Từ head `0001` đi một chu
 
 | Pha | Công việc | Cổng qua bước / xử lý lỗi |
 |---|---|---|
-| Preflight | Xác định head, extension, kích thước, lock, dung lượng WAL, reader/writer và nguồn được phép công bố. C chụp backup nhất quán, ghi LSN, giữ WAL, thử restore sang DB cô lập. A xuất manifest count, khóa, hash theo từng bảng và liên kết có thứ tự | BLOCKED nếu thiếu backup phục hồi được, quyền dữ liệu Q4 hoặc còn writer ngoài kiểm soát. Giữ read cũ, khóa ghi nội dung, seed, CLI và import suốt chuyển đổi |
+| Preflight | Xác định head, extension, kích thước, lock, dung lượng WAL, reader/writer và nguồn được phép công bố. C chụp backup nhất quán, ghi LSN, giữ WAL, thử restore sang DB cô lập. A xuất manifest count, khóa, hash theo từng bảng và liên kết có thứ tự | BLOCKED nếu thiếu backup phục hồi được, quyền dữ liệu Q4 hoặc còn writer ngoài kiểm soát. Chỉ giữ read cũ nếu kiểm được Q4, nếu không dùng maintenance/503. Khóa ghi nội dung, seed, CLI và import suốt chuyển đổi |
 | Expand | Tạo bảng cha → revision → publication → FK base → con, audit, receipt, outbox. Thêm kind/version nullable vào 6 bảng, giữ JSON cũ. FK/CHECK mới trên bảng có dữ liệu dùng NOT VALID, index theo §5 | Trên bảng nhỏ dùng DDL giao dịch với lock_timeout 2 s, statement_timeout hữu hạn. Hết hạn rollback và chạy lại ngoài giờ. Bảng lớn tạo index concurrently ngoài transaction, kiểm tra invalid trước retry, chỉ gắn UQ sau kiểm trùng |
-| Backfill | Quét keyset theo PK, lô đề xuất 100, tạo item và baseline cho **mọi** dòng kể cả hidden. Chuyển liên kết theo thứ tự dưới đây. Ghi version=1, giữ timestamp và published gốc, không phát event, không tạo actor giả | Checkpoint bằng chính tập baseline đã commit theo UQ khóa tự nhiên, resume bằng anti-join và đối soát cả lô trước. Chạy lại chỉ bỏ qua khi hash, liên kết, version và trạng thái đều khớp. Khác biệt → dừng, không upsert đè |
-| Validate | So từng khóa, snapshot dựng lại, tổng và thứ tự từng cạnh, public eligibility, hai index-entries và 30 operation. VALIDATE CONSTRAINT, kiểm head và ORM diff, chạy lại backfill không phát sinh dòng | Không orphan/duplicate, không chênh ngoài các sửa lỗi được duyệt, không publication thiếu revision. Lỗi giữ bản cũ và bằng chứng, chưa switch |
+| Backfill | Quét keyset theo PK, lô đề xuất 100, tạo item và baseline cho **mọi** dòng kể cả hidden. Chuyển liên kết theo thứ tự dưới đây. Ghi version=1, giữ timestamp và lưu cờ gốc vào manifest đối soát. Đặt publication.visible và projection.published theo Q4 bên dưới, không phát event hay tạo actor giả | Checkpoint bằng chính tập baseline đã commit theo UQ khóa tự nhiên, resume bằng anti-join và đối soát cả lô trước. Chạy lại chỉ bỏ qua khi hash, liên kết, version và trạng thái đều khớp. Khác biệt → dừng, không upsert đè |
+| Validate | So từng khóa, snapshot dựng lại, tổng và thứ tự từng cạnh, public eligibility, hai index-entries và 30 operation. VALIDATE CONSTRAINT, kiểm head và ORM diff, chạy lại backfill không phát sinh dòng | Không orphan/duplicate, không chênh ngoài các sửa lỗi được duyệt, không publication thiếu revision. Lỗi giữ dữ liệu gốc và bằng chứng, chặn read chưa xác minh, chưa switch |
 | Switch | Cài default false ORM/DB, kind hằng, version/kind NOT NULL. Chuyển toàn bộ reader sang FK và policy §8.1. Dừng cache cũ, purge mọi replica/CDN, kiểm HTML thực, chạy canary trước mở ghi và relay | Chặn writer cũ bằng quyền DB và deployment. API mới vẫn phục vụ client cũ. Xác nhận health, audit, backlog, không lộ dữ liệu. Không phục vụ qua replica thiếu bản cập nhật |
 | Contract | Chỉ sau cửa sổ rollback Q14, không còn reader cũ qua log, restore drill và chủ dự án duyệt | Migration khác mới bỏ các cột JSON quan hệ cũ. Giữ snapshot/lịch sử. Không xóa trong W1 |
+
+**Visibility Q4.** Đối chiếu manifest có người duyệt, khóa, hash nguồn và quyền sử dụng cả ảnh/liên hệ. Đối với sáu bảng đã có cờ, `visible_v1 = published_gốc AND được_phép`. Với company, hub và topic chưa có cờ, chỉ bật khi được phép. Thiếu quyền, hết hạn, sai hash hay chưa xác minh đều tính false. Giữ nguyên snapshot nội bộ và cờ gốc trong bản đối soát hạn quyền, không bỏ dòng, không tự bật lại khi manifest đổi. Phân biệt từ chối rõ ràng (được chuyển ở trạng thái ẩn) với thiếu bằng chứng (BLOCKED switch tới khi xử lý). Kiểm cả bốn tổ hợp cờ/quyền, sau đó áp điều kiện cha §8.1. Nếu quyền bị rút trong lúc chuyển thì dừng, đối soát lại và chặn reader cũ kể cả khi rollback.
 
 **Ánh xạ backfill.** Nạp topic từ `knowledge_hubs.topics` trước. Xử lý category, ecatalogue, solution → product → recipe → article. Product map danh sách eCatalogue theo slug. Ingredient ưu tiên code, đối chiếu product_slug nếu có, chỉ nhận slug đơn khi resolve duy nhất. Cả hai null là nguyên liệu tự do. Với article, đổi product_slugs sang code, resolve recipe_slugs và cặp hub/topic, lấy sort_order từ vị trí trong topics[].articles. Bài không topic hợp lệ khi không có cạnh ngược. Giữ thứ tự mảng, số chính xác, NULL, source_note và khóa có số 0 đầu. Không suy diễn dữ liệu thiếu. Backfill đọc projection cũ trong cửa sổ đóng ghi, không đi qua API công khai đã lọc.
 
@@ -479,7 +487,7 @@ Mỗi item có chuỗi revision (lịch sử biên tập) và chuỗi publicatio
 | republish | bản đang tắt, đúng revision hiện hành đã duyệt | thêm version bật lại. Baseline chưa qua duyệt phải restore → submit → approve → publish |
 | restore | nguồn cùng item đã từng phát hành kể cả baseline, version hiện tại khớp | sao chép thành draft mới dựa trên version hiện tại, ghi restored_from, giữ lịch sử. Không tự bật public |
 
-Draft cũ không được tự ghép với phiên bản mới. Khi stale hoặc rejected, preview hai bản riêng, biên tập viên tạo draft khác trên bản mới nhất và chọn lại thay đổi. Không sửa bản đã nộp. Preview dựng từ snapshot riêng, hiển thị nguồn, trường khác với live, cảnh báo liên kết ẩn/đã lỗi. Cho xem lịch sử dù đích hiện bị ẩn, không cấp URL preview công khai.
+Rejected là trạng thái kết thúc của chính revision đó. PATCH, submit, review hay publish lại cùng ID với lệnh mới hợp lệ về quyền và version đều trả 409 invalid_transition, không thay đổi dữ liệu. Lặp cùng key của lệnh đã thành công theo §7.2. Draft cũ không được tự ghép với phiên bản mới. Khi stale hoặc rejected, preview hai bản riêng, biên tập viên tạo draft khác trên bản mới nhất và chọn lại thay đổi. Không sửa bản đã nộp. Preview dựng từ snapshot riêng, hiển thị nguồn, trường khác với live, cảnh báo liên kết ẩn/đã lỗi. Cho xem lịch sử dù đích hiện bị ẩn, không cấp URL preview công khai.
 
 **Full snapshot v1.** `data` trên dây gồm trọn bộ trường biên tập §8.4, cả giá trị null và mảng rỗng, không chứa trường runtime. Trong DB tách quan hệ sang §5.3, JSONB chỉ lưu phần còn lại. Với product và article, bỏ cả FK phân loại, company, hub/topic, sort_order của bài khỏi JSONB, lấy từ revision_products và article_placement. Dựng lại bằng join đúng revision và pos, không trộn với nội dung hiện tại. Chỉ lưu ID bất biến của tài nguyên được tham chiếu, không đóng băng tên/dữ liệu của chúng. Đổi schema cần bộ đọc v1 và chuyển đổi khi tạo draft, không tính lại hash cũ. Restore giữ khóa/slug đã cấp, nếu không còn thỏa validation thì trả 422 kèm đường dẫn trường để tạo bản chỉnh sửa thủ công.
 
@@ -519,7 +527,7 @@ BEGIN theo thứ tự trên, trả sớm nếu trúng receipt
 COMMIT
 ```
 
-Ba nhánh loại trừ nhau. Gỡ giữ nguyên các trường đã chiếu, chỉ đổi cờ/version/timestamp. Không phụ thuộc kiểm hash hay quyền đọc tham chiếu đã ẩn. Lỗi toàn vẹn cần chặn ngay đường đọc và chuyển sang thủ tục cô lập, không tự sửa lịch sử. Không có head thì chỉ publish với expected_version NULL. Khác item → 404. Lệnh mới khác key trên version cũ → 409, kể cả lần gỡ thứ hai. Trùng slug khác code rollback → 409. Không tăng version khi submit/approve. Label hiển thị “đang công khai” lấy từ hiệu lực đọc, không suy từ trạng thái duyệt.
+Ba nhánh loại trừ nhau. Gỡ giữ nguyên các trường đã chiếu, chỉ đổi cờ/version/timestamp. Không phụ thuộc kiểm hash hay quyền đọc tham chiếu đã ẩn. Lỗi toàn vẹn cần chặn ngay đường đọc và chuyển sang thủ tục cô lập, không tự sửa lịch sử. Không có head thì chỉ publish với expected_version NULL. Khác item → 404. Lệnh mới khác key trên version cũ → 409, kể cả lần gỡ thứ hai. Hai code có thể đề xuất cùng slug trước lần publish đầu. Không đặt chỗ khi tạo/duyệt. Sau khóa publication kiểm lại slug, UQ products.slug là chốt cuối (kể cả hàng ẩn). Chỉ giao dịch thắng commit. Bên thua rollback toàn bộ lệnh → 409 already_exists, không đổi snapshot approved, hash, trạng thái hay slug. Không thêm hậu tố tự động. Muốn đổi slug phải tạo draft mới cho code thua trên base hiện tại, submit và duyệt lại. Cùng code mà head đã thay đổi → stale_version hoặc stale_revision theo thứ tự trên. Không tăng version khi submit/approve. Label hiển thị “đang công khai” lấy từ hiệu lực đọc, không suy từ trạng thái duyệt.
 
 ### 7.3 Relay, thứ tự và phục hồi
 
@@ -553,7 +561,7 @@ Tất cả handler dùng chung truy vấn projection từ primary, một snapsho
 
 | Dữ liệu | Quy tắc đề xuất khi thu hồi |
 |---|---|
-| category → product | Chỉ đọc product khi cả product và category đang bật. Gỡ category ẩn sản phẩm khỏi detail, danh sách, brand/count, tìm kiếm, index và mọi liên kết. Bật lại category chỉ khôi phục các product vẫn bật. Không tự tăng version con |
+| category → product | Chỉ đọc product khi product, category và company đều đang bật và còn quyền Q4. Gỡ category ẩn sản phẩm khỏi detail, danh sách, brand/count, tìm kiếm, index và mọi liên kết. Bật lại category tự khôi phục khả năng đọc của các product vẫn đủ điều kiện. Không gửi publish/republish cho con, không đổi cờ, version hay tạo event con. B xem trước bằng listAdminContent(category), làm mới các view theo event cha. Sản phẩm đã gỡ riêng vẫn ẩn |
 | ecatalogue ↔ product | Lọc catalogue ẩn trước khi trả mảng hoặc áp filter. Gỡ catalogue không tự gỡ sản phẩm |
 | ingredient → product | Giữ mô tả nguyên liệu độc lập đã duyệt, đặt cả code và slug về null nếu product không còn hiệu lực. Filter recipe theo product ẩn trả rỗng kể cả biết code |
 | article ↔ product/recipe, hub/topic → article | Bỏ slug ẩn, cả hai chiều. Hub chỉ dựng các bài đủ điều kiện. Tắt article phải mất khỏi search, topic và index |
@@ -680,6 +688,687 @@ Các operation mới trả `{detail:string,code:string,request_id:uuid}`, 409 st
 | 429 / 503 | rate_limited, unavailable, integrity_error, stream_unavailable. Retry-After giây, tôn trọng backoff. Sau khi mở stream chỉ ngắt và resync |
 
 Đăng ký schemas, securitySchemes cookie, required headers, media type, enum, nullable union và responses trên OpenAPI cho từng operation. Lỗi auth trước lookup, kiểm replay sau auth trước so version, sau đó trạng thái/base/hash và tham chiếu. Không đưa stack, token hay PII vào lỗi.
+
+**OpenAPI tự kiểm.** Khối JSON dưới đây là diff OpenAPI 3.1 của 12 operation, dùng path đầy đủ. `x-add-required` ánh xạ tên DTO sẵn có → trường bắt buộc bổ sung → tên schema sau khi ghép. `x-permissions` yêu cầu đồng thời các quyền liệt kê. §8.3–5 quy định các kiểm tra phụ thuộc DB, quyền, subtype theo path, checksum và chính sách URL mà schema tĩnh không chứng minh được. `origin` áp dụng cho ghi từ trình duyệt theo §8.9. DTO đọc quản trị có thể chứa link lịch sử bị chặn, không được phát lại khi chưa duyệt.
+
+<details>
+<summary>OpenAPI 3.1 · 12 operation đề xuất và cách dựng bản 42 operation để kiểm thử</summary>
+
+<!-- A0-OPENAPI -->
+```json
+{
+  "openapi": "3.1.0",
+  "info": {"title":"FUDII A0 W1 contract delta","version":"0.3.0"},
+  "x-base-version": "0.2.0",
+  "x-add-required": {"ProductDetail":{"version":"Version"},"CategoryOut":{"version":"Version"},"RecipeDetail":{"version":"Version"},"ArticleDetail":{"version":"Version"},"EcatalogueOut":{"version":"Version","seo":"SeoOut"},"SolutionOut":{"version":"Version"}},
+  "paths": {
+    "/api/v1/admin/content/{type}": {
+      "get": {
+        "operationId": "listAdminContent",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Query"},{"$ref":"#/components/parameters/Published"},{"$ref":"#/components/parameters/Status"},{"$ref":"#/components/parameters/Category"},{"$ref":"#/components/parameters/Limit"},{"$ref":"#/components/parameters/Offset"}],
+        "responses": {
+          "200": {"description":"AdminEntryPage","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AdminEntryPage"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/content/{type}/{key}": {
+      "get": {
+        "operationId": "getAdminContent",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"}],
+        "responses": {
+          "200": {"description":"AdminEntry","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AdminEntry"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/content/{type}/{key}/revisions": {
+      "post": {
+        "operationId": "createRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateRevision"}}}},
+        "responses": {
+          "201": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      },
+      "get": {
+        "operationId": "listRevisions",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"},{"$ref":"#/components/parameters/Status"},{"$ref":"#/components/parameters/Before"},{"$ref":"#/components/parameters/Limit"}],
+        "responses": {
+          "200": {"description":"RevisionPage","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RevisionPage"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/revisions/{id}": {
+      "get": {
+        "operationId": "getRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Id"}],
+        "responses": {
+          "200": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      },
+      "patch": {
+        "operationId": "updateRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Id"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UpdateRevision"}}}},
+        "responses": {
+          "200": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/revisions/{id}/review": {
+      "post": {
+        "operationId": "reviewRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage","content:publish"],
+        "parameters": [{"$ref":"#/components/parameters/Id"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewRevision"}}}},
+        "responses": {
+          "200": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/content/{type}/{key}/publish": {
+      "post": {
+        "operationId": "publishContent",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage","content:publish"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PublishContent"}}}},
+        "responses": {
+          "200": {"description":"PublishResult","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PublishResult"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/content/{type}/{key}/unpublish": {
+      "post": {
+        "operationId": "unpublishContent",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage","content:publish"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UnpublishContent"}}}},
+        "responses": {
+          "200": {"description":"PublishResult","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PublishResult"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/events/public": {
+      "get": {
+        "operationId": "streamPublicEvents",
+        "security": [],
+        "x-permissions": [],
+        "parameters": [{"$ref":"#/components/parameters/LastEvent"}],
+        "responses": {
+          "200": {"description":"SSE","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"no-store"}},"X-Accel-Buffering":{"required":true,"schema":{"type":"string","const":"no"}}},"content":{"text/event-stream":{"schema":{"type":"string","description":"SSE frames per §8.6–7"}}}},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/revisions/{id}/submit": {
+      "post": {
+        "operationId": "submitRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Id"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SubmitRevision"}}}},
+        "responses": {
+          "200": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/content/{type}/{key}/restore": {
+      "post": {
+        "operationId": "restoreRevision",
+        "security": [{"Session":[]}],
+        "x-permissions": ["content:manage"],
+        "parameters": [{"$ref":"#/components/parameters/Type"},{"$ref":"#/components/parameters/Key"},{"$ref":"#/components/parameters/Origin"},{"$ref":"#/components/parameters/Csrf"},{"$ref":"#/components/parameters/Idempotency"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RestoreRevision"}}}},
+        "responses": {
+          "201": {"description":"Revision","headers":{"Cache-Control":{"required":true,"schema":{"type":"string","const":"private, no-store"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Revision"}}}},
+          "400": {"$ref":"#/components/responses/InvalidRequest"},
+          "401": {"$ref":"#/components/responses/Unauthorized"},
+          "403": {"$ref":"#/components/responses/Forbidden"},
+          "404": {"$ref":"#/components/responses/NotFound"},
+          "409": {"$ref":"#/components/responses/Conflict"},
+          "413": {"$ref":"#/components/responses/TooLarge"},
+          "415": {"$ref":"#/components/responses/UnsupportedMedia"},
+          "422": {"$ref":"#/components/responses/InvalidInput"},
+          "429": {"$ref":"#/components/responses/Throttled"},
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"Session":{"type":"apiKey","in":"cookie","name":"fudii_session"}},
+    "parameters": {
+      "Type": {"name":"type","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Kind"}},
+      "Key": {"name":"key","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Key"}},
+      "Id": {"name":"id","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Uuid"}},
+      "Csrf": {"name":"x-fudii-csrf","in":"header","required":true,"schema":{"type":"string","const":"1"}},
+      "Idempotency": {"name":"Idempotency-Key","in":"header","required":true,"schema":{"$ref":"#/components/schemas/Uuid"}},
+      "Origin": {"name":"Origin","in":"header","required":true,"schema":{"type":"string","format":"uri"}},
+      "LastEvent": {"name":"Last-Event-ID","in":"header","required":false,"schema":{"type":"string"}},
+      "Query": {"name":"q","in":"query","required":false,"schema":{"type":"string","minLength":1,"maxLength":100}},
+      "Published": {"name":"published","in":"query","required":false,"schema":{"type":"boolean"}},
+      "Status": {"name":"status","in":"query","required":false,"schema":{"$ref":"#/components/schemas/RevisionStatus"}},
+      "Category": {"name":"category","in":"query","required":false,"schema":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","description":"type=product only"}},
+      "Limit": {"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":24}},
+      "Offset": {"name":"offset","in":"query","required":false,"schema":{"type":"integer","minimum":0,"maximum":10000,"default":0}},
+      "Before": {"name":"before","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":2147483647}}
+    },
+    "responses": {
+      "InvalidRequest": {"description":"InvalidRequest","content":{"application/json":{"schema":{"$ref":"#/components/schemas/InvalidRequest"}}}},
+      "Unauthorized": {"description":"Unauthorized","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Unauthorized"}}}},
+      "Forbidden": {"description":"Forbidden","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Forbidden"}}}},
+      "NotFound": {"description":"NotFound","content":{"application/json":{"schema":{"$ref":"#/components/schemas/NotFound"}}}},
+      "Conflict": {"description":"Conflict","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Conflict"}}}},
+      "TooLarge": {"description":"TooLarge","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TooLarge"}}}},
+      "UnsupportedMedia": {"description":"UnsupportedMedia","content":{"application/json":{"schema":{"$ref":"#/components/schemas/UnsupportedMedia"}}}},
+      "InvalidInput": {"description":"InvalidInput","content":{"application/json":{"schema":{"$ref":"#/components/schemas/InvalidInput"}}}},
+      "Throttled": {"description":"Throttled","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Throttled"}}},"headers":{"Retry-After":{"required":true,"schema":{"type":"integer","minimum":1}}}},
+      "Unavailable": {"description":"Unavailable","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Unavailable"}}},"headers":{"Retry-After":{"required":true,"schema":{"type":"integer","minimum":1}}}}
+    },
+    "schemas": {
+      "Version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+      "Uuid": {"type":"string","format":"uuid"},
+      "Instant": {"type":"string","format":"date-time","pattern":"Z$"},
+      "Digest": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+      "Text": {"type":"string","minLength":1,"maxLength":4000},
+      "Kind": {"type":"string","enum":["product","category","article","recipe","ecatalogue","solution"]},
+      "Key": {"anyOf":[{"type":"string","minLength":1,"maxLength":20,"pattern":"^[A-Za-z0-9_-]+$"},{"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"}]},
+      "RevisionStatus": {"type":"string","enum":["baseline","draft","submitted","approved","rejected"]},
+      "DeliveryStatus": {"type":"string","enum":["pending","delivered","failed"]},
+      "ProductSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug","gtin","name","brand","company_code","category_slug","unit","pack_size","origin","shelf_life","purchase_url","image","ecatalogues","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "slug": {"type":"string","minLength":1,"maxLength":160,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "gtin": {"type":["string","null"],"minLength":1,"maxLength":14,"pattern":"^([0-9]{8}|[0-9]{12,14})$"},
+          "name": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "brand": {"type":"string","minLength":1,"maxLength":120},
+          "company_code": {"type":"string","minLength":1,"maxLength":10},
+          "category_slug": {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "unit": {"type":["string","null"],"minLength":1,"maxLength":30},
+          "pack_size": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "origin": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "shelf_life": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "purchase_url": {"type":["string","null"],"minLength":1,"maxLength":500,"pattern":"^https://"},
+          "image": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "ecatalogues": {"type":"array","items":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},"maxItems":200,"uniqueItems":true},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        }
+      },
+      "CategorySnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name","description","group_name","brands_summary","uses","sort_order","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "name": {"type":"string","minLength":1,"maxLength":120,"pattern":"\\S"},
+          "description": {"type":["string","null"],"minLength":1,"maxLength":4000},
+          "group_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "brands_summary": {"type":["string","null"],"minLength":1,"maxLength":200},
+          "uses": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "sort_order": {"type":"integer","minimum":-2147483648,"maximum":2147483647},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        }
+      },
+      "IngredientInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name","quantity","unit","product_code"],
+        "properties": {
+          "name": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "quantity": {"type":"number","minimum":0.001,"maximum":999999999999.999,"multipleOf":0.001},
+          "unit": {"type":"string","minLength":1,"maxLength":60},
+          "product_code": {"type":["string","null"],"minLength":1,"maxLength":20,"pattern":"^[A-Za-z0-9_-]+$"}
+        }
+      },
+      "RecipeSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title","cuisine","dish_type","station","segments","time_minutes","level","servings","image_url","lead","ingredients","steps","tips","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "cuisine": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "dish_type": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "station": {"type":["string","null"],"minLength":1,"maxLength":60},
+          "segments": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "time_minutes": {"type":["integer","null"],"minimum":1,"maximum":2147483647},
+          "level": {"type":["string","null"],"minLength":1,"maxLength":40},
+          "servings": {"type":"integer","minimum":1,"maximum":2147483647},
+          "image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "lead": {"type":["string","null"],"minLength":1,"maxLength":4000},
+          "ingredients": {"type":"array","items":{"$ref":"#/components/schemas/IngredientInput"},"maxItems":200},
+          "steps": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "tips": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        }
+      },
+      "Block": {"oneOf":[{"type":"array","prefixItems":[{"type":"string","enum":["p","h","tip"]},{"$ref":"#/components/schemas/Text"}],"minItems":2,"maxItems":2},{"type":"array","prefixItems":[{"const":"ul"},{"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200}],"minItems":2,"maxItems":2}]},
+      "ArticleSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title","summary","image_url","read_minutes","body","product_slugs","recipe_slugs","hub_slug","topic_slug","sort_order","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "summary": {"type":["string","null"],"minLength":1,"maxLength":4000},
+          "image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "read_minutes": {"type":["integer","null"],"minimum":1,"maximum":2147483647},
+          "body": {"type":"array","items":{"$ref":"#/components/schemas/Block"},"maxItems":200},
+          "product_slugs": {"type":"array","items":{"type":"string","minLength":1,"maxLength":160,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},"maxItems":200,"uniqueItems":true},
+          "recipe_slugs": {"type":"array","items":{"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},"maxItems":200,"uniqueItems":true},
+          "hub_slug": {"type":["string","null"],"minLength":1,"maxLength":60,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "topic_slug": {"type":["string","null"],"minLength":1,"maxLength":60,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "sort_order": {"type":"integer","minimum":0,"maximum":2147483647},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        },
+        "if": {"properties":{"hub_slug":{"type":"null"}}},
+        "then": {"properties":{"topic_slug":{"type":"null"},"sort_order":{"const":0}}}
+      },
+      "EcatalogueSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name","segment_label","tagline","audience","benefits","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "name": {"type":"string","minLength":1,"maxLength":120,"pattern":"\\S"},
+          "segment_label": {"type":["string","null"],"minLength":1,"maxLength":200},
+          "tagline": {"type":["string","null"],"minLength":1,"maxLength":4000},
+          "audience": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "benefits": {"type":"array","items":{"$ref":"#/components/schemas/Text"},"maxItems":200},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        }
+      },
+      "SolutionSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name","ecatalogue_brand","tagline","image_url","pains","challenges","tool","seo_title","meta_description","social_image_url","author_name","source_note","noindex"],
+        "properties": {
+          "name": {"type":"string","minLength":1,"maxLength":120,"pattern":"\\S"},
+          "ecatalogue_brand": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "tagline": {"type":["string","null"],"minLength":1,"maxLength":4000},
+          "image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "pains": {
+            "type": "array",
+            "items": {"type":"object","additionalProperties":false,"required":["title","pillar","text"],"properties":{"title":{"type":"string","minLength":1,"maxLength":4000,"pattern":"\\S"},"pillar":{"type":["string","null"],"minLength":1,"maxLength":4000},"text":{"$ref":"#/components/schemas/Text"}}},
+            "maxItems": 200
+          },
+          "challenges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title","pillar","text","context"],
+              "properties": {"title":{"type":"string","minLength":1,"maxLength":4000,"pattern":"\\S"},"pillar":{"type":["string","null"],"minLength":1,"maxLength":4000},"text":{"$ref":"#/components/schemas/Text"},"context":{"$ref":"#/components/schemas/Text"}}
+            },
+            "maxItems": 200
+          },
+          "tool": {"type":["object","null"],"additionalProperties":false,"required":["name","description"],"properties":{"name":{"type":"string","minLength":1,"maxLength":4000,"pattern":"\\S"},"description":{"$ref":"#/components/schemas/Text"}}},
+          "seo_title": {"type":["string","null"],"minLength":1,"maxLength":70},
+          "meta_description": {"type":["string","null"],"minLength":1,"maxLength":170},
+          "social_image_url": {"type":["string","null"],"minLength":1,"maxLength":500},
+          "author_name": {"type":["string","null"],"minLength":1,"maxLength":120},
+          "source_note": {"type":["string","null"],"minLength":1,"maxLength":300},
+          "noindex": {"type":"boolean"}
+        }
+      },
+      "Snapshot": {
+        "oneOf": [{"$ref":"#/components/schemas/ProductSnapshot"},{"$ref":"#/components/schemas/CategorySnapshot"},{"$ref":"#/components/schemas/RecipeSnapshot"},{"$ref":"#/components/schemas/ArticleSnapshot"},{"$ref":"#/components/schemas/EcatalogueSnapshot"},{"$ref":"#/components/schemas/SolutionSnapshot"}]
+      },
+      "CreateRevision": {"type":"object","additionalProperties":false,"required":["base_version","data"],"properties":{"base_version":{"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]},"data":{"$ref":"#/components/schemas/Snapshot"}}},
+      "UpdateRevision": {"type":"object","additionalProperties":false,"required":["expected_hash","data"],"properties":{"expected_hash":{"$ref":"#/components/schemas/Digest"},"data":{"$ref":"#/components/schemas/Snapshot"}}},
+      "SubmitRevision": {"type":"object","additionalProperties":false,"required":["data_hash"],"properties":{"data_hash":{"$ref":"#/components/schemas/Digest"}}},
+      "ReviewRevision": {
+        "oneOf": [
+          {"type":"object","additionalProperties":false,"required":["decision","data_hash","note"],"properties":{"decision":{"const":"approve"},"data_hash":{"$ref":"#/components/schemas/Digest"},"note":{"type":["string","null"],"minLength":1,"maxLength":1000}}},
+          {"type":"object","additionalProperties":false,"required":["decision","data_hash","note"],"properties":{"decision":{"const":"reject"},"data_hash":{"$ref":"#/components/schemas/Digest"},"note":{"type":"string","minLength":1,"maxLength":1000,"pattern":"\\S"}}}
+        ]
+      },
+      "PublishContent": {
+        "oneOf": [
+          {"type":"object","additionalProperties":false,"required":["action","revision_id","expected_version"],"properties":{"action":{"const":"publish"},"revision_id":{"$ref":"#/components/schemas/Uuid"},"expected_version":{"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]}}},
+          {"type":"object","additionalProperties":false,"required":["action","revision_id","expected_version"],"properties":{"action":{"const":"republish"},"revision_id":{"$ref":"#/components/schemas/Uuid"},"expected_version":{"$ref":"#/components/schemas/Version"}}}
+        ]
+      },
+      "UnpublishContent": {"type":"object","additionalProperties":false,"required":["expected_version","reason"],"properties":{"expected_version":{"$ref":"#/components/schemas/Version"},"reason":{"type":"string","minLength":1,"maxLength":500,"pattern":"\\S"}}},
+      "RestoreRevision": {"type":"object","additionalProperties":false,"required":["revision_id","expected_version"],"properties":{"revision_id":{"$ref":"#/components/schemas/Uuid"},"expected_version":{"$ref":"#/components/schemas/Version"}}},
+      "AdminSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_type","entity_key","slug","published","effective_visible","version","open_draft_count","submitted_count","title_or_name","updated_at","last_event_status"],
+        "properties": {
+          "entity_type": {"$ref":"#/components/schemas/Kind"},
+          "entity_key": {"$ref":"#/components/schemas/Key"},
+          "slug": {"type":["string","null"],"minLength":1,"maxLength":160,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "published": {"type":"boolean"},
+          "effective_visible": {"type":"boolean"},
+          "version": {"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]},
+          "open_draft_count": {"type":"integer","minimum":0,"maximum":2147483647},
+          "submitted_count": {"type":"integer","minimum":0,"maximum":2147483647},
+          "title_or_name": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "updated_at": {"$ref":"#/components/schemas/Instant"},
+          "last_event_status": {"anyOf":[{"$ref":"#/components/schemas/DeliveryStatus"},{"type":"null"}]}
+        }
+      },
+      "AdminEntryPage": {"type":"object","additionalProperties":false,"required":["items","total"],"properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/AdminSummary"},"maxItems":100},"total":{"type":"integer","minimum":0,"maximum":2147483647}}},
+      "AdminEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_type","entity_key","slug","published","effective_visible","version","open_draft_count","submitted_count","title_or_name","updated_at","last_event_status","live","current_revision_id","last_event"],
+        "properties": {
+          "entity_type": {"$ref":"#/components/schemas/Kind"},
+          "entity_key": {"$ref":"#/components/schemas/Key"},
+          "slug": {"type":["string","null"],"minLength":1,"maxLength":160,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "published": {"type":"boolean"},
+          "effective_visible": {"type":"boolean"},
+          "version": {"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]},
+          "open_draft_count": {"type":"integer","minimum":0,"maximum":2147483647},
+          "submitted_count": {"type":"integer","minimum":0,"maximum":2147483647},
+          "title_or_name": {"type":"string","minLength":1,"maxLength":255,"pattern":"\\S"},
+          "updated_at": {"$ref":"#/components/schemas/Instant"},
+          "last_event_status": {"anyOf":[{"$ref":"#/components/schemas/DeliveryStatus"},{"type":"null"}]},
+          "live": {"anyOf":[{"$ref":"#/components/schemas/Snapshot"},{"type":"null"}]},
+          "current_revision_id": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "last_event": {"anyOf":[{"$ref":"#/components/schemas/EventState"},{"type":"null"}]}
+        }
+      },
+      "EventState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id","status","attempts","published_at","last_error"],
+        "properties": {
+          "event_id": {"$ref":"#/components/schemas/Uuid"},
+          "status": {"$ref":"#/components/schemas/DeliveryStatus"},
+          "attempts": {"type":"integer","minimum":0,"maximum":2147483647},
+          "published_at": {"anyOf":[{"$ref":"#/components/schemas/Instant"},{"type":"null"}]},
+          "last_error": {"type":["string","null"],"minLength":1,"maxLength":500}
+        }
+      },
+      "RevisionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","entity_type","entity_key","revision_no","base_version","restored_from","status","schema_version","data_hash","created_by","updated_by","created_at","updated_at","submitted_at","reviewed_by","reviewed_at","review_note"],
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Uuid"},
+          "entity_type": {"$ref":"#/components/schemas/Kind"},
+          "entity_key": {"$ref":"#/components/schemas/Key"},
+          "revision_no": {"type":"integer","minimum":1,"maximum":2147483647},
+          "base_version": {"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]},
+          "restored_from": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/RevisionStatus"},
+          "schema_version": {"const":1},
+          "data_hash": {"$ref":"#/components/schemas/Digest"},
+          "created_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "updated_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "created_at": {"$ref":"#/components/schemas/Instant"},
+          "updated_at": {"$ref":"#/components/schemas/Instant"},
+          "submitted_at": {"anyOf":[{"$ref":"#/components/schemas/Instant"},{"type":"null"}]},
+          "reviewed_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "reviewed_at": {"anyOf":[{"$ref":"#/components/schemas/Instant"},{"type":"null"}]},
+          "review_note": {"type":["string","null"],"minLength":1,"maxLength":1000}
+        }
+      },
+      "Revision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","entity_type","entity_key","revision_no","base_version","restored_from","status","schema_version","data_hash","created_by","updated_by","created_at","updated_at","submitted_at","reviewed_by","reviewed_at","review_note","data"],
+        "properties": {
+          "id": {"$ref":"#/components/schemas/Uuid"},
+          "entity_type": {"$ref":"#/components/schemas/Kind"},
+          "entity_key": {"$ref":"#/components/schemas/Key"},
+          "revision_no": {"type":"integer","minimum":1,"maximum":2147483647},
+          "base_version": {"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]},
+          "restored_from": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "status": {"$ref":"#/components/schemas/RevisionStatus"},
+          "schema_version": {"const":1},
+          "data_hash": {"$ref":"#/components/schemas/Digest"},
+          "created_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "updated_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "created_at": {"$ref":"#/components/schemas/Instant"},
+          "updated_at": {"$ref":"#/components/schemas/Instant"},
+          "submitted_at": {"anyOf":[{"$ref":"#/components/schemas/Instant"},{"type":"null"}]},
+          "reviewed_by": {"anyOf":[{"$ref":"#/components/schemas/Uuid"},{"type":"null"}]},
+          "reviewed_at": {"anyOf":[{"$ref":"#/components/schemas/Instant"},{"type":"null"}]},
+          "review_note": {"type":["string","null"],"minLength":1,"maxLength":1000},
+          "data": {"$ref":"#/components/schemas/Snapshot"}
+        }
+      },
+      "RevisionPage": {"type":"object","additionalProperties":false,"required":["items","next_before"],"properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/RevisionSummary"},"maxItems":100},"next_before":{"type":["integer","null"],"minimum":1,"maximum":2147483647}}},
+      "PublishResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_type","entity_key","slug","revision_id","version","published","action","occurred_at","event_id","propagation_status"],
+        "properties": {
+          "entity_type": {"$ref":"#/components/schemas/Kind"},
+          "entity_key": {"$ref":"#/components/schemas/Key"},
+          "slug": {"type":"string","minLength":1,"maxLength":160,"pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "revision_id": {"$ref":"#/components/schemas/Uuid"},
+          "version": {"$ref":"#/components/schemas/Version"},
+          "published": {"type":"boolean"},
+          "action": {"type":"string","enum":["publish","unpublish","republish"]},
+          "occurred_at": {"$ref":"#/components/schemas/Instant"},
+          "event_id": {"$ref":"#/components/schemas/Uuid"},
+          "propagation_status": {"const":"pending"}
+        }
+      },
+      "InvalidRequest": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["invalid_request"]}}},
+      "Unauthorized": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["unauthenticated"]}}},
+      "Forbidden": {
+        "oneOf": [
+          {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["forbidden"]}}},
+          {"type":"object","additionalProperties":false,"required":["detail"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000}}}
+        ]
+      },
+      "NotFound": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["not_found"]}}},
+      "Conflict": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["detail","request_id","code"],
+            "properties": {"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["hash_mismatch","invalid_transition","already_exists","idempotency_conflict","reference_hidden"]}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["detail","request_id","code","current_version"],
+            "properties": {"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["stale_version","stale_revision"]},"current_version":{"anyOf":[{"$ref":"#/components/schemas/Version"},{"type":"null"}]}}
+          }
+        ]
+      },
+      "TooLarge": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["body_too_large"]}}},
+      "UnsupportedMedia": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["unsupported_media_type"]}}},
+      "InvalidInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["detail","request_id","code","fields"],
+        "properties": {
+          "detail": {"type":"string","minLength":1,"maxLength":4000},
+          "request_id": {"$ref":"#/components/schemas/Uuid"},
+          "code": {"const":"validation_error"},
+          "fields": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["path","code"],"properties":{"path":{"type":"string","minLength":1,"maxLength":4000},"code":{"type":"string","minLength":1,"maxLength":4000}}}}
+        }
+      },
+      "Throttled": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["rate_limited"]}}},
+      "Unavailable": {"type":"object","additionalProperties":false,"required":["detail","request_id","code"],"properties":{"detail":{"type":"string","minLength":1,"maxLength":4000},"request_id":{"$ref":"#/components/schemas/Uuid"},"code":{"type":"string","enum":["unavailable","integrity_error","stream_unavailable"]}}}
+    }
+  }
+}
+```
+
+**Kiểm tra độc lập.** Trong môi trường backend từ `b2b/backend`, đặt `DATABASE_URL=sqlite://` và `REDIS_URL=redis://localhost:6379/0`. Chạy `python -X utf8 - ../docs/audits/A-data-api.md` với khối Python dưới đây trên stdin, không dùng `-O`. stdout là JSON OpenAPI ghép để so với app.openapi() của W1. Chỉ đọc schema, không ghi file hay đăng ký route.
+
+```python
+import json, re, sys
+from pathlib import Path
+from fastapi.openapi.models import OpenAPI
+from app.main import app
+
+md = Path(sys.argv[1]).read_text(encoding="utf-8")
+fence = chr(96) * 3
+delta = json.loads(md.split("<!-- A0-OPENAPI -->", 1)[1].split(fence + "json", 1)[1].split(fence, 1)[0])
+base = app.openapi()
+assert base["info"]["version"] == delta["x-base-version"] == "0.2.0"
+doc = json.loads(json.dumps(base))
+doc["info"]["version"] = delta["info"]["version"]
+
+def operations(spec):
+    return {(p, m): o["operationId"] for p, methods in spec["paths"].items()
+            for m, o in methods.items() if m in {"get", "post", "patch", "put", "delete", "head", "options", "trace"}}
+
+assert len(operations(base)) == 30 and len(operations(delta)) == 12
+assert not (base["paths"].keys() & delta["paths"].keys())
+doc["paths"].update(delta["paths"])
+for group, entries in delta["components"].items():
+    target = doc["components"].setdefault(group, {})
+    assert not (target.keys() & entries.keys())
+    target.update(entries)
+schemas = doc["components"]["schemas"]
+for name, fields in delta["x-add-required"].items():
+    model = schemas[name]
+    for field, source in fields.items():
+        assert field not in model["properties"] and source in schemas
+        model["properties"][field] = {"$ref": "#/components/schemas/" + source}
+        model["required"].append(field)
+
+ops = operations(doc)
+assert len(ops) == len(set(ops.values())) == 42
+assert operations(base).items() <= ops.items()
+for spec in (delta, doc):
+    OpenAPI.model_validate(spec)
+    for pointer in re.findall(r'"\$ref": "#/([^"]+)"', json.dumps(spec)):
+        node = spec
+        for part in pointer.split("/"):
+            node = node[part]
+print(json.dumps(doc))
+```
+
+</details>
 
 ### 8.6 Event schema (JSON Schema 2020-12)
 
@@ -847,28 +1536,28 @@ Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, 
 | SSE giữ socket lâu | `redis.asyncio` riêng, XREAD BLOCK 10 s, socket timeout 15 s, tối đa 200 stream/process và 1/tab. Giới hạn lô 100, buffer 200 sự kiện hoặc 256 KiB/client, write timeout 5 s. Chậm → resync/đóng, giải phóng Redis connection khi hủy. Dự trù maxclients và file descriptors cho tổng replica. NGINX tắt buffering/compression, timeout đọc ≥ 60 s, heartbeat 20 s. Trước headers vượt trần process trả 503, vượt quota IP trả 429 |
 | Worker/SSE và no-store tăng tải | Theo dõi lag oldest, retry, dead letter, p95 API, PG pool, RAM, reconnect và thời gian commit→tab. Mục tiêu thử ≤2 s p95 khi khỏe, không cam kết khi lỗi. Alert khi failed >0 hoặc lag >30 s. Khi số client vượt ngân sách Redis chuyển sang một reader/process + fan-out có buffer và replay giới hạn, không dùng consumer group chia mất sự kiện |
 
-## 9. Sổ quyết định của chủ dự án
+## 9. Bảng duyệt một lần Q1–Q16
 
-BLOCKED = chưa được mở phần ghi/triển khai phụ thuộc khi chưa có quyết định. TBD = chưa chốt, giữ tính năng ngoài phạm vi tương ứng. Phương án dưới đây để review, không thay ADR hay ý kiến chủ dự án.
+**Chờ chủ dự án.** Có thể duyệt cả bảng và ghi ngoại lệ theo mã Q. Duyệt phương án không thay thế xác minh quyền dữ liệu, kiểm thử hoặc duyệt triển khai. BLOCKED chặn đúng bước ghi ở cột cuối. TBD hoãn tính năng, giữ mặc định nêu dưới đây.
 
-| ID / trạng thái | Câu hỏi và đề xuất | Hệ quả nếu chưa chốt |
+| Mã / trạng thái | Phương án đề xuất | Phạm vi ảnh hưởng |
 |---|---|---|
-| Q1 BLOCKED | Ai được duyệt, phát hành và có cho tự duyệt? Đề xuất staff soạn, admin khác người soạn/sửa/nộp duyệt và xuất bản, cùng reviewer được publish. P có thể gỡ khẩn | Cần ít nhất một người duyệt độc lập. Thiếu người thì dừng duyệt, không fallback admin tự duyệt |
-| Q2 BLOCKED | Xử lý lời hứa giá trong seed và prototype? Bỏ nội dung giá sỉ, claim chưa xác minh và checkout theo ADR; kiểm tay cả ảnh, SEO, tool | Chặn công bố phần chưa rà. Không có phương án cho phép public giá |
-| Q3 TBD | Xác minh quyền và domain `dongthangco.com` cho 46 link | Tiếp tục ẩn. Chỉ mở khi chủ dự án duyệt host và đích mua |
-| Q4 BLOCKED | Có quyền dùng sản phẩm, bài, công thức, hình ảnh và liên hệ của hai nhà cung cấp? Lập manifest nguồn được phép | Không nhập seed production. Không switch khi còn dữ liệu công khai chưa xác minh |
-| Q5 BLOCKED mô hình | Một code có gắn nhiều quy cách/nhà cung cấp? Giữ một SKU, một công ty và một link trong W1 nếu được xác nhận | Nếu cần nhiều offer ngay, đưa §4.3 lên trước migration, B chọn offer rõ ràng |
-| Q6 TBD W2 | Cho gửi RFQ ẩn danh và chia sẻ lead thế nào? Đề xuất xác minh danh tính, lưu đồng ý riêng từng mục đích | Chưa mở gửi guest hoặc chia sẻ đối tác |
-| Q7 BLOCKED vận hành | Thời hạn lưu, rút consent và xóa PII? Receipt 24h, outbox đã chuyển 7 ngày, pending không tự xóa, revision/audit theo lịch pháp lý do chủ dữ liệu duyệt | Không tự purge lịch sử hoặc đưa dữ liệu cá nhân thật vào quy trình chưa duyệt |
-| Q8 TBD | Tax code unique theo pháp nhân hay chi nhánh? Chỉ cảnh báo sau chuẩn hóa nếu chưa rõ | Giữ nullable không UQ, không gộp hoặc cấp quyền từ mã số thuế |
-| Q9 BLOCKED | Seed được sửa nội dung đã có không? Chỉ bootstrap dev/CI, bỏ qua khóa cũ | Chặn CLI ghi đè và seed startup trước switch |
-| Q10 BLOCKED | Khi không xác minh được trạng thái, đề xuất 503 và ẩn vùng phụ thuộc | Chấp nhận giảm khả dụng, không dùng dữ liệu cũ để cứu trang |
-| Q11 BLOCKED | Gỡ cha có ẩn con, bật lại có khôi phục? Đề xuất §8.1, ẩn theo cha, không đổi cờ con | Khi bật lại category, B liệt kê con qua listAdminContent với category và người dùng chủ động gửi action=republish hoặc publish. Nếu cần duyệt lại từng con, thiết kế thêm đợt gỡ tường minh trước freeze |
-| Q12 BLOCKED | Hub/topic, nhãn, media và liên hệ có cần tự quản? Đề xuất 0..1 topic/bài, nhãn tự do, đợt cập nhật tĩnh có duyệt | Nếu đa chủ đề, thêm bảng nối và chính sách topic chính. Chặn media cần thu hồi nhưng thiếu origin kiểm quyền |
-| Q13 TBD W2 | Một tài khoản có nhiều doanh nghiệp, có chuyển owner? Tách lifecycle user/org, xác nhận lại membership khi chuyển | Không cho phép tự chuyển tenant hay thay owner |
-| Q14 BLOCKED vận hành | Ai chịu trách nhiệm sao lưu, RPO/RTO, cửa sổ khóa ghi, thời hạn rollback? C đo phục hồi, chủ dự án duyệt | Không contract/drop hay chuyển DB nếu chưa đối soát commit cuối |
-| Q15 BLOCKED | Chấp nhận diff `0.3.0` 12 operation, full snapshot, quyền, HMAC và tính tương thích? | Giữ 0.2.0 đến ADR/phê duyệt, B/C xác nhận lại trước consumer |
-| Q16 BLOCKED | Host, miền cookie, quota, tài nguyên và secret nội bộ do ai quản lý? Đề xuất C quản lý, chủ dự án duyệt | Không mở luồng ghi, SSE hay relay ra môi trường chưa kiểm soát |
+| Q1 BLOCKED | Staff soạn, admin độc lập duyệt và phát hành, người duyệt có thể phát hành. P được gỡ khẩn | Freeze quyền. Thiếu người độc lập thì dừng duyệt |
+| Q2 BLOCKED | Loại lời hứa giá chưa xác minh, rà cả ảnh, SEO và tool. Luôn cấm giá sỉ công khai và checkout | Công bố nội dung chưa rà |
+| Q3 TBD | Giữ ẩn 46 link Đồng Thắng tới khi xác minh host và đích mua | Chỉ chặn mở domain |
+| Q4 BLOCKED | Duyệt theo khóa và hash cho nội dung, ảnh, liên hệ. Chỉ giữ bật nếu trước đó đã bật và có quyền | Switch dữ liệu thật. Không seed production |
+| Q5 BLOCKED | Một code = một SKU, một công ty, một link | Freeze mô hình. Nếu cần nhiều offer ngay, áp §4.3 trước migration |
+| Q6 TBD | RFQ cần xác minh danh tính và đồng ý riêng khi chia sẻ lead | W2 chưa mở guest |
+| Q7 BLOCKED | Receipt 24h, outbox đã giao 7 ngày, không tự xóa pending. Chủ dữ liệu chốt lịch lưu/xóa PII, revision, audit | Vận hành và purge dữ liệu thật |
+| Q8 TBD | Mã số thuế tùy chọn, cảnh báo trùng, không gộp hay cấp quyền theo mã | Hoãn UNIQUE tới khi rõ pháp nhân/chi nhánh |
+| Q9 BLOCKED | Chỉ bootstrap dev/CI, bỏ qua mọi khóa có sẵn, kể cả version 1 | Switch phải khóa seed/CLI cũ |
+| Q10 BLOCKED | Không xác minh được thì ẩn phần phụ thuộc và trả 503, không trả cache cũ | Freeze hành vi khi lỗi |
+| Q11 BLOCKED | Gỡ danh mục chỉ ẩn theo cha. Bật lại tự hiện sản phẩm vẫn đủ điều kiện §8.1, không bật lại sản phẩm đã gỡ riêng | Freeze hiệu lực đọc. B hiển thị ảnh hưởng trước khi xác nhận lệnh trên danh mục |
+| Q12 BLOCKED | Tối đa một topic/bài, segment là nhãn, hub và liên hệ quản trị theo đợt. Media thu hồi được phải qua origin kiểm quyền | Freeze quan hệ. Chặn tài sản thiếu cơ chế thu hồi |
+| Q13 TBD | Tách user/org, xác nhận membership khi đổi tenant, chuyển owner trong một giao dịch | W2 chưa mở đa tổ chức |
+| Q14 BLOCKED | C đo RPO/RTO và thử restore, chủ dự án chốt cửa sổ khóa ghi và quay lui | Chuyển DB và bỏ cột cũ |
+| Q15 BLOCKED | Duyệt diff 0.3.0, 12 operation, snapshot, SSE và HMAC sau khi B/C xác nhận đúng SHA | Freeze contract. Giữ runtime 0.2.0 |
+| Q16 BLOCKED | C quản lý host, cookie, quota, tài nguyên, secret. Chủ dự án duyệt cấu hình | Mở ghi, SSE và relay trên môi trường đích |
 
 ### 9.1 Rủi ro P0 và điều kiện dừng
 
@@ -886,12 +1575,12 @@ Mỗi P0 đã có phương án. Không xem là đã khắc phục ở runtime kh
 **B [#14](https://github.com/Dang123-ui/B2B_B2C/issues/14)** đã review bản `2c52432` trong [B0 §7.1](https://github.com/Dang123-ui/B2B_B2C/blob/60180ef0f61c00589327ea981301a1865d1b491c/b2b/docs/audits/B-ui-seo.md). [PR #19](https://github.com/Dang123-ui/B2B_B2C/pull/19) đóng, chưa merge ở lần kiểm tra này. Đây chưa phải đồng ý với bản cuối.
 
 - [x] Tiếp nhận tag ecatalogue hai phía, catalog:categories và content:hubs. B gắn thêm public:shared cho index-entries và public:all làm fallback. Giữ bốn trường SSE. Tiếp nhận SEO catalogue và tóm tắt Admin tránh N+1. Đưa hash/base vào lịch sử phân trang thay vì mảng vô hạn.
-- [ ] B xác nhận 12 operation, tên và nullable §8.2–5, hash mới, submit/review/restore, preview, lỗi 409 và trạng thái pending/failed. DEFER filter segment vì seed lưu nhãn, cần mapping Q12. DEFER sort public mới đến diff riêng, giữ thứ tự hiện có.
+- [ ] B xác nhận diff OpenAPI §8.5 và 12 operation, tên và nullable §8.2–5, hash mới, submit/review/restore, preview, lỗi 409 và trạng thái pending/failed. DEFER filter segment vì seed lưu nhãn, cần mapping Q12. DEFER sort public mới đến diff riêng, giữ thứ tự hiện có.
 - [ ] B xác nhận no-store, resync và E2E hai tab. Handler nội bộ từ chối tag lạ 400 như B đề xuất, schema sai 422, nonce lặp 409, secret thiếu 503. Bản ký mới có nonce, hai header cũ không còn đủ. Kiểm fixture §8.4 và §8.6 và ca âm §12.
 
 **C [#15](https://github.com/Dang123-ui/B2B_B2C/issues/15)** chưa có xác nhận bản này.
 
-- [ ] C review FK, phục hồi tới commit cuối, quyền DB, lifecycle session, quotas, PII và test PG/Redis thật. Chốt Q7/Q14/Q16 và ngân sách tải với chủ dự án.
+- [ ] C review constraints org/owner, backfill Q4, tranh slug, diff OpenAPI §8.5, FK, phục hồi tới commit cuối, quyền DB, lifecycle session, quotas, PII và test PG/Redis thật. Chốt Q7/Q14/Q16 và ngân sách tải với chủ dự án.
 - [ ] C sở hữu task/Beat gọi hàm §7.3, không tự ghi bảng của A. Giám sát pending/failed, replay vận hành, TLS và rotation. Chỉ worker và Next server nhận secret. Chặn public `api/revalidate` và `api/internal/*` ở proxy, SSE không buffer, cùng stream trên nhiều API.
 - [ ] B+C kiểm HMAC, mất Redis, thu hồi khi một replica hỏng, reconnect và cleanup. Xác nhận bằng commit SHA và kết quả kiểm từng gate. Thay đổi tiếp theo qua diff có lý do, ảnh hưởng và test trên base mới.
 
@@ -925,7 +1614,7 @@ Base và file nguồn theo §1. Vòng cuối dùng container tạm cùng network
 | Hai transaction PG giữ SELECT FOR UPDATE SKIP LOCKED | PASS cơ chế | Hai session chọn hai code khác nhau. Không kiểm lease, fencing hoặc publication W1 |
 | `create_session → session_user_id → delete_session` và Redis Streams/NX | PASS cơ chế | Tra được user rồi mất phiên sau xóa. Hai client XREAD cùng ID nhận cùng dòng kế, SET NX EX 610 lần hai bị từ chối. Không kiểm HTTP/SSE/HMAC W1 |
 | `app.openapi()` 0.2.0 | PASS | 30 operationId khác nhau, 0 tên thuộc tính schema chứa price/cost/gia_si. Không chứng minh an toàn văn bản, file hoặc output runtime |
-| Tự kiểm tài liệu vòng cuối | PASS | §12.3. Không lưu script trong repo |
+| Kiểm tra nhất quán sau `9fdd8b2` | PASS | Khối §8.5 chạy với FastAPI từ nhánh #13. Bản ghép có 42 operation trên 40 path, giữ 30 operation gốc. Đã đối chiếu 12 operation với §8.3, kiểm 43 schema mới bằng Draft 2020-12, 7 khối JSON, fixture và ca âm §12.3. Không xác nhận hành vi W1 |
 | UI/lint/build, render Mermaid, E2E W1 | NOT RUN | Không sửa ứng dụng, thiếu mermaid-cli, chưa có implementation W1 |
 
 Ba FAIL đã tái hiện ở SQLite và PG bằng cách gọi hàm service/router trên fixture. Không gọi production. Các sửa đổi ở §5–8 là phương án thiết kế, lỗi trong code còn nguyên.
@@ -937,12 +1626,12 @@ Chạy trên PG và Redis thật, DB/volume cô lập, backend và client build 
 | ID / owner | Thử nghiệm | Kết quả bắt buộc |
 |---|---|---|
 | M1 A+C | Fresh và upgrade 0001 có seed, dữ liệu ẩn, reference thiếu/trùng, topic bất nhất, crash giữa lô và chạy lại | Một head, ORM diff sạch, không bỏ dữ liệu, đối soát count/hash/cạnh §3, không event baseline. Lỗi chặn switch |
-| M2 A | Chạy lại seed sau sửa version 1, version cao hơn, khi chỉ có nháp và khi đã gỡ. Ghi thiếu cờ, sai FK/UQ/CHECK, xóa cha | Không ghi đè hay tự công khai, DB từ chối vi phạm, giữ audit |
+| M2 A | Chạy lại seed sau sửa version 1, version cao hơn, khi chỉ có nháp và khi đã gỡ. Thử bốn tổ hợp cờ gốc × quyền Q4 và manifest thiếu/sai hash. Ghi thiếu cờ, sai FK/UQ/CHECK, hai owner đồng thời, mất owner cuối, xóa cha | Không ghi đè hay tự công khai, DB từ chối vi phạm, giữ audit |
 | M3 A+C | Lỗi DDL/timeout trước switch, dừng ứng dụng sau commit, restore backup + WAL sang DB khác, rollback reader rồi tiến lại | Không mất giao dịch đã xác nhận, không bật lại dữ liệu gỡ, giữ lịch sử/receipt/outbox, đo RPO/RTO |
-| R1 A | Hai phiên cùng tạo mới, tranh số, sửa cùng hash, duyệt khi sửa, từ chối rồi submit lại, đổi actor giữa phiên | Không trùng số, không duyệt nhầm nội dung, 403/409 đúng trường hợp |
-| R2 A | Cùng expected_version khác key/revision, cùng key cùng/khác body, trùng slug, response mất sau commit, inject lỗi sau từng INSERT | Một publication/outbox/success audit mỗi chuyển đổi, replay cùng kết quả hoặc 409, rollback nguyên tử |
+| R1 A | Hai phiên cùng tạo mới, tranh số, sửa cùng hash, duyệt khi sửa, reject rồi thử submit lại cùng ID (409 invalid_transition), tạo draft ID mới trên base hiện tại rồi submit (200), đổi actor giữa phiên | Không trùng số, không duyệt nhầm nội dung, 403/409 đúng trường hợp |
+| R2 A | Cùng expected_version khác key/revision, cùng key cùng/khác body, hai code tranh một slug (một 200, một 409 already_exists, snapshot và hash bên thua bất biến), response mất sau commit, inject lỗi sau từng INSERT | Một publication/outbox/success audit mỗi chuyển đổi, replay cùng kết quả hoặc 409, rollback nguyên tử |
 | R3 A+B | Từ baseline v1 duyệt nháp và publish v2, gỡ v3, republish v4, restore baseline vào draft base=4 rồi duyệt và publish v5. Thử restore khác item, gỡ baseline, stale base, FK ẩn và hash sai | Đúng chuỗi, một bản hiện hành, lịch sử dựng lại đủ quan hệ. Không phát hành baseline chưa duyệt hoặc public preview |
-| V1 A+B | So OpenAPI cũ/mới, TS client cũ/mới, 11 tool thật. Gỡ từng cha/con, kiểm list/count, detail, filter, search, gợi ý, hub, sitemap, HTML, RSC, JSON-LD, llms.txt, cache proxy và WebMCP | 30 operation cũ tương thích, 12 mới đúng schema/lỗi. Không giá, nháp, slug/link ẩn hoặc checkout. Kiểm cả GET mới và tab đang mở |
+| V1 A+B | So OpenAPI cũ/mới, TS client cũ/mới, 11 tool thật. Gỡ rồi bật lại category có một con đang bật và một con gỡ riêng, chỉ con đủ quyền hiện lại và cả hai giữ version. Gỡ từng cha/con, kiểm list/count, detail, filter, search, gợi ý, hub, sitemap, HTML, RSC, JSON-LD, llms.txt, cache proxy và WebMCP | 30 operation cũ tương thích, 12 mới đúng schema/lỗi. Không giá, nháp, slug/link ẩn hoặc checkout. Kiểm cả GET mới và tab đang mở |
 | S1 A+C | Ma trận mọi role/trạng thái, hai tenant, ID khác item, thiếu Origin/CSRF, cookie cũ sau khóa/đổi quyền, self-review, AI, quyền DB và quota song song | 401/403/404/429 đúng, không đổi ngoài phạm vi, không xóa/sửa audit, không PII log |
 | S2 A+B+C | Field cấm lồng nhau, script/JSON-LD, redirect/IP nội bộ, HMAC body đổi, nonce lặp xuyên replica, timestamp lệch, tag lạ, thiếu secret | Không thực thi hoặc fetch tùy ý, từ chối theo §8.5 và §8.7, không purge trái phép |
 | E1 A+C | Hai worker, batch hết hạn, worker cũ trả muộn, crash sau HTTP/XADD, version bị chặn, Redis mất, replay và purge | Không ACK sai lease, không mất pending, không đảo side effect, cấp lại nonce, cảnh báo và khôi phục được |
@@ -951,7 +1640,7 @@ Chạy trên PG và Redis thật, DB/volume cô lập, backend và client build 
 
 ### 12.3 Kiểm tra chéo tài liệu
 
-Đọc các khối JSON trực tiếp từ Markdown. Kiểm SHA-256 snapshot v1, Draft 2020-12 kèm format, liên kết ID/slug/version/actor/tag và SSE. Thử thêm trường cấm, tag trùng/21 tag, version không hợp lệ. Kiểm 12 operationId không trùng, 11 tên tool khớp nguồn, các bảng Markdown, thứ tự mục và quan hệ chính giữa ERD với từ điển. Đây là kiểm tra tĩnh và đọc chéo, không phải chạy pseudocode hay migration mới.
+Đọc các khối JSON trực tiếp từ Markdown. Ghép diff §8.5 với OpenAPI 0.2.0 trong bộ nhớ, kiểm tra 30 operation gốc và 12 operation mới, $ref, DTO, request và response mẫu. Kiểm SHA-256 snapshot v1, Draft 2020-12 kèm format, liên kết ID/slug/version/actor/tag và SSE. Thử thêm trường cấm, tag trùng/21 tag, version không hợp lệ. Kiểm 12 operationId không trùng, 11 tên tool khớp nguồn, các bảng Markdown, thứ tự mục và quan hệ chính giữa ERD với từ điển. Đây là kiểm tra tĩnh và đọc chéo, không phải chạy pseudocode hay migration mới.
 
 ## 13. Trạng thái bàn giao
 
