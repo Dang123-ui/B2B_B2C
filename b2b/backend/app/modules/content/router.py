@@ -2,13 +2,15 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.text import normalize
+from app.modules.catalog.models import Product
 from app.modules.catalog.router import IndexEntry
 from app.modules.catalog.schemas import SeoOut, seo_of
+from app.modules.catalog.visibility import public_product_filter
 from app.modules.content.models import Article, Ecatalogue, KnowledgeHub, Recipe, Solution
 
 router = APIRouter(prefix="/content", tags=["content"])
@@ -111,18 +113,49 @@ def list_recipes(
     product: str | None = Query(None, description="Mã hoặc slug sản phẩm"),
     db: Session = Depends(get_db),
 ):
+    if product:
+        visible_product = db.scalar(
+            select(Product).where(
+                public_product_filter(), or_(Product.code == product, Product.slug == product)
+            )
+        )
+        if visible_product is None:
+            return []
     rows = db.scalars(_published(Recipe).order_by(Recipe.title))
     return [
         r for r in rows
-        if not product or any(product in (i.get("product_code"), i.get("product_slug")) for i in r.ingredients)
+        if not product or any(
+            visible_product.code == i.get("product_code")
+            or visible_product.slug == i.get("product_slug")
+            for i in r.ingredients
+        )
     ]  # fmt: skip
 
 
 @router.get("/recipes/{slug}", response_model=RecipeDetail)
 def get_recipe(slug: str, db: Session = Depends(get_db)):
     r = _get(db, Recipe, slug)
+    codes = {i.get("product_code") for i in r.ingredients if i.get("product_code")}
+    slugs = {i.get("product_slug") for i in r.ingredients if i.get("product_slug")}
+    visible = list(
+        db.scalars(
+            select(Product).where(
+                public_product_filter(), or_(Product.code.in_(codes), Product.slug.in_(slugs))
+            )
+        )
+    )
+    by_code = {p.code: p for p in visible}
+    by_slug = {p.slug: p for p in visible}
+    ingredients = []
+    for ingredient in r.ingredients:
+        projected = dict(ingredient)
+        code = ingredient.get("product_code")
+        linked = by_code.get(code) if code else by_slug.get(ingredient.get("product_slug"))
+        projected["product_code"] = linked.code if linked else None
+        projected["product_slug"] = linked.slug if linked else None
+        ingredients.append(projected)
     return RecipeDetail(**RecipeSummary.model_validate(r).model_dump(), station=r.station, level=r.level,
-                        ingredients=r.ingredients, steps=r.steps, tips=r.tips, seo=seo_of(r))  # fmt: skip
+                        ingredients=ingredients, steps=r.steps, tips=r.tips, seo=seo_of(r))  # fmt: skip
 
 
 @router.get("/articles", response_model=list[ArticleSummary])
@@ -136,9 +169,21 @@ def list_articles(hub: str | None = None, db: Session = Depends(get_db)):
 @router.get("/articles/{slug}", response_model=ArticleDetail)
 def get_article(slug: str, db: Session = Depends(get_db)):
     a = _get(db, Article, slug)
+    visible_products = set(
+        db.scalars(
+            select(Product.slug).where(public_product_filter(), Product.slug.in_(a.product_slugs))
+        )
+    )
+    visible_recipes = set(
+        db.scalars(
+            select(Recipe.slug).where(Recipe.published.is_(True), Recipe.slug.in_(a.recipe_slugs))
+        )
+    )
     return ArticleDetail(
-        **ArticleSummary.model_validate(a).model_dump(), body=a.body, product_slugs=a.product_slugs,
-        recipe_slugs=a.recipe_slugs, topic_slug=a.topic_slug, author_name=a.author_name,
+        **ArticleSummary.model_validate(a).model_dump(), body=a.body,
+        product_slugs=[slug for slug in a.product_slugs if slug in visible_products],
+        recipe_slugs=[slug for slug in a.recipe_slugs if slug in visible_recipes],
+        topic_slug=a.topic_slug, author_name=a.author_name,
         source_note=a.source_note, seo=seo_of(a),
     )  # fmt: skip
 

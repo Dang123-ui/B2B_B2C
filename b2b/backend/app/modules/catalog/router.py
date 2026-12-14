@@ -18,9 +18,10 @@ from app.modules.catalog.schemas import (
     seo_of,
     summary,
 )
+from app.modules.catalog.visibility import public_product_filter
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
-_visible = Product.published.is_(True)
+_visible = public_product_filter()
 
 
 class BrandOut(BaseModel):

@@ -1,5 +1,4 @@
-"""Nạp app/seed/reference_data.json (trích từ bản thiết kế FOOD2BIZ v17) vào database.
-Chạy lại an toàn: cập nhật theo khóa (slug/mã), không xóa dữ liệu nhân viên đã sửa ở cột seo_*."""
+"""Nạp dữ liệu tham chiếu chỉ cho các khóa chưa có; không ghi đè bản biên tập."""
 
 import json
 from pathlib import Path
@@ -18,9 +17,6 @@ def _upsert(db: Session, model, key: str, values: dict) -> None:
     row = db.get(model, values[key])
     if row is None:
         db.add(model(**values))
-    else:
-        for k, v in values.items():
-            setattr(row, k, v)
 
 
 def _text_of(blocks: list) -> str:
