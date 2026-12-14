@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { ContactWidget } from "@/components/ContactWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getPublicCompanies } from "@/lib/data";
+import { getPublicCategories, getPublicCompanies, getPublicEcatalogues } from "@/lib/data";
+import { getSiteSettings } from "@/lib/data/site-settings";
 import { organizationLd, websiteLd } from "@/lib/seo/structured-data";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
@@ -11,22 +13,26 @@ import { AgentTools } from "@/lib/webmcp/AgentTools";
 export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const companies = await getPublicCompanies();
+  const [companies, categories, ecatalogues, settings] = await Promise.all([
+    getPublicCompanies(),
+    getPublicCategories().catch(() => []),
+    getPublicEcatalogues().catch(() => []),
+    getSiteSettings(),
+  ]);
   return (
     <>
       <a
         href="#noi-dung"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-[#0A35A6] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Bỏ qua tới nội dung
       </a>
-      <SiteHeader />
+      <SiteHeader categories={categories} ecatalogues={ecatalogues} settings={settings} />
       <main id="noi-dung" className="mx-auto max-w-6xl px-4 py-8">
         {children}
       </main>
-      <div className="pb-16 md:pb-0">
-        <SiteFooter companies={companies} />
-      </div>
+      <SiteFooter companies={companies} settings={settings} />
+      <ContactWidget config={settings.contactWidget} companies={companies} />
       <JsonLd data={[organizationLd(companies), websiteLd()]} />
       <AgentTools
         names={[

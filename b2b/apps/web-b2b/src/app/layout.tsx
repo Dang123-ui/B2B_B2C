@@ -1,14 +1,22 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const font = Be_Vietnam_Pro({
+const fontSans = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "700"], // 2 độ đậm (font-semibold dùng 700) → ít file font tải trước, LCP nhanh hơn
+  weight: ["400", "600", "700", "800"],
   display: "swap",
   variable: "--font-be-vietnam",
+});
+
+const fontSerif = Lora({
+  subsets: ["vietnamese", "latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-lora",
 });
 
 export const metadata: Metadata = {
@@ -21,12 +29,12 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
 };
 
-export const viewport: Viewport = { themeColor: "#0b2545" };
+export const viewport: Viewport = { themeColor: "#0A1F4D" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={font.variable}>
-      <body className="min-h-screen font-sans">{children}</body>
+    <html lang="vi" className={`${fontSans.variable} ${fontSerif.variable}`}>
+      <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );
 }

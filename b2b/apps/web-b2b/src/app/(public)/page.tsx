@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SectionErrorBoundary, SectionSkeleton } from "@/components/SectionErrorBoundary";
-import { BusinessModelPicker } from "@/features/landing/BusinessModelPicker";
-import { HeroSection } from "@/features/landing/HeroSection";
+import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
+import type { LandingPageConfig } from "@/features/landing/landing-schema";
+import { LandingSkeleton } from "@/features/landing/LandingSections";
 import {
-  BrandStripView,
-  CategoryGridView,
-  EcatalogueShowcaseView,
-  FaqSectionView,
-  FeaturedProductsView,
-  KnowledgeHighlightView,
-  PartnerCalloutView,
-} from "@/features/landing/LandingSections";
+  LandingPageRenderer,
+  renderLandingSection,
+  type LandingBusinessData,
+} from "@/features/landing/section-registry";
 import {
   getPublicArticles,
   getPublicBrands,
   getPublicCategories,
+  getPublicCompanies,
   getPublicEcatalogues,
-  getPublicRecipes,
-  getPublicSolutions,
   queryPublicProducts,
 } from "@/lib/data";
+import { getLandingConfig } from "@/lib/data/landing-config";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
@@ -30,86 +26,78 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-async function SolutionsBand() {
-  const solutions = await getPublicSolutions();
-  return <BusinessModelPicker solutions={solutions} />;
-}
+const TIER1_TYPES = new Set(["bn17", "us20"]);
 
-async function FeaturedProductsBand() {
-  const page = await queryPublicProducts({ limit: 8 }, "secondary");
-  return <FeaturedProductsView items={page.items} />;
-}
+const EMPTY_DATA: LandingBusinessData = {
+  products: [],
+  productTotal: 0,
+  brands: [],
+  categories: [],
+  ecatalogues: [],
+  articles: [],
+  companies: [],
+};
 
-async function BrandsBand() {
-  const brands = await getPublicBrands();
-  return <BrandStripView brands={brands} />;
-}
+/**
+ * Tier 2/3 Streamed Band: tải song song toàn bộ dữ liệu thực thể thật từ API 0.2.0
+ * và render các section CMS còn lại (`pp20s`, `dl20`, `br20`, `c19`, `m19`, `b19`,
+ * `for16`, `ch10`, `n19`, `k19s`, `e19`, `cta12`, `pa18`, `f19`) trong 1 PersonaProvider chung.
+ */
+async function LandingDynamicSections({ config }: { config: LandingPageConfig }) {
+  const [productsRes, brands, categories, ecatalogues, articles, companies] = await Promise.all([
+    queryPublicProducts({ limit: 40, offset: 0 }).catch(() => ({
+      items: [],
+      total: 0,
+    })),
+    getPublicBrands().catch(() => []),
+    getPublicCategories().catch(() => []),
+    getPublicEcatalogues().catch(() => []),
+    getPublicArticles().catch(() => []),
+    getPublicCompanies().catch(() => []),
+  ]);
 
-async function CategoriesBand() {
-  const categories = await getPublicCategories();
-  return <CategoryGridView categories={categories} />;
-}
+  const data: LandingBusinessData = {
+    products: productsRes.items,
+    productTotal: productsRes.total,
+    brands,
+    categories,
+    ecatalogues,
+    articles,
+    companies,
+  };
 
-async function EcataloguesBand() {
-  const ecatalogues = await getPublicEcatalogues();
-  return <EcatalogueShowcaseView ecatalogues={ecatalogues} />;
-}
-
-async function KnowledgeBand() {
-  const [recipes, articles] = await Promise.all([getPublicRecipes(), getPublicArticles()]);
-  return <KnowledgeHighlightView recipes={recipes} articles={articles} />;
+  return (
+    <LandingPageRenderer
+      config={config}
+      data={data}
+      sectionFilter={(block) => !TIER1_TYPES.has(block.type)}
+    />
+  );
 }
 
 /**
- * Trang chủ áp dụng kiến trúc 3 tầng Streaming SSR (B0 §6.4):
- * - KHÔNG `await Promise.all()` ở top-level làm chặn TTFB & LCP.
- * - Tier 1 (HeroSection + USP bar) flush tức thì với đúng 1 `<h1>`.
- * - Tier 2 & Tier 3 stream độc lập qua `<Suspense>` + `<SectionErrorBoundary>`,
- *   crawler vẫn nhận 100% HTML đầy đủ trong chính response HTTP ban đầu.
+ * Trang chủ B2B — Phục dựng đủ 16/16 section FOOD2BIZ v17 theo kiến trúc CMS-Ready & Streaming SSR:
+ * - Tier 1 (`bn17` 6-slide Hero + `us20` USP bar) flush tức thì không bị chặn bởi catalog API (LCP nhanh).
+ * - Tier 2/3 stream độc lập qua `<Suspense>` + `<SectionErrorBoundary>` với dữ liệu thật từ API 0.2.0.
+ * - Tôn trọng 100% thứ tự & ẩn/hiện section từ `getLandingConfig()`, 0 giá công khai / 0 giỏ hàng.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const config = await getLandingConfig();
+  const tier1Blocks = [...config.sections]
+    .filter((s) => s.enabled && TIER1_TYPES.has(s.type))
+    .sort((a, b) => a.order - b.order);
+
   return (
-    <>
-      <HeroSection />
+    <div className="v17-landing-root">
+      {tier1Blocks.map((block) => renderLandingSection(block, EMPTY_DATA))}
 
-      <SectionErrorBoundary title="Giải pháp theo mô hình kinh doanh tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải giải pháp" cards={3} />}>
-          <SolutionsBand />
+      <SectionErrorBoundary title="Nội dung danh mục và giải pháp FUDII">
+        <Suspense
+          fallback={<LandingSkeleton label="Đang tải danh mục và giải pháp theo mô hình" />}
+        >
+          <LandingDynamicSections config={config} />
         </Suspense>
       </SectionErrorBoundary>
-
-      <SectionErrorBoundary title="Sản phẩm nhập khẩu tiêu biểu tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải sản phẩm tiêu biểu" cards={4} />}>
-          <FeaturedProductsBand />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      <SectionErrorBoundary title="Danh sách thương hiệu tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải thương hiệu" cards={4} />}>
-          <BrandsBand />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      <SectionErrorBoundary title="Danh mục sản phẩm tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải danh mục" cards={4} />}>
-          <CategoriesBand />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      <SectionErrorBoundary title="eCatalogue theo kênh bán tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải eCatalogue" cards={4} />}>
-          <EcataloguesBand />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      <SectionErrorBoundary title="Công thức & kiến thức tạm thời gián đoạn">
-        <Suspense fallback={<SectionSkeleton title="Đang tải công thức và bài viết" cards={2} />}>
-          <KnowledgeBand />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      <PartnerCalloutView />
-      <FaqSectionView />
-    </>
+    </div>
   );
 }
