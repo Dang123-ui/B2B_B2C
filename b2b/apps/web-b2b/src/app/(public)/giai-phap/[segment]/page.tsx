@@ -1,10 +1,10 @@
-import { getRecipes, getSolution } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { orNotFound } from "@/lib/api";
+import { SectionErrorBoundary, SectionSkeleton } from "@/components/SectionErrorBoundary";
+import { getPublicRecipes, getPublicSolution, resolveOrNotFound } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
 type Params = Promise<{ segment: string }>;
@@ -18,7 +18,7 @@ const RECIPE_SEGMENT: Record<string, string> = {
 }; // fmt: skip
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const s = await orNotFound(getSolution((await params).segment, PUBLIC_CACHE));
+  const s = await resolveOrNotFound(getPublicSolution((await params).segment));
   return pageMetadata({
     title: `Giải pháp cho ${s.name}`,
     description: `${s.tagline ?? ""} ${s.challenges.map((c) => c.title).join(", ")}.`,
@@ -28,12 +28,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   });
 }
 
+async function SegmentRecipesSection({ label, name }: { label: string; name: string }) {
+  const recipes = (await getPublicRecipes()).filter((r) => r.segments.includes(label));
+  if (!recipes.length) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="text-2xl font-bold">Công thức gợi ý cho {name}</h2>
+      <ul className="mt-3 list-disc pl-5">
+        {recipes.map((r) => (
+          <li key={r.slug}>
+            <Link href={`/cong-thuc/${r.slug}`} className="hover:underline">
+              {r.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function SolutionPage({ params }: { params: Params }) {
-  const s = await orNotFound(getSolution((await params).segment, PUBLIC_CACHE));
+  const s = await resolveOrNotFound(getPublicSolution((await params).segment));
   const label = RECIPE_SEGMENT[s.segment];
-  const recipes = label
-    ? (await getRecipes({}, PUBLIC_CACHE)).filter((r) => r.segments.includes(label))
-    : [];
   return (
     <>
       <Breadcrumbs
@@ -91,19 +107,12 @@ export default async function SolutionPage({ params }: { params: Params }) {
         </section>
       )}
 
-      {recipes.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-2xl font-bold">Công thức gợi ý cho {s.name}</h2>
-          <ul className="mt-3 list-disc pl-5">
-            {recipes.map((r) => (
-              <li key={r.slug}>
-                <Link href={`/cong-thuc/${r.slug}`} className="hover:underline">
-                  {r.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {label && (
+        <SectionErrorBoundary title="Công thức gợi ý tạm thời gián đoạn">
+          <Suspense fallback={<SectionSkeleton title="Đang tải công thức gợi ý" cards={2} />}>
+            <SegmentRecipesSection label={label} name={s.name} />
+          </Suspense>
+        </SectionErrorBoundary>
       )}
       <AgentTools
         names={s.segment === "cafe" ? ["calculate_drink_cost", "get_recipe"] : ["get_recipe"]}

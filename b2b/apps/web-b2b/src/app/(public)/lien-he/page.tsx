@@ -1,24 +1,24 @@
-import { getCompanies } from "@fudii/api-client";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicCompanies } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Liên hệ đặt hàng & tư vấn",
+  title: "Liên hệ tư vấn & đơn vị phân phối",
   description: `Liên hệ các đơn vị phân phối trên ${SITE_NAME}: hotline, email, địa chỉ, website bán hàng chính thức.`,
   path: "/lien-he",
 });
 
 export default async function ContactPage() {
-  const companies = await getCompanies(PUBLIC_CACHE);
+  const companies = await getPublicCompanies();
   return (
     <>
       <Breadcrumbs items={[{ name: "Liên hệ", path: "/lien-he" }]} />
-      <h1 className="text-3xl font-bold">Liên hệ đặt hàng & tư vấn</h1>
+      <h1 className="text-3xl font-bold">Liên hệ tư vấn &amp; đơn vị phân phối</h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
-        Mua hàng trên website bán hàng chính thức của đơn vị phân phối, hoặc liên hệ trực tiếp để
-        được báo giá theo cửa hàng.
+        Đặt mua trên website bán hàng chính thức của đơn vị phân phối, hoặc liên hệ trực tiếp để
+        được tư vấn danh mục và chính sách cung ứng phù hợp mô hình kinh doanh.
       </p>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {companies.map((c) => (
@@ -57,7 +57,11 @@ export default async function ContactPage() {
                 <>
                   <dt className="text-muted-foreground">Website</dt>
                   <dd>
-                    <a href={c.website} rel="noopener">
+                    <a
+                      href={c.website}
+                      rel="noopener noreferrer"
+                      className="text-primary underline-offset-2 hover:underline"
+                    >
                       {c.website}
                     </a>
                   </dd>
@@ -67,7 +71,11 @@ export default async function ContactPage() {
                 <>
                   <dt className="text-muted-foreground">Zalo</dt>
                   <dd>
-                    <a href={c.zalo} rel="noopener">
+                    <a
+                      href={c.zalo}
+                      rel="noopener noreferrer"
+                      className="text-primary underline-offset-2 hover:underline"
+                    >
                       {c.zalo}
                     </a>
                   </dd>

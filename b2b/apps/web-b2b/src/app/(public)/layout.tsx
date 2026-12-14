@@ -1,21 +1,23 @@
-import { getCompanies } from "@fudii/api-client";
 import type { ReactNode } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getPublicCompanies } from "@/lib/data";
 import { organizationLd, websiteLd } from "@/lib/seo/structured-data";
-import { PUBLIC_CACHE } from "@/lib/site";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
-// Server-render mỗi request (HTML đầy đủ cho crawler, không cần JS), dữ liệu API cache 5 phút.
-// Không prerender lúc build → build không cần backend.
+// Server-render mỗi request (HTML đầy đủ cho crawler, không cần JS), không prerender lúc build.
+// Tuyệt đối không gọi auth/personalization trong public layout để giữ khả năng cache & crawl.
 export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const companies = await getCompanies(PUBLIC_CACHE);
+  const companies = await getPublicCompanies();
   return (
     <>
-      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
+      <a
+        href="#noi-dung"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
         Bỏ qua tới nội dung
       </a>
       <SiteHeader />

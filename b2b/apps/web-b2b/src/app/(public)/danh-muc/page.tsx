@@ -1,9 +1,8 @@
-import { getCategories } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicCategories } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Danh mục thực phẩm nhập khẩu",
@@ -13,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CategoriesPage() {
-  const categories = await getCategories(PUBLIC_CACHE);
+  const categories = await getPublicCategories();
   const groups = [...new Set(categories.map((c) => c.group_name ?? "Khác"))];
   return (
     <>

@@ -1,19 +1,18 @@
-import { getArticle, type ArticleBlock } from "@fudii/api-client";
+import type { ArticleBlock } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { orNotFound } from "@/lib/api";
+import { getPublicArticle, resolveOrNotFound } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { articleLd } from "@/lib/seo/structured-data";
-import { PUBLIC_CACHE } from "@/lib/site";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const a = await orNotFound(getArticle((await params).slug, PUBLIC_CACHE));
+  const a = await resolveOrNotFound(getPublicArticle((await params).slug));
   return pageMetadata({
     title: a.title,
     description: a.summary ?? a.title,
@@ -28,6 +27,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function Block({ block }: { block: ArticleBlock }) {
   const [kind, value] = block;
   if (kind === "h") return <h2 className="mt-6 text-xl font-bold">{value as string}</h2>;
+  if (kind === "tip")
+    return (
+      <div className="mt-4 rounded-xl border border-border bg-secondary p-4 text-sm text-foreground">
+        {Array.isArray(value) ? value.join(" ") : value}
+      </div>
+    );
   if (kind === "ul" || kind === "ol") {
     const List = kind;
     return (
@@ -46,7 +51,7 @@ function Block({ block }: { block: ArticleBlock }) {
 }
 
 export default async function ArticlePage({ params }: { params: Params }) {
-  const a = await orNotFound(getArticle((await params).slug, PUBLIC_CACHE));
+  const a = await resolveOrNotFound(getPublicArticle((await params).slug));
   const updated = new Date(a.updated_at);
   return (
     <>

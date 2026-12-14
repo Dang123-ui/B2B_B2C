@@ -1,6 +1,7 @@
-import { getIndexEntries, type IndexEntry } from "@fudii/api-client";
+import type { IndexEntry } from "@fudii/api-client";
 import type { MetadataRoute } from "next";
-import { PUBLIC_CACHE, SITE_URL } from "@/lib/site";
+import { getPublicIndexEntries } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ const PATH: Record<IndexEntry["type"], string> = {
 
 /** Sitemap từ dữ liệu thật: chỉ trang đã xuất bản và không đánh dấu noindex. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = await getIndexEntries(PUBLIC_CACHE);
+  const entries = await getPublicIndexEntries();
   const sections = ["", ...Object.values(PATH), "/lien-he"].map((p) => ({
     url: `${SITE_URL}${p || "/"}`,
   }));

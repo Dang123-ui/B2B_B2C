@@ -1,9 +1,8 @@
-import { getSolutions } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicSolutions } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Giải pháp theo mô hình kinh doanh",
@@ -13,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function SolutionsPage() {
-  const solutions = await getSolutions(PUBLIC_CACHE);
+  const solutions = await getPublicSolutions();
   return (
     <>
       <Breadcrumbs items={[{ name: "Giải pháp", path: "/giai-phap" }]} />

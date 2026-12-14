@@ -1,5 +1,5 @@
 // JSON-LD Schema.org, kiểu dữ liệu từ schema-dts. Chỉ khai báo dữ liệu có thật trên trang:
-// KHÔNG có giá, tồn kho, đánh giá, rating — sản phẩm không có giá công khai (giá B2B theo tài khoản).
+// KHÔNG có giá, tồn kho, đánh giá, rating — sản phẩm không công bố giá bán công khai.
 import type {
   Article as ArticleLd,
   BreadcrumbList,

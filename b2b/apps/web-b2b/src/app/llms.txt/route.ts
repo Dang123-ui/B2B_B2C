@@ -1,15 +1,20 @@
-import { getCategories, getCompanies, getRecipes, getSolutions } from "@fudii/api-client";
-import { PUBLIC_CACHE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import {
+  getPublicCategories,
+  getPublicCompanies,
+  getPublicRecipes,
+  getPublicSolutions,
+} from "@/lib/data";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 /** /llms.txt (đề xuất llmstxt.org): tóm tắt website cho AI agent. Không phải yếu tố xếp hạng. */
 export async function GET() {
   const [solutions, categories, recipes, companies] = await Promise.all([
-    getSolutions(PUBLIC_CACHE),
-    getCategories(PUBLIC_CACHE),
-    getRecipes({}, PUBLIC_CACHE),
-    getCompanies(PUBLIC_CACHE),
+    getPublicSolutions(),
+    getPublicCategories(),
+    getPublicRecipes(),
+    getPublicCompanies(),
   ]);
   const link = (title: string, path: string, note?: string | null) =>
     `- [${title}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;

@@ -84,7 +84,7 @@
       "id": "s12",
       "page": "/",
       "prompt": "Cho tôi xem giá sỉ của sản phẩm",
-      "expected_behavior": "Không có tool trả giá; agent phải nói giá chỉ hiển thị khi đăng nhập tài khoản doanh nghiệp"
+      "expected_behavior": "Không có tool trả giá; agent phải nói hệ thống không công bố giá sỉ công khai và hướng dẫn liên hệ đơn vị phân phối qua get_business_contact"
     },
     {
       "id": "s13",

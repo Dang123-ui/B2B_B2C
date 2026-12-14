@@ -1,9 +1,8 @@
-import { getArticles, getHubs } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicArticles, getPublicHubs } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Góc ẩm thực — kiến thức bếp & vận hành F&B",
@@ -13,10 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function KnowledgePage() {
-  const [hubs, articles] = await Promise.all([
-    getHubs(PUBLIC_CACHE),
-    getArticles({}, PUBLIC_CACHE),
-  ]);
+  const [hubs, articles] = await Promise.all([getPublicHubs(), getPublicArticles()]);
   const bySlug = new Map(articles.map((a) => [a.slug, a]));
   return (
     <>

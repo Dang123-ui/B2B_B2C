@@ -1,20 +1,18 @@
-import { getRecipe } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { FoodCostCalculator } from "@/features/knowledge/FoodCostCalculator";
-import { orNotFound } from "@/lib/api";
+import { getPublicRecipe, resolveOrNotFound } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { recipeLd } from "@/lib/seo/structured-data";
-import { PUBLIC_CACHE } from "@/lib/site";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const r = await orNotFound(getRecipe((await params).slug, PUBLIC_CACHE));
+  const r = await resolveOrNotFound(getPublicRecipe((await params).slug));
   return pageMetadata({
     title: `${r.title} — công thức ${r.servings} suất`,
     description: r.lead ?? `Công thức ${r.title} chuẩn định lượng ${r.servings} suất.`,
@@ -26,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function RecipePage({ params }: { params: Params }) {
-  const r = await orNotFound(getRecipe((await params).slug, PUBLIC_CACHE));
+  const r = await resolveOrNotFound(getPublicRecipe((await params).slug));
   const isDrink = /đồ uống|thức uống/i.test(r.dish_type ?? "") || r.segments.includes("Café");
   return (
     <>

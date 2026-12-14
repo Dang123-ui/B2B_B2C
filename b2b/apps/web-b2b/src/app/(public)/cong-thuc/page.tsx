@@ -1,10 +1,9 @@
-import { getRecipes } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicRecipes } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Công thức món ăn, đồ uống chuẩn định lượng",
@@ -14,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function RecipesPage() {
-  const recipes = await getRecipes({}, PUBLIC_CACHE);
+  const recipes = await getPublicRecipes();
   return (
     <>
       <Breadcrumbs items={[{ name: "Công thức", path: "/cong-thuc" }]} />

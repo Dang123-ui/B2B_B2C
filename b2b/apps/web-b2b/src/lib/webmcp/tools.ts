@@ -83,7 +83,7 @@ export const TOOLS = {
   search_products: tool({
     name: "search_products",
     description:
-      "Tìm sản phẩm thực phẩm nhập khẩu FUDII theo từ khóa (có dấu hoặc không dấu), danh mục hoặc thương hiệu. Không trả giá: giá sỉ chỉ hiển thị cho tài khoản doanh nghiệp.",
+      "Tìm sản phẩm thực phẩm nhập khẩu theo từ khóa (có dấu hoặc không dấu), danh mục hoặc thương hiệu. Không trả giá: hệ thống không công bố giá bán công khai.",
     schema: z.object({
       query: z.string().max(100).optional().describe("Từ khóa, vd. 'nước cốt dừa', 'mì ý'"),
       category: z.string().max(60).optional().describe("Mã danh mục từ list_categories"),

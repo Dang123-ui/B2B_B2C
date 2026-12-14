@@ -1,9 +1,8 @@
-import { getEcatalogues } from "@fudii/api-client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicEcatalogues } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { PUBLIC_CACHE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "eCatalogue thực phẩm nhập khẩu theo kênh bán",
@@ -13,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function EcataloguesPage() {
-  const items = await getEcatalogues(PUBLIC_CACHE);
+  const items = await getPublicEcatalogues();
   return (
     <>
       <Breadcrumbs items={[{ name: "eCatalogue", path: "/ecatalogue" }]} />
