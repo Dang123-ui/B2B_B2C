@@ -5,7 +5,6 @@ import json
 import math
 import re
 from decimal import Decimal
-from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -104,14 +103,26 @@ class ArticleSnapshot(ClosedSnapshot):
     summary: str | None
     image_url: str | None = Field(max_length=500)
     read_minutes: int | None = Field(gt=0)
-    body: list[tuple[Literal["p", "h", "tip"], str] | tuple[Literal["ul"], list[str]]] = Field(
-        max_length=200
-    )
+    body: list[list] = Field(max_length=200)
     product_slugs: list[str] = Field(max_length=200)
     recipe_slugs: list[str] = Field(max_length=200)
     hub_slug: str | None = Field(max_length=60)
     topic_slug: str | None = Field(max_length=60)
     sort_order: int = Field(ge=0)
+
+    @field_validator("body")
+    @classmethod
+    def closed_blocks(cls, blocks: list[list]) -> list[list]:
+        for block in blocks:
+            if not isinstance(block, list) or len(block) != 2:
+                raise ValueError("article block must contain type and content")
+            tag, content = block
+            if tag == "ul":
+                if not isinstance(content, list) or not all(isinstance(x, str) for x in content):
+                    raise ValueError("ul block requires string items")
+            elif tag not in ("p", "h", "tip") or not isinstance(content, str):
+                raise ValueError("unsupported article block")
+        return blocks
 
 
 class EcatalogueSnapshot(ClosedSnapshot):
