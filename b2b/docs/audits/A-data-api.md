@@ -9,13 +9,9 @@
 | Contract đề xuất | API `0.3.0` (bổ sung, không phá vỡ `0.2.0`) · Event `schema_version: 1` |
 | Phạm vi file | Chỉ thêm file này. Không sửa code backend, migration, `apps/**`, `packages/**`, Docker/CI. |
 
-## Tóm tắt cho chủ dự án
+## Kết luận vòng thiết kế
 
-1. Hệ thống hiện có **12 bảng** (1 migration `0001`), **30 endpoint** REST `/api/v1`, đăng nhập phiên Redis + 5 quyền định nghĩa trong code. Chưa có bản nháp/duyệt/xuất bản, chưa có outbox/sự kiện, chưa có cache backend; Web B2B đặt chu kỳ làm mới cache 300 giây.
-2. Đề xuất W1 **nhỏ nhất đủ dùng**: thêm 3 bảng (`content_revisions`, `outbox_events`, `audit_logs`) và cột `version` cho 6 bảng nội dung công khai. **Không** tạo bảng song song cho sản phẩm/bài viết, **không** đổi khóa chính, **không** đổi API hiện có (chỉ thêm trường `version`).
-3. Bản nháp nằm riêng trong `content_revisions`; bảng hiện có tiếp tục là "bản công khai". Vì vậy API công khai, sitemap, JSON-LD và 11 tool WebMCP **không cần sửa** và không thể lộ bản nháp.
-4. Xuất bản = một transaction (ghi bản công khai + tăng `version` + outbox + audit). Worker (C) yêu cầu Web B2B (B) làm mới cache theo tag rồi báo cho tab đang mở qua SSE.
-5. Có **10 câu hỏi nghiệp vụ** cần chủ dự án quyết định (mục 9), quan trọng nhất: ai được duyệt/xuất bản, link mua Đồng Thắng, dữ liệu tham khảo có được công bố không.
+**NOT READY FOR MERGE**. W0 chỉ thay đổi tài liệu. Kiểm kê `0001` ở §2, thiết kế W1 ở §3–8, quyết định và điều kiện bàn giao ở §9–13. Chưa áp dụng DDL W1. Giữ 30 operation và 11 tool, quyền phát hành thuộc người được ủy quyền. Mọi định danh mới, giới hạn, port và chính sách đều là đề xuất chờ review.
 
 ## 1. Phương pháp và nguồn
 
@@ -102,7 +98,7 @@ operationId đang là tên tự sinh của FastAPI (ví dụ `get_product_api_v1
 
 - Module: `auth` (router + `current_user`, `require_permission`), `users` (model, `roles.py`, service tạo tài khoản/đổi trạng thái), `organizations` (model, 11 loại hình trong code, `/portal`), `catalog`, `content`; ngoài module: `integrations/registry.py` (chỉ kiểm biến môi trường), `worker/`, `seed/`.
 - Role là **một cột chuỗi** trên `users` (`admin`, `staff`, `business`, `kol`, `koc`, `ctv`); permission là bảng ánh xạ trong code: `admin:access`, `accounts:manage`, `content:manage`, `portal:access`, `creator:access`. `content:manage` (admin, staff) hiện **chưa được endpoint nào dùng**.
-- Phiên: Redis lưu SHA-256 của token, TTL 12 h, quyền đọc lại từ DB mỗi request. CSRF: header `x-fudii-csrf: 1` + kiểm `Origin` cho mọi request ghi.
+- Phiên: Redis lưu SHA-256 của token, TTL 12 h, quyền đọc lại từ DB mỗi request. CSRF kiểm `x-fudii-csrf: 1` cho phương thức ghi dưới /api/ và kiểm Origin nếu có.
 - Phạm vi dữ liệu doanh nghiệp: `primary_organization(user)` — không nhận `organization_id` từ client.
 
 ### 2.6 Cache, job, sự kiện
@@ -114,73 +110,44 @@ operationId đang là tên tự sinh của FastAPI (ví dụ `get_product_api_v1
 ### 2.7 Kiểm thử hiện có (37 test, đều PASS — mục 12)
 
 `test_auth.py` (đăng ký/duyệt/đăng nhập, timing, cookie, khóa tài khoản, CSRF), `test_permissions.py` (ma trận 6 role, cô lập doanh nghiệp, ẩn danh, 11 loại hình, Celery ping), `test_catalog_content.py` (tìm không dấu, lọc/phân trang, **không giá + link mua an toàn**, 404, recipe ↔ product, index-entries, seed idempotent), `test_config.py` (an toàn cấu hình production).
-Chưa có: test contract snapshot OpenAPI, test unpublished không xuất hiện ở mọi endpoint công khai (mới có một phần), test trên PostgreSQL thật.
+Bộ pytest chưa có snapshot OpenAPI, chưa phủ hết trường hợp unpublished hay chạy trên PG. Kiểm tra riêng §12.1 dùng PostgreSQL thật.
 
 ### 2.8 Nợ kỹ thuật đã thấy (không sửa ở W0)
 
 | Vị trí | Hiện trạng | Ảnh hưởng | Đề xuất |
 |---|---|---|---|
-| `catalog/router.py::search_products` | tải mọi sản phẩm khớp rồi lọc eCatalogue + phân trang trong Python (đã có comment `shortcut:`) | O(n) mỗi request; ổn với 130 dòng (EXPLAIN: Seq Scan, 13 buffer) | Giữ tới ~1–2 nghìn sản phẩm; khi đó đưa phân trang/lọc vào SQL |
+| `catalog/router.py::search_products` | tải mọi sản phẩm khớp rồi lọc eCatalogue + phân trang trong Python (đã có comment `shortcut:`) | O(n) mỗi request; ổn với 130 dòng (EXPLAIN: Seq Scan, 13 buffer) | Đưa vào SQL ngay khi chuyển quan hệ W1 (§8.10) |
 | `catalog/router.py::_category_out` | đếm sản phẩm từng danh mục (N+1: 14 truy vấn cho 13 danh mục) | nhỏ | Gộp `GROUP BY` khi chạm file ở A1 |
 | `search_text LIKE '%x%'` | Seq Scan | ổn ở quy mô hiện tại | `pg_trgm` chỉ khi có số đo |
-| `PublishableMixin.published` | mặc định ORM `True` | đường ghi nào quên đặt cờ sẽ công khai ngay | Dịch vụ xuất bản W1 luôn đặt tường minh; không đổi mặc định (seed dựa vào nó) |
+| `PublishableMixin.published` | mặc định ORM `True` | đường ghi nào quên đặt cờ sẽ công khai ngay | W1 đặt false ở ORM và DB, chỉ đường phát hành được phép bật |
 | `seed/loader.py::_upsert` | ghi đè trực tiếp bản công khai, không tăng version, không phát sự kiện | chạy seed sau khi admin đã sửa sẽ **ghi đè** nội dung đã duyệt | A1: seed bỏ qua khóa đã tồn tại ở 6 bảng có `version` (xem Q9) |
 | `recipes.ingredients[].product_slug` | slug sản phẩm chép vào JSON lúc seed | đổi slug sản phẩm → link công thức cũ | W1: slug **không đổi sau lần xuất bản đầu** |
 | Duyệt/từ chối tài khoản | không có audit | khó truy vết | Có thể dùng `audit_logs` W1 (đụng module users — rủi ro cao, tách riêng) |
 
-## 3. Đối chiếu bộ kit ↔ repo: KEEP / EXTEND / NEW / DEFER / TBD
+## 3. Quyết định kiến trúc đề xuất
 
-Nguyên tắc: tái sử dụng bảng hiện có, không tạo bảng song song, chỉ thêm thứ W1 thật sự cần. "DEFER" = chỉ là thiết kế, không tạo bảng.
+KEEP giữ quy ước, EXTEND thêm khả năng, NEW cần cấu trúc mới, DEFER chỉ mở khi có điều kiện bên dưới, TBD cần phê duyệt. Mọi thay đổi từ W1 là đề xuất. Q tham chiếu §9.
 
-| Thực thể trong kit (`DATABASE.md`) | Trong repo | Quyết định | Wave | Lý do |
-|---|---|---|---|---|
-| users | `users` | **KEEP** | — | Đủ cho auth hiện tại; không có `auth_ref` |
-| roles / permissions / role_permissions | `users.role` + `roles.py` | **KEEP** (bảng) · **EXTEND** (thêm quyền `content:publish` trong code) | W1 | Quyền tĩnh, 6 role; bảng quyền động chưa cần |
-| organizations / memberships | như tên | **KEEP** | — | `tax_code` chưa unique → **TBD** Q8 |
-| business_types | `business_types.py` (11 mã) | **KEEP** trong code | — | Kit nói 9; repo có 9 loại khách + `nha-may` + `chuyen-gia-khu-vuc` |
-| business_profiles, locations | — | **DEFER** | W2+ | Chưa có nghiệp vụ |
-| sessions / verification | Redis / — | **KEEP** / **DEFER** | — | Chưa có nhà cung cấp email/SMS |
-| companies / suppliers | `companies` (PKG, DT) | **KEEP** — chính là "supplier" | — | Liên kết organization **DEFER** |
-| brands | `products.brand` (chuỗi) | **DEFER** bảng | — | 21 giá trị, không có trang thương hiệu riêng |
-| categories | `categories` (phẳng + `group_name`) | **KEEP** · **EXTEND** `version` | W1 | `parent_id` DEFER |
-| products | `products` | **KEEP** · **EXTEND** `version` | W1 | Không đổi PK `code` |
-| product_categories, product_skus, supplier_products, supplier_packaging | 1 sản phẩm = 1 SKU = 1 công ty, `purchase_url` đơn | **DEFER** | W4 | Chờ Q5 (một sản phẩm nhiều nhà cung cấp?) |
-| media_assets, product_media, product_documents | `image` chuỗi đường dẫn tĩnh | **DEFER** | — | Chưa có upload |
-| product_segments | `products.ecatalogues` (JSON) | **KEEP** | — | 116/130 có 4 eCatalogue |
-| price_lists / price_records | — | **DEFER (bị chặn)** | — | ADR-02: không giá công khai; giá riêng cần chính sách |
-| ranking_observations | — | **DEFER** | — | Chưa có dữ liệu bán (ADR-07) |
-| content_items | các bảng `articles`, `recipes`, `ecatalogues`, `solutions`, `knowledge_hubs` | **KEEP** — không tạo bảng tổng | — | Tránh bảng song song |
-| content_revisions | — | **NEW** `content_revisions` (đa hình, dùng cho cả product/category) | W1 | Một bảng thay cho 6 bảng revision |
-| content_reviews, publications | — | **NEW (gộp)** vào `content_revisions` (người duyệt/xuất bản/thời điểm) + `audit_logs` | W1 | Ít bảng hơn, đủ truy vết |
-| pages, page_sections, navigation_items | trang viết trong Next.js | **DEFER** | — | Không có CMS trang |
-| collections / collection_products | `ecatalogues` + `products.ecatalogues` | **KEEP** | — | |
-| recipe_ingredients | JSON `recipes.ingredients` | **KEEP** (JSON) | — | Bảng chuẩn hóa khi cần quy đổi đơn vị |
-| content_relationships / sources | JSON slug + `source_note` | **KEEP** | — | |
-| redirects | — | **DEFER** | — | W1 cấm đổi slug sau xuất bản |
-| leads, consent_records, customer_requests, request_items, partner_*, business_plans, plan_versions, plan_items, outbound_clicks | — | **DEFER** | W2 (A2) | Cần Q6/Q7 (consent, retention) |
-| agent_*, conversations, messages, ai_*, knowledge_*, seo_*, geo_*, distribution_jobs | — | **DEFER** | W3 (A3) | Chưa chọn provider (ADR-05) |
-| integration_connections, external_*_mappings, webhook_events, sync_jobs, external_order_refs | `integrations/registry.py` (kiểm env) | **KEEP** registry · **DEFER** bảng | W4 | ADR-03 chưa có quyền Haravan |
-| outbox_events | — | **NEW** | W1 | Bắt buộc cho publish → sự kiện |
-| processed_events | — | **DEFER** | — | W1 không có consumer bền vững trong DB; consumer chống trùng bằng `version` |
-| jobs | Celery result backend | **DEFER** | W2/W3 | W1 không có job do người dùng gửi |
-| audit_logs | — | **NEW** (tối thiểu) | W1 | Ghi xuất bản/gỡ; yêu cầu bảo mật |
-| analytics_events / facts | — | **DEFER** | W4 | Chưa có dữ liệu, consent |
-| Redis cache-aside đọc công khai (BACKEND §4) | — | **DEFER** | — | Chưa có số đo cần; dùng làm mới cache theo tag của Next |
-
-Đối chiếu endpoint trong kit (`CONTRACTS.md` §2):
-
-| Kit | Repo | Quyết định |
+| Miền / thực tế | Kết luận và lý do | Điều kiện thay đổi |
 |---|---|---|
-| `GET /catalog/products`, `/{slug}`, `/categories`, `/brands`, `/index-entries` | đã có | **KEEP**; phân trang offset + `total` giữ nguyên (cursor **DEFER**); thêm `version` ở chi tiết |
-| `GET /content/pages/{slug}` | — | **DEFER** (không có model trang) |
-| `GET /content/articles`, `/recipes`, `/collections` | `/articles`, `/recipes`, `/ecatalogues` | **KEEP** (eCatalogue = collection) |
-| `GET/PATCH /admin/products/{id}`, `POST /admin/content/{id}/revisions`, `review`, `publish`, `unpublish` | — | **NEW** W1, gộp chung một bộ route `/admin/content/{type}/{key}` cho 6 loại (mục 8.3) |
-| `GET /events/public` | — | **NEW** W1 (A1b) |
-| `GET /events/private`, `/jobs/{id}` | — | **DEFER** |
-| `POST /solutions/food-cost` | tính ở frontend | **KEEP** ở frontend; endpoint backend **DEFER** tới khi cần lưu phương án (W2) |
-| `/customer-requests`, `/admin/leads`, `/plans` | — | **DEFER** W2 |
-| `/suppliers/purchase-links` | `purchase_url` trong chi tiết sản phẩm | **KEEP**; nhiều nhà cung cấp **TBD** Q5 |
-| `/ai/*`, `/admin/seo/*`, `/integrations/*` | — | **DEFER** W3/W4 |
+| users, role, permission, phiên Redis | KEEP UUID, email UQ và 6 vai trò. EXTEND `content:publish` trong code, giới hạn §8.9 | Q1. DEFER bảng quyền động và verification đến khi có ủy quyền riêng hoặc provider được duyệt |
+| organizations, memberships | KEEP N:M qua UQ(user, org), không đồng nhất với nhà cung cấp. `primary_organization` lấy membership đầu tiên, `set_account_status` đổi cả org đó | TBD Q8/Q13 trước đa tổ chức. W2 tách trạng thái, tenant FK, không suy quyền owner từ thứ tự |
+| business_types, profiles, locations | KEEP 11 mã trong code, 9 segment giải pháp. EXTEND kiểm giá trị, không chuyển nhãn thành ID ngầm | DEFER bảng profile/location đến khi có nhiều cơ sở hoặc nghiệp vụ sở hữu dữ liệu riêng |
+| companies, products, categories | KEEP mã và FK. Một `code` là một quy cách bán (SKU) của một công ty, một danh mục chính. EXTEND kiểm hiển thị, GTIN, version | Q3/Q5. DEFER danh mục cây/đa danh mục tới khi có điều hướng thật. Không gộp theo tên/GTIN |
+| brands, media/assets/documents | KEEP nhãn brand và đường dẫn được duyệt. DEFER bảng riêng | Tách khi có chủ thể thương hiệu, upload, quyền tài sản hoặc cần thu hồi độc lập |
+| articles, recipes, ecatalogues, solutions | EXTEND sáu loại gồm cả product/category. KEEP JSON cho body, steps, text và cấu hình có schema | NEW quan hệ có FK §5.3. `ecatalogues` là collection, không suy phân khúc người dùng từ membership catalogue |
+| knowledge_hubs | KEEP bảng hub. NEW chủ đề và phân loại bài có FK, sinh danh sách bài từ quan hệ | W1 hub/topic chỉ đọc, chưa có biên tập độc lập. Q12 nếu cần nhiều chủ đề |
+| Revision, review, publication, restore | NEW sổ định danh, snapshot đầy đủ, một quyết định/revision, lịch sử phát hành, khóa lặp, audit, outbox | §5–7. DEFER bảng nhiều vòng duyệt đến khi có nhiều quyết định cho cùng snapshot |
+| Trang tĩnh, navigation, redirect, sources | KEEP trang Next và `source_note` được duyệt. DEFER CMS, bảng dẫn nguồn và redirect | Khi cần nhiều nguồn, đổi URL hoặc biên tập trang. W1 không tái sử dụng khóa/slug |
+| Jobs, processed_events, cache Redis | KEEP Celery. NEW outbox làm hàng đợi bền vững. DEFER bảng jobs, inbox từng consumer và cache đọc | Khi có job người dùng, side effect không lặp an toàn hoặc có số đo tải. `event_id` không thay thế khóa nghiệp vụ |
+| Giá / ranking / analytics | BLOCKED giá riêng và dữ liệu bán chưa có quyền. Không trả giá sỉ, không checkout, không tự dựng thứ hạng | Chỉ xét dữ liệu nội bộ có quyền và nguồn thật. DEFER analytics đến W4 có consent |
+| RFQ, lead, consent, plans, partner, outbound clicks | DEFER W2+ theo Q6/Q7/Q13. Tính chi phí hiện ở browser | Khi lưu kế hoạch cần đơn vị, decimal, phiên bản công thức và consent theo mục đích |
+| AI, messages, SEO/GEO, distribution | DEFER W3. Kit AI đề xuất Gemini qua adapter, không mặc định RAG. Chưa có runtime này trong kiểm kê | C xác nhận provider, ngân sách, phạm vi dữ liệu, đánh giá và phê duyệt của người thật |
+| integrations, mappings, webhook, sync, order refs | KEEP registry kiểm cấu hình. DEFER adapter và bảng W4 | Cần quyền từng shop, mapping và xác nhận field ownership. Không tiếp nhận đơn qua API FUDII |
+
+**Bằng chứng bổ sung.** Đếm trực tiếp `app/seed/reference_data.json` trên nhánh #13 cho 464 liên kết catalogue (116 × 4), 98 nguyên liệu (43 có mã), 38 nhãn phân khúc, 27 liên kết bài–sản phẩm, 18 bài–công thức. Ba hub, sáu topic, chín tham chiếu bài khớp cả hai chiều, không lặp bài. Có 9 khối `tip`. Đây là mốc kiểm tra seed, không dùng làm số đếm bắt buộc cho DB khác.
+
+**Ánh xạ route kit.** KEEP toàn bộ §2.4, gồm cả hai `index-entries`, pagination offset, `purchase_url` và công cụ tính giá đầu vào. EXTEND sáu DTO §8.2. NEW Admin dùng chung theo loại và SSE §8.3 thay cho router quản trị sản phẩm riêng. `collections` dùng ecatalogues. DEFER pages, jobs, private stream, nhà cung cấp nhiều link, lưu phép tính, RFQ/leads/plans, AI/SEO và đồng bộ ngoài theo bảng trên.
 
 ## 4. ERD
 
@@ -224,52 +191,55 @@ erDiagram
 
 `solutions.segment` khớp mã loại hình trong code (`business_types.py`), không phải bảng.
 
-### 4.2 W1 đề xuất (chỉ phần thêm)
+### 4.2 ERD đích W1
 
 ```mermaid
 erDiagram
-  users ||--o{ content_revisions : "created_by"
-  users |o--o{ content_revisions : "reviewed_by, published_by"
-  users |o--o{ audit_logs : "actor_id (null = he thong)"
-  content_revisions }o..o| products : "entity_type=product, entity_key=code"
-  content_revisions }o..o| categories : "entity_type=category"
-  content_revisions }o..o| articles : "entity_type=article"
-  content_revisions }o..o| recipes : "entity_type=recipe"
-  content_revisions }o..o| ecatalogues : "entity_type=ecatalogue"
-  content_revisions }o..o| solutions : "entity_type=solution"
-  content_revisions |o..o{ outbox_events : "payload.revision_id"
-
-  content_revisions { uuid id PK
-    varchar entity_type
-    varchar entity_key
-    int revision_no
-    bigint base_version
-    varchar status
-    jsonb data
-    char data_hash
-    uuid created_by FK
-    uuid reviewed_by FK
-    uuid published_by FK }
-  outbox_events { uuid event_id PK
-    varchar event_type
-    varchar aggregate_type
-    varchar aggregate_id
-    bigint aggregate_version
-    jsonb payload
-    timestamptz published_at }
-  audit_logs { bigint id PK
-    uuid actor_id FK
-    varchar action
-    varchar resource_type
-    varchar resource_id }
+  content_items ||--o{ content_revisions : owns
+  users |o--o{ content_revisions : authors
+  users |o--o{ content_revisions : reviewers
+  users |o--o{ publications : actor
+  content_revisions |o..o{ content_revisions : restored_from
+  publications |o..o{ content_revisions : base_version
+  knowledge_hubs |o--o{ articles : hub
+  hub_topics |o--o{ articles : topic
+  content_items ||--o{ publications : versions
+  content_revisions ||--o{ publications : snapshot
+  publications ||--o| outbox_events : emits
+  users |o--o{ audit_logs : actor
+  users ||--o{ command_receipts : retries
+  content_items ||--o{ command_receipts : scope
+  content_revisions ||--o| revision_products : product
+  companies ||--o{ revision_products : supplier
+  categories ||--o{ revision_products : category
+  revision_products ||--o{ product_ecatalogues : includes
+  ecatalogues ||--o{ product_ecatalogues : target
+  content_revisions ||--o{ recipe_ingredients : ingredients
+  products |o--o{ recipe_ingredients : optional
+  content_revisions ||--o{ article_products : includes
+  products ||--o{ article_products : target
+  content_revisions ||--o{ article_recipes : includes
+  recipes ||--o{ article_recipes : target
+  knowledge_hubs ||--o{ hub_topics : contains
+  knowledge_hubs ||--o{ article_placement : hub
+  hub_topics |o--o{ article_placement : topic
+  content_revisions ||--o| article_placement : classification
+  publications ||..o| products : current_product
+  publications ||..o| categories : current_category
+  publications ||..o| recipes : current_recipe
+  publications ||..o| articles : current_article
+  publications ||..o| ecatalogues : current_ecatalogue
+  publications ||..o| solutions : current_solution
 ```
 
-Đường nét đứt biểu diễn liên kết do dịch vụ kiểm tra. Mỗi revision chỉ nhắm đến một cặp `(entity_type, entity_key)`. Dòng đích có thể chưa tồn tại trước lần xuất bản đầu. Khi gỡ nội dung seed chưa có revision, `payload.revision_id` là `null`.
-Sáu bảng công khai cùng thêm cột `version bigint NOT NULL DEFAULT 1 CHECK (version > 0)`.
+Mỗi lần phát hành thuộc một loại duy nhất. Chỉ lần mới nhất được một bảng đích tham chiếu. Trước lần đầu chỉ có định danh và nháp. Dòng công khai vẫn tồn tại khi bị gỡ. Đường đứt trong hình W1 biểu diễn các liên kết phiên bản có FK theo §5.3, gồm cả nguồn khôi phục và base_version. Snapshot và quan hệ của nó là nguồn nội dung đã duyệt. `publications` là nguồn lịch sử hiển thị. Sáu bảng cũ là bản đọc đồng bộ trong cùng giao dịch. Cache và Redis không quyết định quyền đọc.
 
-### 4.3 Logic dài hạn (R2–R4)
+### 4.3 Khả năng mở rộng (DEFER, chưa tạo bảng)
 
-Dùng sơ đồ logic ở `docs/architecture/DATABASE.md` §2 với các điều chỉnh bắt buộc khi tới wave tương ứng: `SUPPLIER` = `companies`; `PRODUCT` giữ PK `code`; `CONTENT_ITEM` = các bảng nội dung riêng; `CONTENT_REVISION/REVIEW/PUBLICATION` = `content_revisions` + `audit_logs`; `ROLE` là hằng trong code. Mỗi bảng R2+ cần issue + ERD vật lý riêng, không tạo trước.
+- W2: một tổ chức có nhiều yêu cầu, một yêu cầu có nhiều dòng tham chiếu SKU. PK nội bộ UUID, FK con `(organization_id, request_id)` đến UQ cùng cặp, RESTRICT xóa khi còn chứng từ. Consent riêng theo chủ thể, mục đích, phiên bản chính sách, lúc cấp/rút. Khách vãng lai cần quy trình xác minh tách riêng Q6. Kế hoạch có phiên bản bất biến, đầu vào và kết quả riêng tư. Cấm lấy `company_code` làm tenant.
+- W3: run thuộc người/tenant, liên kết revision gợi ý bằng FK, duyệt qua cùng chính sách. Không thêm đường ghi công khai. Xóa/ẩn PII theo thời hạn Q7 độc lập với lịch sử bài.
+- W4 hoặc sớm hơn khi Q5 yêu cầu: nhóm sản phẩm 1:N SKU, SKU N:M công ty qua offer có UQ(company, supplier_sku), FK SKU nội bộ, link và quy cách theo offer. Backfill từng code cũ thành một SKU và một offer, giữ code/slug và FK công thức. Chỉ trả link đơn khi có lựa chọn chính thức, mơ hồ trả null. Không ép GTIN unique trước khi kiểm quy cách.
+- Hai kết nối Phát Kiến Gia/Đồng Thắng riêng, UQ(provider, shop), mỗi kết nối thuộc một company. Map product ngoài → nhóm, variant ngoài → offer, UQ(connection, external_id dạng chuỗi) riêng từng loại, kiểm cùng công ty. Dedup webhook theo (connection, provider_event_id). Nhà cung cấp sở hữu dữ kiện ngoài, giá/tồn/đơn. FOOD2BIZ sở hữu taxonomy, biên tập, SEO, bản công khai. Dữ liệu nhập qua staging, kiểm nguồn và duyệt, không ghi trực tiếp.
 
 ## 5. Data dictionary
 
@@ -289,9 +259,11 @@ Ký hiệu: **NN** = NOT NULL; mặc định "ORM" = do ứng dụng đặt, kh�
 | Publishable | `published` | boolean | NN | ORM `true` | API công khai chỉ lấy `true` |
 | Publishable | `noindex` | boolean | NN | ORM `false` | loại khỏi sitemap |
 | Publishable | `search_text` | varchar(4000) | NN | ORM `''` | bỏ dấu, chữ thường; do server tính |
-| **W1** | `version` | bigint | NN | `1` (server) | CHECK `> 0`; tăng 1 mỗi lần xuất bản/gỡ |
+| **W1** | `version` | bigint | NN | không có sau switch | CHECK từ 1 đến 9007199254740991, tăng 1 mỗi lần phát hành/gỡ |
 
-### 5.2 Bảng hiện có
+### 5.2 Bảng hiện có (`0001`, thay đổi W1 ở §5.3)
+
+Mọi `[]` là default ORM. Các cột không ghi default không có default. Các mảng JSON NN của hub, catalogue và solution cũng mặc định `[]` tại ORM.
 
 **`users`** — module users · chủ dữ liệu FOOD2BIZ · **Confidential (PII)**
 
@@ -381,7 +353,7 @@ Ký hiệu: **NN** = NOT NULL; mặc định "ORM" = do ứng dụng đặt, kh�
 | `slug` | varchar(120) | NN | | PK |
 | `title` | varchar(255) | NN | | |
 | `cuisine`, `dish_type`, `station` | varchar(60) | null | | |
-| `segments` | json | NN | `[]` | mã loại hình |
+| `segments` | json | NN | `[]` | nhãn hiển thị, không phải mã loại hình |
 | `time_minutes` | integer | null | | |
 | `level` | varchar(40) | null | | |
 | `servings` | integer | NN | | W1: kiểm `> 0` ở schema ghi |
@@ -400,14 +372,14 @@ Ký hiệu: **NN** = NOT NULL; mặc định "ORM" = do ứng dụng đặt, kh�
 | `summary` | text | null | | |
 | `image_url` | varchar(500) | null | | |
 | `read_minutes` | integer | null | | |
-| `body` | json | NN | `[]` | khối `[loại, nội dung]` với loại `p`, `h` hoặc `ul` |
+| `body` | json | NN | `[]` | khối `[loại, nội dung]` với loại `p`, `h`, `tip` hoặc `ul` |
 | `product_slugs`, `recipe_slugs` | json | NN | `[]` | |
 | `hub_slug` | varchar(60) | null | | index, không FK (0 mồ côi) |
 | `topic_slug` | varchar(60) | null | | |
 | + Publishable (+ `version` W1) | | | | |
 
 **`knowledge_hubs`** — module content · FOOD2BIZ · luôn công khai (không có `published`)
-`slug` varchar(60) PK · `name` varchar(120) NN · `description` text · `image_url` varchar(500) · `topics` json NN `[{slug, name, articles[]}]` · + Timestamp. Không vào luồng biên tập W1 (DEFER).
+`slug` varchar(60) PK · `name` varchar(120) NN · `description` text · `image_url` varchar(500) · `topics` json NN `[{slug, name, articles[]}]` · + Timestamp. W1 chuyển topics sang quan hệ §5.3.
 
 **`ecatalogues`** — module content · FOOD2BIZ · Public khi published
 `slug` varchar(60) PK · `name` varchar(120) NN · `segment_label` varchar(200) · `tagline` text · `audience` json NN · `benefits` json NN · + Publishable (+ `version` W1).
@@ -415,303 +387,303 @@ Ký hiệu: **NN** = NOT NULL; mặc định "ORM" = do ứng dụng đặt, kh�
 **`solutions`** — module content · FOOD2BIZ · Public khi published
 `segment` varchar(40) PK (= mã loại hình) · `name` varchar(120) NN · `ecatalogue_brand` varchar(120) · `tagline` text · `image_url` varchar(500) · `pains` json NN · `challenges` json NN · `tool` json null · + Publishable (+ `version` W1).
 
-### 5.3 Bảng mới W1
+### 5.3 Từ điển đích W1
 
-**`content_revisions`** — module content · FOOD2BIZ · **Internal** (bản nháp không bao giờ ra API công khai)
+Đây là phần bổ sung/thay thế §5.1–2. Cột mặc định NN, không default, `?` nullable mặc định NULL. `id` độc lập là uuid do server sinh uuid4. FK theo đúng kiểu, RESTRICT cả xóa và đổi khóa nếu không ghi khác. `ts` = timestamptz UTC, `now` do DB cấp, `hash` = char(64) hex thường CHECK đúng 64 ký tự, `v` = bigint CHECK 1..9007199254740991 (JSON number). Mã nghiệp vụ và slug giữ dạng chuỗi, không đổi chữ hoa/thường của code. Mọi thứ tự `pos` int ≥ 0, liên tục từ 0 do service kiểm. Không hard delete item, projection, revision, publication hay audit qua API. Users bị khóa thay vì xóa. Ngoại lệ dọn outbox/receipt §7. Tên entity_type/entity_key trên dây tương ứng kind/key. Audit và receipt tham chiếu item bằng UUID, không liên kết bằng slug tự do.
 
-| Cột | Kiểu | Null | Mặc định | Ràng buộc / ghi chú |
-|---|---|---|---|---|
-| `id` | uuid | NN | ORM uuid4 | PK |
-| `entity_type` | varchar(20) | NN | | CHECK ∈ (`product`,`category`,`article`,`recipe`,`ecatalogue`,`solution`) |
-| `entity_key` | varchar(160) | NN | | khóa của dòng đích (`code`/`slug`/`segment`) |
-| `revision_no` | integer | NN | | CHECK `> 0`; UQ(`entity_type`,`entity_key`,`revision_no`) |
-| `base_version` | bigint | null | | `version` của bản công khai lúc tạo nháp; null = nội dung mới |
-| `status` | varchar(20) | NN | `'draft'` | CHECK ∈ (`draft`,`approved`,`rejected`,`published`,`superseded`) |
-| `data` | jsonb (SQLite: JSON) | NN | | chỉ các trường được phép sửa của loại đó (mục 8.4) |
-| `schema_version` | smallint | NN | `1` | phiên bản cấu trúc `data` |
-| `data_hash` | char(64) | NN | | SHA-256 (hex thường) của `json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")` |
-| `created_by` | uuid | NN | | FK users ON DELETE RESTRICT |
-| `reviewed_by` | uuid | null | | FK users RESTRICT |
-| `reviewed_at` | timestamptz | null | | |
-| `review_note` | varchar(1000) | null | | |
-| `published_by` | uuid | null | | FK users RESTRICT |
-| `published_at` | timestamptz | null | | |
-| `created_at`, `updated_at` | timestamptz | NN | `now()` | |
+**Định danh và lịch sử — content, nội bộ**
 
-Ràng buộc thêm:
-- `UNIQUE (entity_type, entity_key) WHERE status = 'published'` — mỗi nội dung chỉ một revision đang là bản công khai.
-- CHECK `status = 'draft' OR reviewed_by IS NOT NULL`; CHECK `status NOT IN ('published','superseded') OR published_at IS NOT NULL`.
-- Index tra cứu dùng chính UQ `(entity_type, entity_key, revision_no)`. Không thêm index cho cột người thực hiện: user không bao giờ bị xóa (chỉ khóa), bảng nhỏ.
+| Bảng | Cột | Khóa, kiểm tra, index |
+|---|---|---|
+| `content_items` | id PK, kind varchar(20), key varchar(160), next_no int default 1, created_at ts default now | UQ(kind,key), UQ(id,kind,key), UQ(id,kind), CHECK next_no > 0. Không đổi kind/key |
+| `content_revisions` | id PK, item_id uuid, kind varchar(20), revision_no int, base_version v?, restored_from uuid?, status varchar(16) default draft, schema_version smallint default 1, data jsonb, data_hash hash, created_by uuid?, updated_by uuid?, created_at/updated_at ts default now, submitted_at ts?, reviewed_by uuid?, reviewed_at ts?, review_note varchar(1000)? | FK(item_id,kind) → items(id,kind), UQ(item_id,revision_no), UQ(item_id,id), UQ(id,kind), FK(item_id,restored_from) → revisions(item_id,id), các actor FK users. CHECK revision_no > 0, schema_version=1, data object. Index (status,submitted_at,id) cho hàng duyệt |
+| `publications` | item_id uuid, kind varchar(20), key varchar(160), version v, revision_id uuid, visible boolean, action varchar(12), actor_id uuid?, occurred_at ts default now, reason varchar(500)? | PK(item_id,version), FK(item_id,kind,key) → items(id,kind,key), FK(item_id,revision_id) → revisions(item_id,id), UQ(kind,key,version), FK actor → users, index (item_id,revision_id). CHECK action thuộc baseline/publish/unpublish/republish. CHECK actor NULL đúng khi baseline. Bắt buộc lý do khi gỡ |
+| `command_receipts` | actor_id uuid FK users, request_id uuid, item_id uuid FK items, operation varchar(40), request_hash hash, http_status smallint, result jsonb, created_at ts default now | PK(actor_id,request_id), CHECK 2xx, result object. Index created_at. Lưu kết quả lệnh quản trị trong 24h, phân quyền như snapshot, không lưu thông tin phiên |
 
-**`outbox_events`** — core · kỹ thuật · Internal
+Trong các FK trên `items` và `revisions` viết tắt cho `content_items` và `content_revisions`. FK `(item_id,base_version)` → publications(item_id,version) thêm sau tạo bảng. NULL chỉ khi chưa từng có bản đích tại lúc tạo. `restored_from` cùng item và số revision nhỏ hơn, không tự trỏ. Không cần FK vòng khi insert vì baseline có base NULL. CHECK trạng thái:
 
-| Cột | Kiểu | Null | Mặc định | Ràng buộc / ghi chú |
-|---|---|---|---|---|
-| `event_id` | uuid | NN | ORM uuid4 | PK |
-| `event_type` | varchar(80) | NN | | `<module>.<entity>.<action>` với `published` hoặc `unpublished` |
-| `schema_version` | smallint | NN | `1` | |
-| `aggregate_type` | varchar(20) | NN | | = `entity_type` |
-| `aggregate_id` | varchar(160) | NN | | = `entity_key` |
-| `aggregate_version` | bigint | NN | | CHECK `> 0` |
-| `payload` | jsonb | NN | | theo schema mục 8.6; **không** PII/secret |
-| `correlation_id` | varchar(64) | null | | |
-| `created_at` | timestamptz | NN | `now()` | |
-| `published_at` | timestamptz | null | | null = chưa chuyển xong |
-| `attempts` | integer | NN | `0` | CHECK `>= 0` |
-| `next_attempt_at` | timestamptz | NN | `now()` | |
-| `last_error` | varchar(500) | null | | đã cắt ngắn, không chứa secret |
+- `baseline` chỉ cho migration, revision_no=1, base NULL, không actor/decision. Giữ trạng thái hiển thị gốc trong visible. Baseline version 1. `unpublish` bắt buộc visible=false, `publish/republish` bắt buộc true.
+- `draft/submitted/approved/rejected` có created_by và updated_by. Draft không có submitted_at. Ba trạng thái còn lại phải có submitted_at. Chỉ approved/rejected có đủ reviewed_by và reviewed_at. Rejected cần note không trống. Ngoài quyết định thì note NULL. Đóng băng nội dung sau submit, chỉ cho chuyển trạng thái theo §7. Không lưu thêm status published/superseded trên revision.
+- Sáu bảng đọc giữ PK, thêm `kind` varchar(20) hằng CHECK đúng bảng và `version` v. FK `(kind, PK hiện tại, version)` → publications(kind,key,version). Map product→products.code (20), category→categories.slug (60), article/recipe→slug (120), ecatalogue→slug (60), solution→segment (40). CHECK kind thuộc sáu giá trị, key đúng chiều dài tương ứng. Cấm đổi PK, slug đã cấp. Mọi snapshot của cùng product phải giữ slug từ lần publish đầu, kể cả khi cập nhật bản nháp tạo từ trước. UQ products.slug kể cả khi ẩn. CHECK servings > 0, time_minutes/read_minutes > 0 nếu có. `published` NN default false ở cả ORM/DB sau switch.
+- Trong cùng transaction ghi publication trước khi upsert bản đọc. Service kiểm phiên bản liền kề, trạng thái khớp visible, loại và dữ liệu đúng revision. Đối soát qua join version lớn nhất với projection, thiếu/sai thì chặn phục vụ đối tượng và báo động. Không có cờ “current” thứ hai.
 
-Ràng buộc: `UNIQUE (aggregate_type, aggregate_id, aggregate_version, event_type)` (chặn phát trùng sự kiện cho cùng phiên bản); index một phần `(next_attempt_at, created_at) WHERE published_at IS NULL`.
+**Quan hệ theo snapshot — module sở hữu nội dung nguồn**
 
-**`audit_logs`** — core · Internal · chỉ thêm, không sửa/xóa từ ứng dụng
+Riêng hub_topics là danh mục độc lập. Mỗi dòng con revision dưới đây có `revision_id uuid` và `kind varchar(20)` CHECK hằng đúng loại nguồn, FK chung `(revision_id,kind)` → content_revisions(id,kind). Ngoại lệ `product_ecatalogues` chỉ cần FK revision_id → revision_products.revision_id. Mọi FK đích trỏ PK cũ, giữ khóa kể cả khi ẩn. Không thể liên kết đến nháp chưa có dòng đích. Cho thay thế con của draft trong cùng khóa cha. Sau submit bất biến. Bản đọc lấy các con của revision trên publication hiện hành.
 
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `id` | bigint identity | NN | | PK, thứ tự ghi |
-| `occurred_at` | timestamptz | NN | `now()` | |
-| `actor_id` | uuid | null | | FK users RESTRICT; null = hệ thống |
-| `action` | varchar(60) | NN | | `revision.create`, `revision.approve`, `revision.reject`, `content.publish`, `content.unpublish` |
-| `resource_type` | varchar(40) | NN | | |
-| `resource_id` | varchar(160) | NN | | |
-| `outcome` | varchar(20) | NN | `'success'` | CHECK ∈ (`success`,`denied`,`failed`) |
-| `correlation_id` | varchar(64) | null | | |
-| `metadata` | jsonb | null | | ví dụ `{revision_id, version, self_review}`; không PII |
+| Quan hệ | Cột ngoài kind | Ràng buộc và đường đọc ngược |
+|---|---|---|
+| `revision_products` (catalog) | revision_id PK, company_code varchar(10) FK companies, category_slug varchar(60) FK categories | Đúng một cho product. Index từng FK đích. Hai FK ở products là bản chiếu của cặp này |
+| `product_ecatalogues` (catalog) | revision_id, ecatalogue_slug varchar(60) FK ecatalogues, pos | PK(revision_id,ecatalogue_slug), UQ(revision_id,pos), index(ecatalogue_slug,revision_id) |
+| `recipe_ingredients` (content) | revision_id, pos, name varchar(255), quantity numeric(15,3), unit varchar(60), product_code varchar(20)? FK products | PK(revision_id,pos), CHECK quantity > 0, index(product_code,revision_id) khi có code. Cùng SKU được lặp ở các bước khác nhau. Tính product_slug khi đọc |
+| `article_products` / `article_recipes` (content) | revision_id, pos, tương ứng product_code varchar(20) FK products / recipe_slug varchar(120) FK recipes | Mỗi bảng PK(revision_id,target), UQ(revision_id,pos), index(target,revision_id). API nhận slug sản phẩm, resolve sang code duy nhất |
+| `hub_topics` (content, không thuộc revision) | hub_slug varchar(60) FK knowledge_hubs, slug varchar(60), name varchar(255), pos | PK(hub_slug,slug), UQ(hub_slug,pos). Không dùng topic slug đơn làm FK |
+| `article_placement` (content) | revision_id PK, hub_slug varchar(60) FK knowledge_hubs, topic_slug varchar(60)?, sort_order int default 0 | FK(hub_slug,topic_slug) → hub_topics, CHECK sort_order ≥ 0, index(hub_slug,topic_slug,sort_order). Không hub thì không có dòng. Topic cần hub. Phân loại 0..1/bài |
 
-Index `(resource_type, resource_id, occurred_at DESC)`.
+Bổ sung FK articles.hub_slug → knowledge_hubs và FK cặp như placement, CHECK topic NULL hoặc hub khác NULL. Hai cột là bản chiếu. Sinh `topics[].articles` từ bài hiện hành đã lọc, sắp sort_order rồi slug. Giữ thứ tự seed qua sort_order. Không có hai danh sách bài có thể chỉnh độc lập. Mapping snapshot ⇄ storage: `ecatalogues` ↔ product_ecatalogues, `ingredients` ↔ recipe_ingredients, `product_slugs/recipe_slugs` ↔ article_products/article_recipes, `hub_slug/topic_slug/sort_order` ↔ article_placement. Các cột FK sống trong bảng con, không nhân bản trong JSONB của revision. `recipes.segments` hiện là nhãn tự do (Café, Bếp ăn…), giữ JSON text như `audience`, không dùng làm quan hệ hay phân quyền. Nếu Q12 cần lọc theo mã, chuyển sang danh mục mã FK và bảng nối theo revision sau khi map nhãn được duyệt. `solutions.segment` kiểm theo mã code-owned, không FK giả.
 
-### 5.4 Truy vấn chính và index
+**Tài khoản.** Đề xuất users.session_epoch bigint NN DEFAULT 0 CHECK ≥ 0 cho §8.9, tăng trong transaction đổi trạng thái/quyền. Phiên Redis lưu (user_id, epoch), kiểm với DB mỗi lần. Triển khai riêng có duyệt auth, kết thúc phiên legacy có thông báo trước, không chấp nhận epoch thiếu sau switch. Giữ nguyên shape cookie. CHECK users.role/status theo enum §2.5 và §5.2 sau khi preflight, không suy org_role thành quyền toàn hệ thống.
 
-| Truy vấn | Hình dạng | Index | Bằng chứng / kế hoạch |
-|---|---|---|---|
-| Chi tiết sản phẩm công khai | `WHERE slug = ? AND published` | `ix_products_slug` | EXPLAIN local: Index Scan, 1 buffer |
-| Danh sách/tìm sản phẩm | `WHERE published AND search_text LIKE ...` | không | EXPLAIN: Seq Scan 130 dòng, 13 buffer — chấp nhận |
-| Lịch sử revision của một nội dung | `WHERE entity_type=? AND entity_key=? ORDER BY revision_no DESC` | UQ `(entity_type, entity_key, revision_no)` | đo lại ở A1 |
-| Revision đang công khai | `WHERE entity_type=? AND entity_key=? AND status='published'` | UQ một phần | |
-| Hàng chờ duyệt (Admin) | `WHERE status IN ('draft','approved')` | không (bảng nhỏ) | thêm index khi > vài nghìn dòng |
-| Relay lấy sự kiện | `WHERE published_at IS NULL AND next_attempt_at <= now() ORDER BY created_at LIMIT n FOR UPDATE SKIP LOCKED` | index một phần outbox | test trên PostgreSQL thật |
-| Lịch sử audit một nội dung | `WHERE resource_type=? AND resource_id=? ORDER BY occurred_at DESC` | index audit | |
+**Dữ liệu tham chiếu.** Thêm `published boolean NN DEFAULT false` cho companies, knowledge_hubs và hub_topics. Trong expand cho NULL tạm, backfill theo manifest đã duyệt rồi validate trước switch (§8.1). Đổi cờ qua thủ tục vận hành ở §8.1. Các cột JSON quan hệ cũ `products.ecatalogues`, `recipes.ingredients`, `articles.product_slugs/recipe_slugs` và `knowledge_hubs.topics` chỉ tồn tại để tương thích đến contract.
 
-## 6. Kế hoạch migration W1 (`0002`, một head)
+**Hạ tầng — core, nội bộ**
 
-| Bước | Nội dung | Khóa bảng / rủi ro | Kiểm chứng |
-|---|---|---|---|
-| **Expand** | `ADD COLUMN version bigint NOT NULL DEFAULT 1` cho 6 bảng; `ADD CONSTRAINT ... CHECK (version > 0)`; `CREATE TABLE content_revisions, outbox_events, audit_logs` + index | PG 11+: thêm cột có mặc định hằng **không ghi lại bảng**. CHECK quét bảng (≤130 dòng). Bảng lớn trong tương lai: `NOT VALID` rồi `VALIDATE` ở bước sau | `alembic upgrade head` trên DB trống **và** trên DB có seed |
-| **Backfill** | **Không cần**: mọi dòng hiện có nhận `version = 1`; revision chỉ được tạo khi có người sửa (dữ liệu nháp khởi tạo từ bản công khai) | — | đếm dòng trước/sau bằng nhau |
-| **Validate** | Ràng buộc bảng mới tạo ở trạng thái hợp lệ ngay (bảng trống) | — | test constraint (status, unique một phần) |
-| **Switch** | Ở A1, ghi nội dung chỉ qua dịch vụ xuất bản; seed bỏ qua khóa đã tồn tại ở 6 bảng có `version` | đường ghi cũ duy nhất là seed/CLI | test seed không ghi đè nội dung đã duyệt |
-| **Contract** | **Không có ở W1.** Không xóa/đổi tên cột nào | — | — |
+| Bảng | Cột | Ràng buộc và index |
+|---|---|---|
+| `outbox_events` | event_id uuid PK, item_id uuid, version v, event_type varchar(80), schema_version smallint default 1, payload jsonb, correlation_id varchar(64)?, created_at ts default now, attempts int default 0, next_attempt_at ts default now, lease_until ts?, published_at ts?, last_error varchar(500)?, failed_at ts? | FK(item_id,version) → publications, UQ(item_id,version), CHECK schema_version=1, attempts ≥ 0, payload object, không đồng thời delivered/failed, khi kết thúc lease NULL. Index (next_attempt_at,created_at,event_id) WHERE published_at IS NULL AND failed_at IS NULL, index published_at cho purge |
+| `audit_logs` | id bigint identity PK, occurred_at ts default now, actor_id uuid? FK users, action varchar(60), item_id uuid? FK items, revision_id uuid?, outcome varchar(10), correlation_id varchar(64), metadata jsonb? | FK(item_id,revision_id) → revisions(item_id,id), CHECK có revision phải có item, outcome ∈ success/denied/failed. Index (item_id,occurred_at DESC,id DESC). Actor NULL cho hệ thống/ẩn danh. Metadata chỉ version, event_id, request_id, decision, action, mã lỗi, self_review |
 
-- `downgrade()` xóa 3 bảng và cột `version` — **mất dữ liệu revision/audit**; chỉ dùng ở dev/CI. Production không chạy downgrade tự động; khôi phục bằng backup (C review quy trình sao lưu `infra/`).
-- Kiểu dữ liệu: dùng `sa.JSON().with_variant(JSONB, "postgresql")` để test SQLite vẫn chạy; index một phần khai báo cả `postgresql_where` và `sqlite_where`.
-- Lệnh kiểm (theo CI hiện có): `alembic upgrade head && alembic downgrade base && alembic upgrade head`, thêm `alembic check` và một lần upgrade từ `0001` có seed.
-- Việc này **chưa làm ở W0**; không chạy DDL nào lên DB dev.
+`publications` và audit chỉ INSERT/SELECT cho runtime. Dọn bản ghi kỹ thuật không cascade sang lịch sử. Outbox không ghi bản nháp. Envelope dựng từ publication, item và payload trong §8.6. Thời điểm giao thành công khác thời điểm đổi trạng thái.
 
-## 7. Xuất bản, outbox, idempotency và đồng thời
+### 5.4 Kiểm soát tải
 
-### 7.1 Trạng thái revision
+Số đo từ kiểm kê local `0001`: tìm slug dùng `ix_products_slug` (Index Scan, 1 buffer). LIKE chứa từ khóa quét 130 dòng, 13 buffer. Không suy rộng thành SLO. Kế hoạch SQL và ngưỡng đo ở §8.10.
+
+## 6. Migration và khôi phục (đề xuất, chưa chạy W1)
+
+A là người duy nhất tạo Alembic revision. Từ head `0001` đi một chuỗi tuyến tính: expand dự kiến `0002`, validation/switch là bước kế tiếp sau job backfill, contract ở đợt riêng. Không nhúng tác vụ dài vào startup Dockerfile. C tách migration có khóa triển khai khỏi lệnh khởi động nhiều replica, dừng seed cũ trước mọi bước.
+
+| Pha | Công việc | Cổng qua bước / xử lý lỗi |
+|---|---|---|
+| Preflight | Xác định head, extension, kích thước, lock, dung lượng WAL, reader/writer và nguồn được phép công bố. C chụp backup nhất quán, ghi LSN, giữ WAL, thử restore sang DB cô lập. A xuất manifest count, khóa, hash theo từng bảng và liên kết có thứ tự | BLOCKED nếu thiếu backup phục hồi được, quyền dữ liệu Q4 hoặc còn writer ngoài kiểm soát. Giữ read cũ, khóa ghi nội dung, seed, CLI và import suốt chuyển đổi |
+| Expand | Tạo bảng cha → revision → publication → FK base → con, audit, receipt, outbox. Thêm kind/version nullable vào 6 bảng, giữ JSON cũ. FK/CHECK mới trên bảng có dữ liệu dùng NOT VALID, index theo §5 | Trên bảng nhỏ dùng DDL giao dịch với lock_timeout 2 s, statement_timeout hữu hạn. Hết hạn rollback và chạy lại ngoài giờ. Bảng lớn tạo index concurrently ngoài transaction, kiểm tra invalid trước retry, chỉ gắn UQ sau kiểm trùng |
+| Backfill | Quét keyset theo PK, lô đề xuất 100, tạo item và baseline cho **mọi** dòng kể cả hidden. Chuyển liên kết theo thứ tự dưới đây. Ghi version=1, giữ timestamp và published gốc, không phát event, không tạo actor giả | Checkpoint bằng chính tập baseline đã commit theo UQ khóa tự nhiên, resume bằng anti-join và đối soát cả lô trước. Chạy lại chỉ bỏ qua khi hash, liên kết, version và trạng thái đều khớp. Khác biệt → dừng, không upsert đè |
+| Validate | So từng khóa, snapshot dựng lại, tổng và thứ tự từng cạnh, public eligibility, hai index-entries và 30 operation. VALIDATE CONSTRAINT, kiểm head và ORM diff, chạy lại backfill không phát sinh dòng | Không orphan/duplicate, không chênh ngoài các sửa lỗi được duyệt, không publication thiếu revision. Lỗi giữ bản cũ và bằng chứng, chưa switch |
+| Switch | Cài default false ORM/DB, kind hằng, version/kind NOT NULL. Chuyển toàn bộ reader sang FK và policy §8.1. Dừng cache cũ, purge mọi replica/CDN, kiểm HTML thực, chạy canary trước mở ghi và relay | Chặn writer cũ bằng quyền DB và deployment. API mới vẫn phục vụ client cũ. Xác nhận health, audit, backlog, không lộ dữ liệu. Không phục vụ qua replica thiếu bản cập nhật |
+| Contract | Chỉ sau cửa sổ rollback Q14, không còn reader cũ qua log, restore drill và chủ dự án duyệt | Migration khác mới bỏ các cột JSON quan hệ cũ. Giữ snapshot/lịch sử. Không xóa trong W1 |
+
+**Ánh xạ backfill.** Nạp topic từ `knowledge_hubs.topics` trước. Xử lý category, ecatalogue, solution → product → recipe → article. Product map danh sách eCatalogue theo slug. Ingredient ưu tiên code, đối chiếu product_slug nếu có, chỉ nhận slug đơn khi resolve duy nhất. Cả hai null là nguyên liệu tự do. Với article, đổi product_slugs sang code, resolve recipe_slugs và cặp hub/topic, lấy sort_order từ vị trí trong topics[].articles. Bài không topic hợp lệ khi không có cạnh ngược. Giữ thứ tự mảng, số chính xác, NULL, source_note và khóa có số 0 đầu. Không suy diễn dữ liệu thiếu. Backfill đọc projection cũ trong cửa sổ đóng ghi, không đi qua API công khai đã lọc.
+
+**Chặn chuyển sai.** Trùng code/slug, khóa khác nhau sau chuẩn hóa, topic mâu thuẫn hai chiều, FK mồ côi, cạnh UQ trùng, mã/slug bất nhất, sai kiểu, tràn độ dài hoặc mất độ chính xác → ghi bảng kê lỗi hạn quyền theo loại/khóa/thứ tự và lý do, dừng lô, chủ dữ liệu sửa có audit rồi chạy lại. Không bỏ phần tử, ghép theo tên, tự tạo cha, đổi ẩn thành hiện hay cắt chuỗi. GTIN trùng là cảnh báo cần xác minh, chưa là UQ. Xác thực chính sách link khi đọc, giữ nguyên link gốc trong vùng nội bộ. Seed `0001` có link bị ẩn vẫn phải round-trip.
+
+**Seed và rollback.** Sau switch tắt `SEED_REFERENCE_DATA` ở production. Dev/CI chỉ bootstrap DB rỗng được chỉ định, dùng baseline tường minh cho fixture được duyệt. Khi chạy lại bỏ qua mọi khóa đã tồn tại (cả version 1, hub, company và item chỉ có nháp). Cấm cập nhật bằng `_upsert` và tránh tạo quan hệ lai khi manifest khác. Nhập lại dữ liệu thật phải qua nháp. Không tự xuất bản khi import.
+
+- Trước mở ghi: rollback code có kiểm soát, giữ bảng mới và dữ liệu cũ. Không quay lại đường đọc làm lộ dữ liệu đã gỡ. Nếu không có reader an toàn thì giữ maintenance/503. Trước switch không chạy song song writer, sau switch chỉ có một nguồn ghi. Tránh dual-write hai hệ thống.
+- Sau mở ghi: luôn dựng lại các cột JSON cũ từ quan hệ trong **cùng** transaction đến hết kỳ tương thích (với hub cập nhật cả hub cũ/mới theo thứ tự). Chúng chỉ là bản sao, không khôi phục quyền sửa cho app cũ. Rollback giao diện/worker độc lập, dừng ghi, giữ API tương thích có kiểm public, snapshot, receipt và backlog. Ưu tiên sửa tiến, không downgrade/drop. Không thể phục hồi lịch sử từ JSON cũ.
+- Sự cố DB: cô lập writer, lưu WAL và dữ liệu sau mốc, PITR sang DB khác, đối soát đủ mọi giao dịch đã xác nhận theo receipt/audit/publication và replay có khóa chống trùng. Không chuyển traffic nếu thiếu commit hay chưa xác nhận được lệnh gỡ. Bỏ cache cũ, khởi tạo lại stream, resync khách và relay tồn, không phục hồi phiên đã thu hồi. C ghi RPO/RTO thực đo. Không hứa không mất dữ liệu chỉ dựa trên backup định kỳ.
+
+## 7. Vòng đời và giao dịch
+
+### 7.1 Snapshot, duyệt, khôi phục
+
+Mỗi item có chuỗi revision (lịch sử biên tập) và chuỗi publication (lịch sử hiển thị) độc lập. Chưa có publication → version NULL, kể cả đã duyệt. Revision đã duyệt giữ trạng thái `approved` dù đã phát hành hay bị thay. `baseline` phản ánh dữ liệu nhập, không giả chữ ký duyệt. Gỡ giữ dòng và revision, tăng version, đặt visible=false. `current_revision_id` luôn lấy từ lần phát hành mới nhất. `published` trên AdminEntry là cờ của chính dòng, `visible` trong publication là quyết định lúc ghi. Điều kiện đọc hiệu lực còn phụ thuộc §8.1.
+
+| Lệnh | Điều kiện khi giữ khóa | Hiệu ứng duy nhất |
+|---|---|---|
+| create | base bằng version hiện tại kể cả NULL; item chưa có dòng cho phép nhiều nháp | cấp số, draft đầy đủ, không đổi public |
+| update | draft, khớp expected_hash và base | thay snapshot và các con, tính hash lại, updated_by = người sửa |
+| submit | draft, hash và base khớp, kiểm toàn bộ trường và tham chiếu | submitted, ghi submitted_at. Từ đây chỉ đọc nội dung |
+| approve/reject | submitted và hash đúng. Approve cần base còn mới, kiểm lại dữ liệu và Q1. Reject cho phép bản cũ kèm lý do | approved hoặc rejected, ghi quyết định một lần |
+| publish | chỉ approved chưa từng phát hành, base khớp | thêm version, chuyển sang revision được duyệt |
+| unpublish | bản hiện hành đang bật, version khớp | thêm version giữ revision, tắt, không đòi base của lần duyệt |
+| republish | bản đang tắt, đúng revision hiện hành đã duyệt | thêm version bật lại. Baseline chưa qua duyệt phải restore → submit → approve → publish |
+| restore | nguồn cùng item đã từng phát hành kể cả baseline, version hiện tại khớp | sao chép thành draft mới dựa trên version hiện tại, ghi restored_from, giữ lịch sử. Không tự bật public |
+
+Draft cũ không được tự ghép với phiên bản mới. Khi stale hoặc rejected, preview hai bản riêng, biên tập viên tạo draft khác trên bản mới nhất và chọn lại thay đổi. Không sửa bản đã nộp. Preview dựng từ snapshot riêng, hiển thị nguồn, trường khác với live, cảnh báo liên kết ẩn/đã lỗi. Cho xem lịch sử dù đích hiện bị ẩn, không cấp URL preview công khai.
+
+**Full snapshot v1.** `data` trên dây gồm trọn bộ trường biên tập §8.4, cả giá trị null và mảng rỗng, không chứa trường runtime. Trong DB tách quan hệ sang §5.3, JSONB chỉ lưu phần còn lại. Với product và article, bỏ cả FK phân loại, company, hub/topic, sort_order của bài khỏi JSONB, lấy từ revision_products và article_placement. Dựng lại bằng join đúng revision và pos, không trộn với nội dung hiện tại. Chỉ lưu ID bất biến của tài nguyên được tham chiếu, không đóng băng tên/dữ liệu của chúng. Đổi schema cần bộ đọc v1 và chuyển đổi khi tạo draft, không tính lại hash cũ. Restore giữ khóa/slug đã cấp, nếu không còn thỏa validation thì trả 422 kèm đường dẫn trường để tạo bản chỉnh sửa thủ công.
+
+Hash chỉ server tính trên object `{schema_version,entity_type,entity_key,base_version,data}` sau chuẩn hóa. Sắp khóa đệ quy, giữ thứ tự mảng, UTF-8, không đổi Unicode, không NaN, quantity ở dạng số nguyên phần nghìn trong bản dùng để hash (chuyển bằng Decimal chính xác). SHA-256 hex thường của `json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",",":"), allow_nan=False).encode("utf-8")`. Không hash actor/trạng thái/time. Client dùng nguyên hash server gửi. Nếu cùng hash và vẫn draft, cập nhật trùng nội dung không đổi tác giả. Kiểm digest sau round-trip DB và trước quyết định/phát hành, sai dữ liệu lưu → rollback, 503 và báo động.
+
+### 7.2 Đồng thời, idempotency và rollback
+
+1. Xác thực, giới hạn, validate shape trước khóa. Mỗi lệnh ghi có `Idempotency-Key` UUID mới do client sinh. Lưu key này vào command_receipts.request_id, phân biệt với request_id truy vết HTTP mới mỗi lần gửi. Cùng actor và key dùng khóa giao dịch theo cặp (PG advisory xact lock trên hash 64 bit, va chạm chỉ tăng chờ). Kiểm lại quyền hiện tại trước trả kết quả cũ. `request_hash` tính trên operationId, path chuẩn gồm các ID và body chuẩn như trên. Trùng request trả nguyên status/result đã commit trong 24h, không chạy lại kể cả khi live đã đổi. Khác request → 409 `idempotency_conflict`. Sau hạn, không tự retry, đọc lại trạng thái trước khi tạo lệnh mới. Không bảo đảm dedup vô hạn cho create/restore.
+2. PostgreSQL READ COMMITTED. Thứ tự khóa chung: receipt → user hiện tại FOR SHARE (đọc lại active/role) → item FOR UPDATE → revision FOR UPDATE → các đích tham chiếu theo thứ tự (kind,key) FOR SHARE. Với W1 dùng **một** advisory xact lock riêng cho mọi thay đổi publication, lấy trước item để tuần tự hóa đồ thị phụ thuộc, kể cả gỡ danh mục và xuất bản sản phẩm. Không dùng khóa này cho sửa draft. Không gọi mạng khi giữ khóa. Giới hạn chờ 2 s, deadlock/serialization rollback toàn bộ, retry tối đa 2 lần cùng request, hết lượt trả 503 Retry-After. Đo contention trước khi thay bằng khóa từng nhóm.
+3. Khi tạo nháp, `INSERT ... ON CONFLICT(kind,key) DO NOTHING` rồi đọc item có khóa trong lệnh kế tiếp, recheck base. Cấp số bằng `UPDATE ... SET next_no=next_no+1 RETURNING next_no-1` trong cùng transaction, không dùng MAX+1. Baseline cấp số 1 và để next_no=2. Create NULL khi đã có dòng → 409 already_exists. Chỉ khóa theo revision sau khi resolve item và kiểm lại liên kết. Không giữ khóa qua nhiều HTTP request.
+4. Khi cập nhật, ghi audit action theo operationId, bổ sung decision hoặc action của publication trong metadata. Mọi thay đổi thành công cùng commit với audit và receipt. Thất bại rollback cả snapshot, con, projection, publication, outbox, receipt và success audit. Ghi audit denied/failed đã lọc bằng giao dịch riêng, không lưu nguyên request. Mất kết nối sau commit → client retry cùng key. Không trả thành công trước commit.
 
 ```text
-draft ──approve(data_hash)──▶ approved ──publish(expected_version)──▶ published ──(revision khác được xuất bản)──▶ superseded
-  │                                                                          ▲
-  └──reject──▶ rejected                     republish khi đã gỡ: publish lại đúng revision đang "published"
-```
-
-- Chỉ sửa được khi `draft`. Duyệt phải gửi kèm `data_hash` người duyệt đã xem → duyệt đúng nội dung, sau duyệt revision **bất biến**.
-- Gỡ xuất bản (`unpublish`): đặt `published = false`, tăng `version`, ghi audit + outbox; revision vẫn giữ `published` (nghĩa là "nội dung của bản công khai hiện tại"). Xuất bản lại = gọi publish với chính revision đó.
-
-### 7.2 Transaction xuất bản (một commit, không gọi mạng)
-
-```text
-BEGIN
-  SELECT dòng công khai FOR UPDATE                       -- null nếu nội dung mới
-  SELECT revision WHERE id = revision_id AND entity_type = type AND entity_key = key FOR UPDATE
-  nếu không khớp → 404 not_found
-  if revision.status == 'published':
-      nếu chưa thấy dòng đích, đọc lại FOR UPDATE sau khi lấy khóa revision
-      if dòng.published and dòng.version == COALESCE(expected_version, 0) + 1:
-          → trả kết quả hiện tại (replay idempotent, KHÔNG tạo sự kiện mới)
-      if not dòng.published and dòng.version == expected_version:
-          → xuất bản lại sau khi gỡ (chuyển đến kiểm tham chiếu)
-      else → 409 stale_version
-  kiểm: revision.status == 'approved'                   else 409 revision_not_approved
-  kiểm: expected_version IS NOT DISTINCT FROM dòng.version (null nếu mới) → sai: 409 stale_version
-  kiểm: revision.base_version IS NOT DISTINCT FROM dòng.version            else 409 stale_revision (phải tạo nháp mới)
-  kiểm tham chiếu: danh mục/công ty tồn tại, product_code trong công thức tồn tại, hub tồn tại …
-  module sở hữu áp dữ liệu (catalog.apply_published / content.apply_published):
-      ghi trường, tính lại search_text, published = true, version += 1 (mới: version = 1)
-  UPDATE revision khác đang 'published' → 'superseded'
-  UPDATE revision này → 'published', published_by, published_at
-  INSERT outbox_events (tags tính sẵn trong transaction)
-  INSERT audit_logs (metadata gồm revision_id, version, event_id, thời điểm trả về)
+BEGIN theo thứ tự trên, trả sớm nếu trúng receipt
+  item = khóa đúng (type,key), head = publication version lớn nhất hoặc NULL
+  nếu projection không khớp head → 503 integrity_error
+  nếu expected_version IS DISTINCT FROM head?.version → 409 stale_version
+  nếu action = unpublish:
+      cần head.visible = true, nếu không → 409 invalid_transition
+      R = revision của head, visible = false
+  nếu action = republish:
+      cần head tồn tại, visible=false, revision_id == head.revision_id
+      R = revision liên kết với item, cần R.status=approved
+      visible = true                         # không so R.base_version
+  nếu action = publish:
+      R = revision liên kết với item, cần approved, chưa có publication cho R
+      nếu R.base_version IS DISTINCT FROM head?.version → 409 stale_revision
+      visible = true
+  kiểm Q1 và quyền trên item, kiểm slug bất biến
+  nếu visible: kiểm hash, snapshot, tham chiếu và chính sách hiện tại, kể cả republish
+  lấy khóa phụ thuộc cũ và mới, v = COALESCE(head.version,0)+1
+  INSERT publication(item, v, R, action, visible, actor, reason)
+  nếu visible: module sở hữu upsert nội dung từ R và tính lại search_text chỉ từ trường của chính dòng
+  đặt version=v, published=visible, updated_at=thời điểm giao dịch
+  INSERT đúng một outbox cho (item,v) với tag cũ ∪ mới
+  INSERT audit và receipt với kết quả, kể cả event_id
 COMMIT
 ```
 
-- Khóa của publish là `(type, key, revision_id, expected_version)`. Lần đầu tạo mới gửi `expected_version: null`. Nếu gọi lại ngay, trả cùng `PublishResult` từ audit kể cả khi outbox đã dọn. Sau lần đổi version tiếp theo, yêu cầu cũ nhận 409. Gỡ bản công khai khóa cùng dòng, kiểm version và trạng thái, rồi ghi trong một transaction như mục 7.1. Gỡ lặp không tăng version hay tạo sự kiện thứ hai.
-- Hai revision khác nhau cùng xuất bản trên một dòng đã có thì người sau nhận 409. Khi tạo mới, `FOR UPDATE` không khóa được dòng chưa tồn tại. Nếu trùng PK, rollback rồi đọc lại để phân biệt phát lại cùng yêu cầu với xung đột. Trùng slug với khóa khác → 409 `already_exists`.
-- Module `content` sở hữu revision (theo ADR 0004) và gọi hàm công khai của `catalog` để áp dữ liệu sản phẩm/danh mục — không ghi thẳng bảng của module khác.
+Ba nhánh loại trừ nhau. Gỡ giữ nguyên các trường đã chiếu, chỉ đổi cờ/version/timestamp. Không phụ thuộc kiểm hash hay quyền đọc tham chiếu đã ẩn. Lỗi toàn vẹn cần chặn ngay đường đọc và chuyển sang thủ tục cô lập, không tự sửa lịch sử. Không có head thì chỉ publish với expected_version NULL. Khác item → 404. Lệnh mới khác key trên version cũ → 409, kể cả lần gỡ thứ hai. Trùng slug khác code rollback → 409. Không tăng version khi submit/approve. Label hiển thị “đang công khai” lấy từ hiệu lực đọc, không suy từ trạng thái duyệt.
 
-### 7.3 Chuyển sự kiện (relay) — A viết hàm, C chạy lịch
+### 7.3 Relay, thứ tự và phục hồi
 
-```text
-tx1 (ngắn): chọn ≤ N sự kiện chờ FOR UPDATE SKIP LOCKED; đặt next_attempt_at = now() + 60 s (lease), attempts += 1; COMMIT
-ngoài transaction, theo thứ tự created_at:
-   1) POST revalidate tới Web B2B (ký HMAC, timeout 5 s)
-   2) XADD fudii:events:public MAXLEN ~ 10000  (bản chiếu công khai)
-tx2: thành công → published_at = now(), last_error = null
-     thất bại  → next_attempt_at = now() + min(2^attempts, 300) s (+ jitter), last_error (cắt 500 ký tự)
-```
+Outbox là hàng đợi duy nhất. Một chuyển trạng thái thành công → một event, kể cả republish (suffix published). Baseline, sửa, duyệt, restore không phát. Không gọi HTTP/XADD trong transaction phát hành. Không xác nhận đồng bộ khi chỉ mới commit.
 
-- Giao **ít nhất một lần**: sập giữa chừng có thể phát trùng; consumer bỏ qua sự kiện có `version` ≤ bản đã thấy.
-- Chỉ hoàn tất hoặc hẹn lại khi `event_id` và `attempts` vẫn khớp lần nhận việc và `published_at IS NULL`. Worker hết lease không được ghi đè kết quả mới. Kiểm lại lease trước khi gửi từng sự kiện trong lô.
-- SSE báo thay đổi sau khi yêu cầu làm mới cache thành công. Tab đọc lại API không dùng cache, so phiên bản theo `(type, slug)` và ẩn nội dung khi nhận 404. Nếu nhận sự kiện gỡ, ẩn ngay trong lúc kiểm tra.
-- Không bao giờ bỏ sự kiện: quá 10 lần vẫn giữ trạng thái chờ (giãn 5 phút) và hiện ở Admin (trường `last_event` mục 8.4) + metric (C).
-- Dọn dẹp: xóa sự kiện đã chuyển quá 7 ngày (hàm của A, C lên lịch) — thời hạn chờ Q7.
+1. `app.core.events.relay_once(limit: int = 10) -> RelayResult{claimed,delivered,failed}` xử lý 1..10 bản ghi mỗi lượt. C gọi qua Beat mỗi 2 s, tối đa 2 worker chuyên trách lúc đầu. Mỗi worker **nhận từng dòng** khi rảnh. Dừng nhận sau 20 s/lượt, không xếp chồng lịch vô hạn. `failed` đếm lần chưa giao được, gồm cả lần hẹn lại.
+2. Trong transaction ngắn, lọc chưa delivered, chưa failed, next_attempt_at ≤ DB clock, lease NULL hoặc hết hạn. Chỉ chọn version nhỏ nhất chưa delivered của mỗi item (`NOT EXISTS` version thấp hơn, kể cả đang thuê hoặc failed), ORDER BY next_attempt_at,created_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED. Tăng attempts và đặt lease_until = clock_timestamp()+30 s rồi commit RETURNING event_id và attempts làm fencing token. Không giữ connection PG khi gọi mạng.
+3. Validate envelope §8.6. POST ký riêng tới từng replica cache hoặc một cache chung có xác nhận toàn cụm (tổng ngân sách 5 s song song). Chỉ khi tất cả ACK mới XADD `fudii:events:public` MAXLEN xấp xỉ 10000, timeout 2 s. Kiểm lại lease trước từng pha, giới hạn toàn việc 10 s/dòng. Stream chỉ có tên event và public JSON. Không phát trực tiếp actor hay payload nội bộ.
+4. Mọi cập nhật sau claim dùng WHERE event_id, attempts khớp, lease_until > clock_timestamp(), published_at và failed_at NULL. Thành công đặt published_at, xóa lease/error. Lỗi bỏ lease, ghi mã lỗi đã lọc, hẹn lại sau min(300,2^min(attempts,9)+jitter[0..1]) s. Không cập nhật được dòng → mất lease, bỏ kết quả. Không reset attempts khi replay. Nếu Redis mất toàn bộ nonce thì ngừng nhận chữ ký cũ, xoay khóa hoặc đợi quá cửa sổ timestamp tối đa (610 s) trước khi nhận lại. Lỗi mạng, 409 nonce, 429, 5xx retry. 400/401/403/413/422, cấu hình sai hoặc attempts ≥ 10 và chưa giao → failed_at, alert ngay, vẫn giữ dòng. Worker chết sau claim được nhận lại khi hết hạn, cảnh báo riêng nếu attempts ≥ 10 do crash liên tục.
+5. C theo dõi tuổi đầu hàng, pending, failed và lease hết hạn. A cấp thao tác vận hành được phân quyền, ghi audit, sửa nguyên nhân rồi mở lại **cùng** event_id (xóa failed_at, đặt next_attempt_at=now). Nếu attempts đã ≥10, một lần replay lỗi lại vào failed. Không bỏ qua version bị chặn. Các item khác tiếp tục. Revalidate chỉ vô hiệu cache, không ghi snapshot. Worker cũ vẫn có thể gửi muộn sau khi mất lease, nên side effect phải lặp an toàn.
+6. `purge_delivered(older_than_days: int = 7) -> int` do C gọi hằng ngày sau Q7, xóa lô ≤ 500 đã ACK đủ tuổi, không xóa pending/failed. Receipt dọn riêng sau 24h. Sau mất Redis không phát lại toàn lịch sử đã purge, dùng snapshot và resync §8.7. Không cần bảng processed_events cho consumer chỉ đọc.
 
-### 7.4 Bảng lỗi và hậu quả
+### 7.4 Ma trận sự cố
 
-| Lỗi | Hậu quả | Xử lý |
-|---|---|---|
-| Rollback transaction xuất bản | Không có sự kiện, không đổi version | Test "rollback không phát sự kiện" |
-| Revalidate lỗi kéo dài | `revalidate: 300` không bảo đảm nội dung cũ biến mất sau 5 phút | Retry, cảnh báo và kiểm tra trực tiếp trạng thái công khai trước khi phục vụ (Q10) |
-| Redis Stream mất dữ liệu / cursor quá cũ | Tab không nhận sự kiện cũ | Gửi `resync_required`, client tải lại |
-| Relay chạy 2 bản song song | Có thể giao trùng khi lease hết hạn | Test 2 worker trên PG, kể cả worker cũ trả kết quả muộn |
-| API nhiều bản sao | Mỗi kết nối SSE tự `XREAD` stream (không dùng consumer group) | Test 2 API (C) |
+| Điểm hỏng | Kết quả bắt buộc |
+|---|---|
+| DB rollback hoặc receipt lỗi | Không có thay đổi một phần. Đọc lại/truy vấn bằng cùng key nếu mất phản hồi |
+| Commit xong, worker chết | Hàng vẫn chờ. Admin thấy pending. API đã phục vụ theo DB mới |
+| Một replica lỗi / Redis mất | Chưa ACK, retry, không serve stale. Cách ly replica không cùng chính sách |
+| XADD xong nhưng mất ACK | Có thể lặp. Không bảo đảm exactly once. Consumer so version theo (type,slug), khi gap tải lại, không áp delta |
+| Gỡ bị kẹt sau event lỗi | Quyền đọc đã đổi ở DB. Không phụ thuộc outbox để chặn, alert và replay theo thứ tự |
+| Stream trim, mất cursor, khởi động lại | Tải baseline hiện hành khi kết nối lại, không dùng ID UUID làm cursor |
 
 ## 8. Contract diff W1
 
-Phiên bản API đề xuất `0.2.0 → 0.3.0`. Chỉ **bổ sung**, không đổi hay xóa trường/route hiện có; không trường giá; không checkout.
+Đề xuất `0.3.0` trên `/api/v1`, chờ Q15, không đổi version thực tế trong W0. §8 là nguồn diff cho OpenAPI 3.1 và `@fudii/api-client` viết tay. 12 operation đề xuất = 9 trước đây + submit, listRevisions và restore. Republish dùng chung publish với action tường minh. Không có endpoint thanh toán, giá sỉ, preview công khai hay gửi URL tùy ý.
 
-### 8.1 Giữ nguyên
+### 8.1 Chính sách đọc công khai (BLOCKED Q11/Q12)
 
-Toàn bộ 30 operation ở mục 2.4 (đường dẫn, tham số, mã lỗi, `{"detail": ...}`) và 11 tool WebMCP. A1 thêm **test snapshot OpenAPI** để CI phát hiện thay đổi phá vỡ.
+Tất cả handler dùng chung truy vấn projection từ primary, một snapshot nhất quán cho cả tập và liên kết (một SQL hoặc read-only REPEATABLE READ ngắn). Áp dụng **trước** filter, đếm, facet, phân trang và sinh snippet. Không lấy draft, hàng thiếu publication hợp lệ hoặc liên kết lịch sử để bổ sung dữ liệu thiếu. GET detail ẩn/không tồn tại trả 404 giống nhau. Không xác minh được do hạ tầng → 503, không dùng cache cũ.
 
-### 8.2 Bổ sung vào DTO công khai
-
-| DTO (api-client) | Endpoint | Thêm |
-|---|---|---|
-| `Product` (`ProductDetail`) | `GET /catalog/products/{slug}` | `version: number` |
-| `Category` | `GET /catalog/categories`, `/{slug}` | `version: number` |
-| `Recipe` (`RecipeDetail`) | `GET /content/recipes/{slug}` | `version: number` |
-| `Article` (`ArticleDetail`) | `GET /content/articles/{slug}` | `version: number` |
-| `Ecatalogue` | `GET /content/ecatalogues[/{slug}]` | `version: number` |
-| `Solution` | `GET /content/solutions[/{segment}]` | `version: number` |
-
-Tool WebMCP chọn trường tường minh nên không bị ảnh hưởng. `ProductSummary`, `IndexEntry` không đổi.
-
-### 8.3 Endpoint mới
-
-`{type}` ∈ `product | category | article | recipe | ecatalogue | solution`; `{key}` = `code` (product), `slug`, hoặc `segment` (solution).
-
-| Method & path · `operationId` đề xuất | Quyền | Mô tả | Thành công |
-|---|---|---|---|
-| `GET /admin/content/{type}` `?q&published&limit≤100&offset` · `listAdminContent` | `content:manage` | Danh sách cả bản ẩn, kèm số nháp đang mở | 200 `AdminEntryPage` |
-| `GET /admin/content/{type}/{key}` · `getAdminContent` | `content:manage` | Bản công khai (kể cả đang ẩn) + version + danh sách revision + `last_event` | 200 `AdminEntry` |
-| `POST /admin/content/{type}/{key}/revisions` · `createRevision` | `content:manage` | Tạo nháp `{base_version, data}` | 201 `Revision` |
-| `GET /admin/revisions/{id}` · `getRevision` | `content:manage` | Xem nháp (dùng cho preview trong Admin), `Cache-Control: no-store` | 200 `Revision` |
-| `PATCH /admin/revisions/{id}` · `updateRevision` | `content:manage` | Sửa nháp `{data, expected_hash}` (chỉ khi `draft`) | 200 `Revision` |
-| `POST /admin/revisions/{id}/review` · `reviewRevision` | `content:publish` (**mới**) | `{decision: approve hoặc reject, data_hash, note?}` | 200 `Revision` |
-| `POST /admin/content/{type}/{key}/publish` · `publishContent` | `content:publish` | `{revision_id, expected_version}` | 200 `PublishResult` |
-| `POST /admin/content/{type}/{key}/unpublish` · `unpublishContent` | `content:publish` | `{expected_version, reason}` | 200 `PublishResult` |
-| `GET /events/public` · `streamPublicEvents` | công khai | SSE sự kiện công khai (A1b) | 200 `text/event-stream` |
-
-Mọi request ghi vẫn cần `x-fudii-csrf: 1`. Preview chỉ trong Web Admin (dựng từ `data` của revision) — Web B2B **không** có chế độ nháp ở W1.
-
-`AdminEntryPage = {items: AdminSummary[], total: number}`. Mỗi `AdminSummary` gồm `entity_type`, `entity_key`, `slug`, `published`, `version`, `draft_count` (số revision `draft`). Tìm `q` theo khóa hoặc tên/tiêu đề, lọc `published` nếu có, sắp theo `entity_key` tăng dần. `limit` mặc định 24 (1–100), `offset` mặc định 0 (≥ 0). `total` tính trước phân trang. Với nội dung chỉ có nháp, `live`, `slug`, `version`, `last_event` đều `null`, `published = false`. Các response Admin dùng `Cache-Control: no-store`.
-
-### 8.4 DTO
-
-Với nội dung đã có, `data` là các trường thay đổi so với `base_version`. Bỏ qua trường thì giữ giá trị gốc, `null` chỉ để xóa trường nullable. `PATCH` thay toàn bộ tập thay đổi sau khi kiểm `expected_hash`. Nội dung mới dùng `base_version: null` và phải đủ trường bắt buộc. Client gửi lại hash do server trả về.
-
-Trường được phép trong `data` (Pydantic `extra="forbid"` → gửi `price`, `published`, `version`, `search_text` hay khóa lạ đều bị 422):
-
-| `type` | Trường sửa được |
+| Dữ liệu | Quy tắc đề xuất khi thu hồi |
 |---|---|
-| product | `slug` (chỉ khi chưa từng xuất bản), `gtin` (kiểm checksum), `name`, `brand`, `company_code`, `category_slug`, `unit`, `pack_size`, `origin`, `shelf_life`, `purchase_url` (bắt buộc `https://`), `image`, `ecatalogues` + nhóm SEO |
-| category | `name`, `description`, `group_name`, `brands_summary`, `uses`, `sort_order` + SEO |
-| recipe | `title`, `cuisine`, `dish_type`, `station`, `segments`, `time_minutes`, `level`, `servings` (> 0), `image_url`, `lead`, `ingredients` (kiểm `product_code`, server tính `product_slug`), `steps`, `tips` + SEO |
-| article | `title`, `summary`, `image_url`, `read_minutes`, `body`, `product_slugs`, `recipe_slugs`, `hub_slug`, `topic_slug` (kiểm các tham chiếu nếu có) + SEO |
-| ecatalogue | `name`, `segment_label`, `tagline`, `audience`, `benefits` + SEO |
-| solution | `name`, `ecatalogue_brand`, `tagline`, `image_url`, `pains`, `challenges`, `tool` + SEO |
+| category → product | Chỉ đọc product khi cả product và category đang bật. Gỡ category ẩn sản phẩm khỏi detail, danh sách, brand/count, tìm kiếm, index và mọi liên kết. Bật lại category chỉ khôi phục các product vẫn bật. Không tự tăng version con |
+| ecatalogue ↔ product | Lọc catalogue ẩn trước khi trả mảng hoặc áp filter. Gỡ catalogue không tự gỡ sản phẩm |
+| ingredient → product | Giữ mô tả nguyên liệu độc lập đã duyệt, đặt cả code và slug về null nếu product không còn hiệu lực. Filter recipe theo product ẩn trả rỗng kể cả biết code |
+| article ↔ product/recipe, hub/topic → article | Bỏ slug ẩn, cả hai chiều. Hub chỉ dựng các bài đủ điều kiện. Tắt article phải mất khỏi search, topic và index |
+| company, hub, topic | Chưa có flag trong `0001`. W1 thêm `published boolean NN DEFAULT false` cho companies, knowledge_hubs và hub_topics, backfill theo danh sách được phép Q4/Q12. Vendor tắt ẩn cả product. Hub tắt ẩn topic và bài thuộc hub, topic tắt ẩn bài thuộc topic. Bài độc lập vẫn được đọc. Chưa có quyền thay trực tiếp qua UI |
+| Text, media, SEO | Không nhúng URL/HTML nội bộ tùy ý. Text độc lập có thể nhắc hàng đã gỡ. Khi thu hồi bắt buộc cả nội dung sao chép, lập danh sách bài/media liên quan và chặn các nguồn đó trước khi xác nhận. Không hứa xóa dữ liệu người đọc đã tải |
 
-Nhóm SEO = `seo_title`, `meta_description`, `social_image_url`, `author_name`, `source_note`, `noindex`. Kiểm cả cấu trúc JSON lồng nhau theo từng loại. Chỉ trả `purchase_url` công khai qua `allowed_purchase_url` như hiện tại.
+Ba tập tham chiếu tĩnh trên chỉ được nạp/thu hồi bằng đợt vận hành có audit, khóa ghi, làm mới toàn bộ và buộc resync khi mở lại, không mở writer đằng sau API. Nếu cần đổi thường xuyên, đưa vào cùng vòng đời revision qua diff được duyệt trước khi mở. `noindex` chỉ loại khỏi sitemap và đặt robots, không phải quyền truy cập. Tìm kiếm không lưu tên danh mục trong search_text sản phẩm, dùng join hiện hành nếu cần tìm theo tên. Tạo lại search_text khi switch. Phân loại, link, ảnh và source_note đều phải qua allowlist, kể cả trong JSON-LD, social preview, WebMCP và file xuất.
 
-`Revision`:
+### 8.2 Tương thích
+
+Giữ path, method, operationId tự sinh, query, cookie, DTO, lỗi và status của 30 operation §2.4. Thêm `version` (integer v, bắt buộc sau switch) vào ProductDetail→Product, CategoryOut→Category, RecipeDetail→Recipe, ArticleDetail→Article, EcatalogueOut→Ecatalogue, SolutionOut→Solution ở **mọi** route đang trả đúng DTO đó. Thêm `seo: SeoOut` (client `seo?: Seo` khi chạy hỗn hợp) vào EcatalogueOut ở cả list và detail để metadata dùng noindex và SEO hiện có. Không đổi Summary, HubOut, SearchHit hay IndexEntry. Client trong giai đoạn chạy hỗn hợp nhận `version?: number`, thiếu thì đọc lại, không suy là version=1. Deploy server trước khi yêu cầu trường mới. Không dùng version một item làm ETag cho cả đồ thị. Test cùng client cũ và mới, 11 tên/input/output tool §2.4 giữ nguyên. Calculator dùng giá do người dùng nhập, không đưa vào catalog/event.
+
+### 8.3 OpenAPI operation và client
+
+Path tương đối. `T=/admin/content/{type}`, `K=T/{key}`, `R=/admin/revisions/{id}`. Type enum §5.3, id UUID revision, key là khóa tự nhiên của bảng, không nhận UUID item thay cho code. M = content:manage, P = content:publish. Lệnh P cũng cần M để truy cập các bản liên quan. Client export hàm trùng operationId, path params trước rồi input, trả Promise của DTO, stream theo §8.7. Trừ SSE, dùng cookie session, JSON, `Cache-Control: private, no-store`. Tất cả lệnh ghi bắt buộc header CSRF và Idempotency-Key.
+
+| Method, path | operationId | Quyền | Params/body chính xác | Thành công |
+|---|---|---|---|---|
+| GET T | listAdminContent | M | q, published, status, category, limit, offset | 200 AdminEntryPage |
+| GET K | getAdminContent | M | — | 200 AdminEntry |
+| POST K/revisions | createRevision | M | {base_version:v?,data:Snapshot} | 201 Revision |
+| GET R | getRevision | M | — | 200 Revision (preview) |
+| PATCH R | updateRevision | M | {expected_hash:hash,data:Snapshot} | 200 Revision |
+| POST R/review | reviewRevision | P | {decision:approve/reject,data_hash:hash,note:string?} | 200 Revision |
+| POST K/publish | publishContent | P | {action:publish/republish,revision_id:uuid,expected_version:v?} | 200 PublishResult |
+| POST K/unpublish | unpublishContent | P | {expected_version:v,reason:string} | 200 PublishResult |
+| GET /events/public | streamPublicEvents | public | Last-Event-ID tùy chọn | 200 text/event-stream |
+| POST R/submit | submitRevision | M | {data_hash:hash} | 200 Revision |
+| GET K/revisions | listRevisions | M | status, before, limit | 200 RevisionPage |
+| POST K/restore | restoreRevision | M | {revision_id:uuid,expected_version:v} | 201 Revision |
+
+**Danh sách**: query đều tùy chọn. limit 1..100 mặc định 24, offset 0..10000 mặc định 0. q 1..100 sau trim, tìm literal không dấu theo key hoặc tên/title hiện hành và draft, escape ký tự LIKE. published boolean lọc cờ của chính dòng, không có projection tính false. status enum revision, lọc EXISTS. category là slug, chỉ cho type=product, lọc theo FK của bản hiện hành kể cả đang ẩn. Kết hợp AND, không nhân đôi item. Sắp key tăng dần, total trước offset. Trang quá cuối trả items rỗng, item không có revision không được liệt kê. Lịch sử sắp revision_no giảm dần. before int dương độc quyền, trả số cuối trang làm next_before nếu còn bản ghi, ngược lại null. Thay đổi xen kẽ có thể làm dịch offset, B tải lại danh sách sau ghi, history dùng before. Không cho sort tùy ý, tham số lạ/lặp → 422.
+
+### 8.4 DTO và validation
+
+Mọi trường trong mô tả DTO/body thành công và request bắt buộc, `?` nghĩa là nhận null. Mốc thời gian UTC ISO8601 đuôi Z. UUID dạng chuỗi chuẩn. Các object đầu vào đóng đệ quy, cấm khóa trùng, field lạ, ép kiểu lỏng, NaN và control char ngoại trừ newline/tab trong văn bản. Body ≤ 256 KiB UTF-8, chỉ application/json. Snapshot là oneOf sáu object theo type của path hoặc item đã resolve từ R, schema_version=1. Đối chiếu độ dài và null theo §5.2/5.3. Không lấy actor, tenant, quyền, trạng thái, version nội bộ hay slug dẫn xuất từ client.
+
+- `AdminSummary` = {entity_type,entity_key,slug:string?,published:boolean,effective_visible:boolean,version:v?,open_draft_count:int,submitted_count:int,title_or_name:string,updated_at:ts,last_event_status:pending/delivered/failed?}. Title/name lấy từ live hoặc revision số lớn nhất khi chỉ có nháp. updated_at = thời điểm mới nhất giữa revision và publication. Đếm riêng status draft và submitted. last_event_status bằng last_event.status hoặc null. Slug = segment cho solution, slug cho loại khác. Khi chưa có publication, slug/version null, hai cờ false, live/current_revision_id/last_event null. `AdminEntryPage` = {items:AdminSummary[],total:int}. `AdminEntry` = AdminSummary + {live:Snapshot?,current_revision_id:uuid?,last_event:EventState?}. Live là nội dung cuối kể cả khi gỡ. GET K trả 404 nếu không có item. Lịch sử tải bằng endpoint riêng.
+- `RevisionSummary` = {id,entity_type,entity_key,revision_no,base_version?,restored_from?,status,schema_version,data_hash,created_by?,updated_by?,created_at,updated_at,submitted_at?,reviewed_by?,reviewed_at?,review_note?} theo §5.3. `Revision` thêm {data:Snapshot}. `RevisionPage` = {items:RevisionSummary[],next_before:int?}. B hiển thị “hiện hành” theo current_revision_id và hai cờ, không dùng status để kết luận public.
+- `PublishResult` = {entity_type,entity_key,slug,revision_id,version,published:boolean,action,occurred_at,event_id,propagation_status:"pending"}. Action là lệnh vừa ghi. Gỡ vẫn trả revision_id, published=false. Kết quả commit không chứng minh đã đồng bộ. `EventState` = {event_id:uuid,status:pending/delivered/failed,attempts:int,published_at:ts?,last_error:string?} trên version hiện tại, null nếu baseline hoặc hết retention. Không suy null là đã giao.
+- Snapshot luôn **thay toàn bộ**, kể cả PATCH. Không merge với live. Tất cả loại có `seo_title?, meta_description?, social_image_url?, author_name?, source_note?, noindex` và các trường dưới. Key nằm ở path, không cho sửa. Slug chữ thường ASCII `^[a-z0-9]+(-[a-z0-9]+)*$`, product code `^[A-Za-z0-9_-]{1,20}$` giữ case và số 0 đầu. Không trim hay đổi khóa ngầm.
+
+| Loại | Trường ngoài SEO |
+|---|---|
+| product | slug, gtin?, name, brand, company_code, category_slug, unit?, pack_size?, origin?, shelf_life?, purchase_url?, image?, ecatalogues:slug[] |
+| category | name, description?, group_name?, brands_summary?, uses:string[], sort_order:int |
+| recipe | title, cuisine?, dish_type?, station?, segments:string[], time_minutes?, level?, servings, image_url?, lead?, ingredients:[{name,quantity:number,unit,product_code?}], steps:string[], tips:string[] |
+| article | title, summary?, image_url?, read_minutes?, body:Block[], product_slugs:slug[], recipe_slugs:slug[], hub_slug?, topic_slug?, sort_order:int |
+| ecatalogue | name, segment_label?, tagline?, audience:string[], benefits:string[] |
+| solution | name, ecatalogue_brand?, tagline?, image_url?, pains:Pain[], challenges:Challenge[], tool:{name,description}? |
+
+`Block` = tuple [p/h/tip,string] hoặc [ul,string[]]. `Pain` = {title,pillar:string?,text}, `Challenge` = Pain + {context}. Text thuần 1..4000 ký tự nếu không có limit cụ thể, tên/tiêu đề NN không trắng. Mảng tối đa 200 phần tử mỗi cấp, cạnh duy nhất theo §5.3, thứ tự theo mảng. Article không hub có sort_order=0. Số int32, thời lượng/khẩu phần > 0, quantity > 0 tối đa 12 số nguyên và 3 số lẻ, không làm tròn. GTIN chuỗi 8/12/13/14 chữ số kiểm mod-10. FK tồn tại ngay ở draft. Submit, duyệt và phát hành phải kiểm đích đang công khai và link hợp lệ, trừ khi gỡ. Link cũ bị chặn không được tái công bố, phải sửa hoặc bỏ. Không nhận giá, raw HTML, search_text hay product_slug trong ingredient.
+
+**Fixture test** (dữ liệu giả lập, không seed). Snapshot đầy đủ ở trạng thái draft, sau submit/approve dùng cùng id cho ví dụ publication và sự kiện ở §8.6.
 
 ```json
 {
   "id": "7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10",
+  "schema_version": 1,
   "entity_type": "product",
   "entity_key": "03760137",
-  "revision_no": 2,
   "base_version": 1,
+  "data": {
+    "slug": "thit-heo-hop-classic-spam-198-g",
+    "gtin": null,
+    "name": "Thịt heo hộp Classic Spam 198 g",
+    "brand": "SPAM",
+    "company_code": "DT",
+    "category_slug": "thit",
+    "unit": "Hộp",
+    "pack_size": "24 Hộp/thùng",
+    "origin": "Mỹ",
+    "shelf_life": "36 tháng",
+    "purchase_url": null,
+    "image": "/images/products/03760137.webp",
+    "ecatalogues": [
+      "global-selection",
+      "hang-quen",
+      "ke-vang",
+      "nang-niu"
+    ],
+    "seo_title": null,
+    "meta_description": null,
+    "social_image_url": null,
+    "author_name": null,
+    "source_note": null,
+    "noindex": false
+  },
+  "revision_no": 2,
   "status": "draft",
-  "schema_version": 1,
-  "data": {"name": "Thịt heo hộp Classic Spam 198 g", "pack_size": "24 Hộp/thùng", "seo_title": null},
-  "data_hash": "b3e58e046f47e6fd0d6bf89a97b69e2714fee1211f7e3f5f6cc735633045945a",
+  "restored_from": null,
+  "data_hash": "78def8aebeae211043ecb4f4468795efc63e72ce1bd54a4f1974552711631ee2",
   "created_by": "0b5e1c8a-2f4d-4a6b-8c1e-3d5f7a9b1c2d",
+  "updated_by": "0b5e1c8a-2f4d-4a6b-8c1e-3d5f7a9b1c2d",
   "created_at": "2026-12-15T03:00:00Z",
   "updated_at": "2026-12-15T03:05:00Z",
+  "submitted_at": null,
   "reviewed_by": null,
   "reviewed_at": null,
-  "review_note": null,
-  "published_at": null
+  "review_note": null
 }
 ```
-
-`PublishResult`:
 
 ```json
 {
-  "entity_type": "product",
-  "entity_key": "03760137",
-  "slug": "thit-heo-hop-classic-spam-198-g",
-  "published": true,
-  "version": 2,
-  "revision_id": "7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10",
-  "published_at": "2026-12-15T03:10:00Z",
-  "event_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
-  "propagation_status": "pending"
+  "entity_type":"product","entity_key":"03760137","slug":"thit-heo-hop-classic-spam-198-g",
+  "published":true,"version":2,"action":"publish",
+  "revision_id":"7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10",
+  "occurred_at":"2026-12-15T03:10:00Z",
+  "event_id":"c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f","propagation_status":"pending"
 }
 ```
-
-`AdminEntry` (rút gọn):
-
-```json
-{
-  "entity_type": "product",
-  "entity_key": "03760137",
-  "slug": "thit-heo-hop-classic-spam-198-g",
-  "published": true,
-  "version": 2,
-  "live": {"name": "Thịt heo hộp Classic Spam 198 g"},
-  "revisions": [{"id": "7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10", "revision_no": 2, "status": "published", "created_by": "0b5e1c8a-2f4d-4a6b-8c1e-3d5f7a9b1c2d", "updated_at": "2026-12-15T03:05:00Z"}],
-  "last_event": {"event_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f", "published_at": null, "attempts": 1, "last_error": null}
-}
-```
-
-`propagation_status: "pending"` nghĩa là DB đã commit nhưng cache/SSE **chưa chắc** đã cập nhật; Admin theo dõi qua `last_event`.
 
 ### 8.5 Lỗi
 
-Giữ định dạng `{"detail": "<thông điệp tiếng Việt>"}` (api-client đang đọc `detail`). Endpoint mới **thêm** `code` (và dữ liệu phụ) để Admin phân biệt — client cũ bỏ qua trường lạ.
+Các operation mới trả `{detail:string,code:string,request_id:uuid}`, 409 stale có thêm `current_version:v?`, 422 thêm `fields:[{path:string,code:string}]` không echo input. Giữ detail lỗi cũ và mảng validation cũ. Middleware CSRF dùng detail cũ, client coi code/request_id vắng mặt là hợp lệ. Bổ sung field tùy chọn vào ApiError, giữ status/message và constructor cũ, giữ chuỗi header Retry-After, không retry POST bằng key mới.
 
-| HTTP | `code` | Khi nào |
-|---|---|---|
-| 401 / 403 | (như hiện tại) | chưa đăng nhập / thiếu quyền / thiếu CSRF |
-| 404 | `not_found` | không có nội dung/revision |
-| 409 | `stale_version` + `current_version` | `expected_version` lệch |
-| 409 | `stale_revision` | revision dựa trên version cũ, phải tạo nháp mới |
-| 409 | `revision_not_draft` / `revision_not_approved` | sai trạng thái |
-| 409 | `hash_mismatch` | `data_hash`/`expected_hash` khác nội dung hiện tại |
-| 409 | `already_exists` | tạo nháp "mới" (`base_version = null`) cho khóa đã tồn tại hoặc slug trùng khi xuất bản |
-| 422 | (mảng lỗi FastAPI) | dữ liệu sai, trường lạ, tham chiếu không tồn tại |
-| 503 | `stream_unavailable` | SSE: Redis lỗi hoặc đủ giới hạn kết nối (kèm `Retry-After`) |
+| HTTP | Code và cách xử lý |
+|---|---|
+| 400 / 413 / 415 | invalid_request (JSON hỏng, key thiếu/sai), body_too_large, unsupported_media_type |
+| 401 / 403 / 404 | unauthenticated, forbidden (kể cả self-review bị cấm), not_found (sai item/scope/ID), không lộ sự tồn tại qua lỗi |
+| 409 | stale_version (expected khác), stale_revision (base cũ), hash_mismatch, invalid_transition, already_exists, idempotency_conflict, reference_hidden. B tải lại, không tự ghi đè |
+| 422 | validation_error kể cả FK sai, tham chiếu trái loại, version âm, key ngoài miền, lý do gỡ trắng (1..500), reject thiếu note (1..1000) |
+| 429 / 503 | rate_limited, unavailable, integrity_error, stream_unavailable. Retry-After giây, tôn trọng backoff. Sau khi mở stream chỉ ngắt và resync |
 
-Ví dụ: `{"detail": "Nội dung đã được người khác cập nhật", "code": "stale_version", "current_version": 3}`.
+Đăng ký schemas, securitySchemes cookie, required headers, media type, enum, nullable union và responses trên OpenAPI cho từng operation. Lỗi auth trước lookup, kiểm replay sau auth trước so version, sau đó trạng thái/base/hash và tham chiếu. Không đưa stack, token hay PII vào lỗi.
 
 ### 8.6 Event schema (JSON Schema 2020-12)
 
-**Envelope nội bộ** (dòng `outbox_events`; không bao giờ gửi nguyên văn ra ngoài):
+**Envelope nội bộ** (dựng từ outbox và publication, không gửi nguyên văn):
 
 ```json
 {
@@ -726,7 +698,7 @@ Ví dụ: `{"detail": "Nội dung đã được người khác cập nhật", "c
     "schema_version": {"const": 1},
     "aggregate_type": {"enum": ["product", "category", "article", "recipe", "ecatalogue", "solution"]},
     "aggregate_id": {"type": "string", "minLength": 1, "maxLength": 160},
-    "aggregate_version": {"type": "integer", "minimum": 1},
+    "aggregate_version": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "occurred_at": {"type": "string", "format": "date-time"},
     "correlation_id": {"type": ["string", "null"], "maxLength": 64},
     "payload": {
@@ -735,9 +707,9 @@ Ví dụ: `{"detail": "Nội dung đã được người khác cập nhật", "c
       "additionalProperties": false,
       "properties": {
         "slug": {"type": "string", "minLength": 1, "maxLength": 160},
-        "revision_id": {"type": ["string", "null"], "format": "uuid"},
+        "revision_id": {"type": "string", "format": "uuid"},
         "actor_id": {"type": ["string", "null"], "format": "uuid"},
-        "tags": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "maxLength": 200}}
+        "tags": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}}
       }
     }
   }
@@ -757,7 +729,7 @@ Ví dụ: `{"detail": "Nội dung đã được người khác cập nhật", "c
     "schema_version": {"const": 1},
     "type": {"enum": ["product", "category", "article", "recipe", "ecatalogue", "solution"]},
     "slug": {"type": "string", "minLength": 1, "maxLength": 160},
-    "version": {"type": "integer", "minimum": 1}
+    "version": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
   }
 }
 ```
@@ -773,7 +745,7 @@ Ví dụ: `{"detail": "Nội dung đã được người khác cập nhật", "c
   "additionalProperties": false,
   "properties": {
     "event_id": {"type": "string", "format": "uuid"},
-    "tags": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "maxLength": 200}}
+    "tags": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}}
   }
 }
 ```
@@ -791,29 +763,36 @@ Fixture mẫu (B/C dùng cho test, chỉ trong thư mục test):
     "aggregate_version": 2,
     "occurred_at": "2026-12-15T03:10:00Z",
     "correlation_id": null,
-    "payload": {"slug": "thit-heo-hop-classic-spam-198-g", "revision_id": "7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10", "actor_id": "0b5e1c8a-2f4d-4a6b-8c1e-3d5f7a9b1c2d", "tags": ["product:thit-heo-hop-classic-spam-198-g", "catalog:products", "catalog:brands", "catalog:categories", "category:thit", "index-entries"]}
+    "payload": {"slug": "thit-heo-hop-classic-spam-198-g", "revision_id": "7f1c2a9e-4d1b-4f6e-9a39-2b8f0c6d5e10", "actor_id": "f3862c01-0d34-475d-9708-ea007fd9ad01", "tags": ["catalog:brands","catalog:categories","catalog:products","category:thit","content:articles","content:ecatalogues","content:recipes","content:search","ecatalogue:global-selection","ecatalogue:hang-quen","ecatalogue:ke-vang","ecatalogue:nang-niu","index-entries","product:thit-heo-hop-classic-spam-198-g","public:shared"]}
   },
   "public": {"schema_version": 1, "type": "product", "slug": "thit-heo-hop-classic-spam-198-g", "version": 2},
-  "revalidate": {"event_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f", "tags": ["product:thit-heo-hop-classic-spam-198-g", "catalog:products", "catalog:brands", "catalog:categories", "category:thit", "index-entries"]}
+  "revalidate": {"event_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f", "tags": ["catalog:brands","catalog:categories","catalog:products","category:thit","content:articles","content:ecatalogues","content:recipes","content:search","ecatalogue:global-selection","ecatalogue:hang-quen","ecatalogue:ke-vang","ecatalogue:nang-niu","index-entries","product:thit-heo-hop-classic-spam-198-g","public:shared"]}
 }
 ```
 
-**Gỡ nội dung (W1, đề xuất cho B/C).** Mọi đường đọc có thể chứa nội dung bị gỡ, kể cả HTML, danh sách, liên kết lồng nhau, sitemap, JSON-LD và WebMCP, phải kiểm tra dữ liệu công khai hiện hành. Dùng `no-store` cho các đường này nếu chưa kiểm tra được phiên bản trước khi trả cache. Không dùng bản lưu khi API lỗi. Nếu API trả 404, loại nội dung khỏi kết quả. Nếu không xác minh được, trả 503. Khi thu hồi, yêu cầu làm mới trên mọi bản sao. SSE chỉ giúp cập nhật tab đang mở.
+**Bất biến ngoài schema.** `aggregate_type=kind`, `aggregate_id=key`, `aggregate_version=version`, occurred_at và revision_id từ publication. Actor nếu có phải khớp actor_id của publication, không dùng created_by của draft. Prefix catalog chỉ cho product/category, còn lại content. Tên SSE giữ event_type. `public` chỉ lấy {schema_version,type=kind,slug,version}, solution dùng segment. Validate trùng khớp trước gửi. Nội dung ẩn từ baseline chưa từng công khai không được gửi định danh qua SSE. Chỉ publication ngoài baseline sinh event. Trước XADD, nếu event bật đã lỗi thời hoặc đích không còn visible thì phát control frame resync_required (reason=stream_reset) thay định danh. Với gỡ, chỉ gửi *.unpublished khi có lần publish/republish cho cùng khóa đã qua policy, nếu không thì resync_required. Vẫn ACK cùng event sau khi invalidate. Kiểm lại trước gửi kể cả replay bằng truy vấn ngắn theo lô, không giữ session lúc chờ. Khi nghi ngờ trạng thái hoặc yêu cầu ẩn cả định danh, chỉ báo resync. Payload của thông báo nội dung chỉ có bốn trường.
 
-**Tag cache** (backend tính trong transaction; B gắn tag tương ứng vào `fetch` của Web B2B):
+**Đồ thị vô hiệu hóa.** Đường đọc chứa nội dung có thể gỡ luôn đi theo §8.1. Mọi bản cache phụ trợ phụ thuộc phải gắn `public:all`, nhóm danh sách tương ứng kể cả trang chi tiết, và tag đích trực tiếp nếu có. Mọi thay đổi bao gồm `index-entries` và `public:shared` (home, layout, liên hệ, điều hướng, sitemap, index-entries, llms.txt, metadata, JSON-LD, social và kết quả tool nếu có). Trang kết hợp lấy hợp nhóm của các nguồn đã đọc. Không cache truy vấn riêng tư.
 
-| type | tags |
-|---|---|
-| product | `product:<slug>`, `catalog:products`, `catalog:brands`, `catalog:categories` (số sản phẩm), `category:<slug danh mục mới>` (+ danh mục cũ nếu đổi), `index-entries` |
-| category | `category:<slug>`, `catalog:categories`, `catalog:products` (gắn cả ở chi tiết có tên danh mục), `index-entries` |
-| article | `article:<slug>`, `content:articles`, `content:search`, `index-entries` |
-| recipe | `recipe:<slug>`, `content:recipes`, `content:search`, `index-entries` |
-| ecatalogue | `ecatalogue:<slug>`, `content:ecatalogues`, `index-entries` |
-| solution | `solution:<segment>`, `content:solutions`, `index-entries` |
+| Nguồn | Nhóm bắt buộc ngoài public:shared và index-entries | Cạnh chi tiết bổ sung |
+|---|---|---|
+| product | catalog:products, catalog:brands, catalog:categories, content:ecatalogues, content:recipes, content:articles, content:search | product:slug, category:slug cũ/mới, ecatalogue:slug cũ/mới |
+| category | catalog:categories và mọi nhóm product (kể cả phụ thuộc bắc cầu khi ẩn) | category:slug |
+| recipe | content:recipes, content:articles, content:search, catalog:products | recipe:slug, product:slug cũ/mới |
+| article | content:articles, content:hubs, content:search, catalog:products, content:recipes | article:slug, hub:slug và topic:hub:slug, product:slug và recipe:slug cũ/mới |
+| ecatalogue | content:ecatalogues, catalog:products, content:articles, content:recipes | ecatalogue:slug |
+| solution | content:solutions | solution:segment |
+| company/hub/topic, đổi chính sách, restore DB | public:all | purge tất cả và buộc kết nối lại |
 
-### 8.7 Cổng phối hợp (port)
+Tính cả hai phía **trước khi mất liên kết**, chỉ dùng slug chuẩn từ DB. Loại trùng, sắp ASCII. Nếu hơn 20 tag, tag dài hơn 200, không liệt kê được phụ thuộc hoặc không biết phiên bản graph → thay toàn bộ bằng `["public:all"]`, không cắt 20 phần tử đầu. B áp dụng tương tự khi gắn tag: mọi cache phải có public:all và nhóm của nguồn, khi quá giới hạn bỏ tag chi tiết trước, không đủ nhóm thì không cache. Schema chỉ kiểm shape, handler kiểm danh sách nhóm và prefix, không cho wildcard/path tùy ý.
 
-**SSE `GET /api/v1/events/public`** (A viết route; C cấu hình NGINX; B viết client):
+### 8.7 Cổng phối hợp
+
+**Thu hồi kể cả mất Redis.** B thay `PUBLIC_CACHE` cho mọi đường có dữ liệu thu hồi bằng đọc `no-store` từ primary qua API, dynamic render, `Cache-Control: private, no-store` cả HTML/RSC, search, sitemap, llms.txt và lỗi. Tắt prefetch/cache router cho dữ liệu này hoặc kiểm lại trước hiển thị, kể cả back/forward. C bypass proxy/CDN/service worker, loại bản static và purge bản cũ trước switch. Không stale-if-error hay fallback sang seed. Metadata và trang dùng cùng kết quả trong một request. Không nhúng tài sản phải thu hồi ở URL tĩnh bất biến, cần origin kiểm quyền hoặc BLOCKED Q12. Cache theo tag chỉ tăng tốc phần an toàn, không cấp quyền. Muốn cache nội dung sau này phải kiểm generation từ DB trước trả và chống fill cũ, qua review riêng.
+
+Cam kết áp dụng cho lần đọc bắt đầu sau commit. Không thể thu hồi byte đã gửi, tab offline, ảnh đã tải hay index bên thứ ba. Tab mất kết nối ẩn phần chưa xác minh, refetch khi focus/pageshow và khi reconnect. Trong thời gian chờ relay, kiểm lại snapshot mỗi 30 s khi tab hiện (jitter, gộp tải, không giữ dữ liệu cũ khi lỗi). Đây là mục tiêu phát hiện thay đổi, không phải bảo đảm xóa lập tức trên thiết bị.
+
+**SSE** `GET /api/v1/events/public` public, text/event-stream UTF-8, Cache-Control: no-store, X-Accel-Buffering: no. Không giữ DB session. Comment ping mỗi 20 s. Client dùng EventSource cùng origin, đăng ký tên theo §8.6, thông báo đồng bộ là control frame độc lập.
 
 ```text
 retry: 5000
@@ -827,87 +806,153 @@ data: {"schema_version":1,"type":"product","slug":"thit-heo-hop-classic-spam-198
 id: 1765768205000-0
 event: resync_required
 data: {"schema_version":1,"reason":"cursor_expired"}
+
 ```
 
-- Header: `Content-Type: text/event-stream`, `Cache-Control: no-store`, `X-Accel-Buffering: no`. Heartbeat comment mỗi 20 s. `id` = ID Redis Stream (tăng dần trong stream), **không** phải `event_id`.
-- Lần đầu kết nối, server chốt ID cuối stream (rỗng dùng `0-0`) trước khi mở luồng. Client đọc lại snapshot sau khi kết nối, server đọc tiếp từ ID đã chốt. Khi kết nối lại, đọc sau `Last-Event-ID`. Nếu ID đã hết hạn, sai định dạng, vượt cuối stream hoặc stream đã mất, chốt mốc mới rồi gửi `resync_required` kèm `id` mới. Client tải lại snapshot và bỏ các sự kiện cũ hơn phiên bản đã nhận.
-- Giới hạn kết nối mỗi tiến trình API (đề xuất 200, C chốt) → quá giới hạn trả 503 + `Retry-After`. Không giữ DB session trong stream. Không có sự kiện riêng tư trên kênh này.
+- ID là Redis Stream ID (hai uint64 thập phân nối dấu gạch ngang). Server chốt mốc cuối trước mở luồng (rỗng `0-0`), đọc tiếp XREAD sau ID. Last-Event-ID hợp lệ còn trong stream thì replay sau ID đó, tối đa 200 bản ghi tồn. ID sai/mất, vượt cuối, trim, backlog lớn hoặc reset → `resync_required` chỉ {schema_version:1,reason:cursor_expired/invalid_cursor/stream_reset/overflow}, id=mốc cuối mới. Đọc theo cursor độc lập từng kết nối/replica, không consumer group. Kiểm lại trim khi đọc lô, nghi ngờ mất đoạn thì resync.
+- B subscribe trước, buffer trong lúc tải snapshot ở **mỗi** open/resync, sau đó áp thông báo mới, loại trùng theo (type,slug,version) của nguồn. Không dùng số phiên bản cha để so với con. Gỡ thì ẩn ngay phần chịu ảnh hưởng, tải lại nguồn và các view phụ thuộc kể cả version con không đổi. Hủy request cũ/loại phản hồi trễ theo thứ tự lần tải. Gap, loại lạ, frame lỗi → resync. 404 bỏ dữ liệu, lỗi 5xx ẩn và thử lại. Redis lỗi trước headers trả 503, sau đó đóng stream. Nhiều instance đều đọc cùng stream.
+- **Revalidate** POST nội bộ tới origin cố định `WEB_B2B_INTERNAL_URL/api/revalidate`, không mang cookie. Chỉ chấp nhận ≤ 8 KiB JSON §8.6. Header `x-fudii-timestamp` Unix giây, `x-fudii-nonce` UUID mới mỗi lần gửi/mỗi replica, `x-fudii-signature: sha256=<hex thường>`. HMAC-SHA256 với `REVALIDATE_SECRET` trên bytes UTF-8 của `timestamp+"."+nonce+"."` nối raw body đúng như gửi. B so hằng thời gian, lệch >300 s hoặc sai chữ ký → 401. Sau xác thực dùng Redis chung SET NX EX 610 theo nonce, lặp → 409, kho nonce lỗi → 503. Không parse và ký lại JSON. Schema sai → 422, tag ngoài allowlist → 400, thiếu secret → 503. 200 chỉ sau khi đã invalidate toàn bộ tag tại đích. ACK mất gửi lại cùng event_id và nonce mới. C cung cấp HTTPS nội bộ, key riêng môi trường, đồng bộ thời gian và xoay khóa có cửa sổ chuyển tiếp. Không log body, chữ ký hay khóa.
 
-**Revalidate (A gửi → B nhận)** — `POST {WEB_B2B_INTERNAL_URL}/api/revalidate`, body theo schema trên, header `x-fudii-timestamp: <unix giây>` và `x-fudii-signature: sha256=<hex HMAC-SHA256(REVALIDATE_SECRET, timestamp + "." + body)>`. B từ chối nếu lệch > 300 s hoặc chữ ký sai (401), trả 200 khi đã gọi `revalidateTag` cho mọi tag (gọi lại cùng `event_id` vô hại). Biến `REVALIDATE_SECRET`, `WEB_B2B_INTERNAL_URL` do C thêm vào mẫu env.
+### 8.8 Cổng kiểm thử
 
-**Relay (A cung cấp → C chạy)** — hàm `app.core.events.relay_once(limit: int = 100) -> RelayResult{claimed, delivered, failed}` và `app.core.events.purge_delivered(older_than_days: int = 7) -> int`. C viết task Celery + lịch Beat (đề xuất 2 s / lần cho relay, 1 lần/ngày cho purge), không truy cập bảng outbox trực tiếp.
+Ma trận bắt buộc §12.2. Chỉ bật giao diện publish khi API, worker, handler ký và các đường đọc an toàn cùng qua kiểm tra tích hợp.
 
-### 8.8 Test bắt buộc ở A1
+### 8.9 Ranh giới bảo mật (đề xuất, C review)
 
-Fresh + upgrade migration trên PostgreSQL; snapshot OpenAPI (không đổi route cũ); **không giá**: quét schema OpenAPI và mọi response công khai không có khóa chứa `price`/`gia_si`; nháp/ẩn không xuất hiện ở list, detail, search, index-entries; 401/403 cho từng endpoint admin (ẩn danh, business, ctv, staff không có `content:publish`); sửa nháp đồng thời → `hash_mismatch`; hai revision khác nhau cùng xuất bản → một 200 một 409; gọi lại publish (kể cả tạo mới với `expected_version: null`) → cùng kết quả, không thêm sự kiện; rollback → không sự kiện; trường lạ trong `data` → 422; relay: trùng sự kiện, retry, 2 worker `SKIP LOCKED` (PG); SSE: kết nối lại với `Last-Event-ID`, cursor hết hạn → `resync_required`. Thử seed lại sau lần xuất bản đầu, gỡ khi cache lỗi, mất stream và hết lease giữa lô.
+| Bằng chứng và rủi ro | Kiểm soát bắt buộc |
+|---|---|
+| `auth/router.py`, `core/security.py`, `config.py`: session opaque Redis theo SHA-256, TTL 12 h, HttpOnly/Lax, Secure bắt buộc production | HTTPS, cookie host-only nếu có thể, giới hạn miền tin cậy Q16. Đổi token khi login/nâng quyền, hủy phiên cũ và mọi phiên khi khóa/hạ quyền qua auth epoch theo user trước khi cho kích hoạt lại. Redis lỗi → 503 cho private, không fallback. Logout xóa cả key và cookie. Không token trong URL/localStorage |
+| `core/middleware.py` yêu cầu `x-fudii-csrf: 1` nhưng chỉ kiểm Origin khi có | Giữ API cũ. Cookie write Admin mới bắt buộc cả header và Origin chính xác theo scheme/host/port, cấm null/thiếu và CORS wildcard. Internal revalidate chỉ ở Next nội bộ theo HMAC, không mở ngoại lệ cho router cookie |
+| `auth/deps.py` cho pending qua current_user, `roles.py` cấp mọi Permission cho admin | Luôn require_permission và active, test quyền mới tường minh cả admin. Account signup chỉ public roles. Không lấy role/owner/approver từ request. Kiểm object sau khi resolve, không dùng ID biết trước làm quyền |
+| Scope W1 toàn hệ thống cho đội biên tập, chưa có nhà cung cấp tự quản | Admin có M/P, staff M, còn lại không có. M cho xem toàn bộ nội dung biên tập và tạo/restore. Chỉ người tạo hoặc admin được sửa/submit draft. P cần Q1, cấm tự duyệt bản đã tạo/sửa bằng cách đối chiếu các actor create/restore/update/submit trong audit, cấm tự cấp P. Publish và republish cũng phải khác các actor soạn/sửa/nộp. Người duyệt có thể phát hành nếu còn P. Gỡ khẩn cấp chỉ P, bắt buộc lý do. Không mặc nhiên cấp staff quyền ghi tài khoản |
+| `users/service.py` chọn membership đầu và đổi trạng thái cả org đó | Không nhận tenant_id/organization_id tùy ý. Trước W2 chọn org trong phiên qua membership active đã kiểm lại, dùng FK tenant §4.3 và filter cả list/count/export/job. Tách trạng thái tài khoản và doanh nghiệp, xử lý chuyển owner cuối cùng trong transaction, cấm xóa dây chuyền hồ sơ. Chưa chốt Q13 thì chặn thao tác đa org |
+| JSON tự do có thể đưa trường cấm hoặc script vào bài, SEO và tool | DTO đọc và ghi tách riêng, không bind trực tiếp ORM, cấm extra ở mọi cấp. Escape output theo ngữ cảnh, render block bằng component an toàn, không HTML thô, escape `<` trong JSON-LD. Cấu hình CSP, không cho script/data URL. Duyệt văn bản, file và ảnh để loại giá sỉ/PII trước công khai, kiểm cả alt/snippet. Không chỉ quét tên trường |
+| `catalog/schemas.py::allowed_purchase_url` lọc HTTPS/host, không xác minh quyền ảnh | Dùng parser duy nhất, chuẩn hóa hostname IDNA, khớp host hoặc ranh giới subdomain đã duyệt. Chặn userinfo, cổng lạ, query nhạy cảm, redirect ngoài danh sách, path traversal. Image chỉ asset nội bộ hợp lệ hoặc CDN HTTPS duyệt riêng. W1 không fetch URL do editor nhập. Với proxy ảnh/adapter tương lai kiểm từng redirect + DNS đích thực tại lúc kết nối, chặn loopback/private/link-local/metadata, giới hạn thời gian và bytes. Chỉ relay đến origin cấu hình, không theo redirect |
+| Audit, lỗi 422, trace, receipt và retry có thể sao chép dữ liệu | Tách role migration/runtime/worker/purge, thu hồi UPDATE/DELETE/TRUNCATE audit và publication, worker chỉ đọc envelope và cập nhật cột relay. Audit thành công thiếu → rollback. Không log cookie, token, nonce, query, note, body hay URL có PII. Dùng route template và request ID, loại input khỏi lỗi. Mã hóa backup và hạn chế đọc snapshot/receipt. PII bị cấm trong nội dung trừ liên hệ doanh nghiệp đã được phép. Q7 quyết định thời hạn và quy trình xử lý yêu cầu xóa |
+| AI/proxy công cụ không phải chủ thể duyệt | W1 không credential ghi cho AI. W3 cần cả capability agent và quyền user trên đối tượng, không chuyển cookie admin vào agent. Chỉ đề xuất nội dung qua đường riêng có provenance, không submit/approve/publish/restore, không SQL hay URL tùy ý. Đánh giá prompt injection và truy cập chéo tenant trước nối runtime |
 
-## 9. Xung đột / câu hỏi cần chủ dự án quyết định
+Đề xuất đầu vào cho C kiểm tải: gateway theo IP tin cậy (chỉ nhận forwarded từ proxy được cấu hình), login 5 lần lỗi/phút trên cặp IP và tài khoản băm, ghi 30/phút/actor trong đó publish/gỡ 10/phút, đọc admin 120/phút/actor, public 120/phút/IP, SSE 5 kết nối/IP. Dùng bộ đếm nguyên tử chia sẻ, 429 + Retry-After. Kho quota lỗi: khóa write/đăng nhập, public dùng trần tại proxy và vẫn kiểm PostgreSQL. Cần đo false positive với NAT, không ghi email trong key. Không dùng thông báo login để tiết lộ tài khoản.
 
-| # | Vấn đề | Lựa chọn | Mặc định an toàn nếu chưa chốt |
-|---|---|---|---|
-| Q1 | **Ai được duyệt và xuất bản?** (ADR-04) | (a) chỉ `admin`; (b) cả `staff`; (c) bắt buộc người duyệt ≠ người soạn | `content:publish` chỉ cho `admin`; cho phép tự duyệt nhưng ghi `self_review: true` trong audit; AI không bao giờ duyệt |
-| Q2 | Giá trong bản HTML/nội dung vs không công khai giá (ADR-02). Dữ liệu seed có câu "Giá sỉ theo bậc, giao từ kho nhà nhập khẩu" | Giữ câu chữ / sửa câu chữ | Không có trường giá ở bất kỳ API nào; đề nghị B/biên tập rà lại câu chữ hứa hẹn giá |
-| Q3 | 46 link mua `dongthangco.com` đang bị ẩn | Thêm `dongthangco.com` vào `COMMERCE_HOSTS` / giữ ẩn | Giữ ẩn (chỉ `phatkiengia.com`) |
-| Q4 | Dữ liệu tham khảo (130 sản phẩm, 16 công thức, 9 bài) có được công bố thật? | Có / phải xác nhận từng phần | Production không seed (`SEED_REFERENCE_DATA=false`) |
-| Q5 | Một sản phẩm có thể bán bởi **nhiều** nhà cung cấp (PKG và ĐT)? | Có → cần `supplier_products` (W4) / Không | Giữ 1 sản phẩm — 1 công ty — 1 link |
-| Q6 | Lead/RFQ có cho khách chưa đăng nhập gửi không, consent thế nào? (W2) | | Chưa làm |
-| Q7 | Thời hạn lưu revision, audit, sự kiện đã chuyển (ADR-06) | | Revision + audit: giữ vô hạn tới khi có chính sách; outbox đã chuyển: 7 ngày |
-| Q8 | Mã số thuế doanh nghiệp có phải duy nhất? | | Không ràng buộc (chỉ cảnh báo trùng ở Admin, sau này) |
-| Q9 | Chạy lại seed có được ghi đè nội dung admin đã sửa, kể cả lần xuất bản đầu (`version = 1`)? | | Không: seed bỏ qua khóa đã tồn tại ở 6 bảng có `version` |
-| Q10 | Khi gỡ nội dung, có chấp nhận tạm ẩn trang nếu API không xác minh được trạng thái công khai? | Trả 503 hoặc chỉ hiện phần đã xác minh | Không phục vụ bản cũ, kể cả khi SSE mất kết nối. Cảnh báo vận hành khi làm mới cache lỗi. |
+### 8.10 Kế hoạch truy vấn và giới hạn tài nguyên
 
-Khác biệt kỹ thuật giữa bộ kit và repo (đã chọn theo quy tắc "quy chuẩn hiện hữu > prototype", cần chủ dự án ghi nhận): giữ **SQLAlchemy sync** (kit giả định async); giữ **khóa tự nhiên** `code`/`slug` (kit dùng UUID); giữ lỗi `{"detail"}` + thêm `code` (kit đề xuất `{code,message,request_id}`); quyền trong code thay vì bảng; Admin/Creator là **Vite** (kit vẽ 3 app Next.js); 11 loại hình (kit nói 9); nhánh FCDF tên `feature/…` (AGENT_RULES ghi `feat/…`).
+| Bằng chứng / giới hạn | W1 và điều kiện nâng cấp |
+|---|---|
+| `catalog/router.py::_category_out` gọi count từng dòng | Thay 1+N bằng một LEFT JOIN aggregate đã lọc visible theo category hoặc hai query cố định. Giữ count=0. Đếm brand từ cùng tập. Kiểm số query không tăng theo số danh mục |
+| `search_products` tải hết rồi lọc JSON, cắt trang ở Python | SQL EXISTS theo revision hiện hành, không join nhân dòng. COUNT và page dùng cùng điều kiện và snapshot, sort name,code. Giữ query hiện tại, offset, limit và total. Kiểm page rỗng. Không tự đổi sang cursor. Lịch sử dùng index ngược UQ(item,revision_no) |
+| `content/router.py` lọc ingredient trong Python, trả danh sách không phân trang | Resolve code/slug sang tập SKU visible, dùng EXISTS trên index ngược, hydrate con theo lô. Sort title,slug, search giữ ưu tiên article rồi recipe. Không đổi kích thước contract cũ. Mở endpoint trang riêng trước khi response vượt 1 MiB hoặc p95 vượt mục tiêu |
+| Snapshot và các phiên bản cũ tăng theo lượt sửa | List chỉ lấy summary và counts, join trước với publication hiện hành, không trả tất cả lịch sử. Index có điều kiện cho queue. Kiểm bloat/WAL và autovacuum sau tải. Tách bảng/partition khi purge hay vacuum vượt cửa sổ bảo trì |
+| LIKE chứa từ, NFD/normalize theo code hiện có | Chưa bật pg_trgm ở `0001`. Đo 130, 10k, 100k bản ghi tổng hợp bằng EXPLAIN (ANALYZE, BUFFERS), cả truy vấn phổ biến/hiếm, offset sâu, số query, ghi và khóa. Chỉ thêm GIN/trigram hoặc composite index khi p95 DB >100 ms và plan chỉ rõ scan/sort là nguyên nhân |
+| Khóa publication toàn cục và cập nhật JSON tương thích | Đổi lấy thứ tự đơn giản khi ít biên tập, tăng thời gian chờ. Nếu p95 chờ >200 ms hoặc timeout >1% dưới tải mục tiêu, thử khóa theo tập phụ thuộc sắp thứ tự và chạy lại race suite trước thay. Bỏ ghi JSON cũ ở contract |
+| SQLAlchemy sync, Redis sync timeout 2 s | Route DB chạy trong worker thread, transaction ngắn. Mỗi API process pool 5 + overflow 2, mỗi worker 2 + 0, pool_timeout 2 s. Kiểm tổng theo **process** kể cả rollout, Beat/job và dự phòng vận hành ≤ 80% max_connections, nếu không thì giảm concurrency trước triển khai. Session trả về pool trước khi chờ I/O |
+| SSE giữ socket lâu | `redis.asyncio` riêng, XREAD BLOCK 10 s, socket timeout 15 s, tối đa 200 stream/process và 1/tab. Giới hạn lô 100, buffer 200 sự kiện hoặc 256 KiB/client, write timeout 5 s. Chậm → resync/đóng, giải phóng Redis connection khi hủy. Dự trù maxclients và file descriptors cho tổng replica. NGINX tắt buffering/compression, timeout đọc ≥ 60 s, heartbeat 20 s. Trước headers vượt trần process trả 503, vượt quota IP trả 429 |
+| Worker/SSE và no-store tăng tải | Theo dõi lag oldest, retry, dead letter, p95 API, PG pool, RAM, reconnect và thời gian commit→tab. Mục tiêu thử ≤2 s p95 khi khỏe, không cam kết khi lỗi. Alert khi failed >0 hoặc lag >30 s. Khi số client vượt ngân sách Redis chuyển sang một reader/process + fan-out có buffer và replay giới hạn, không dùng consumer group chia mất sự kiện |
 
-## 10. Yêu cầu review
+## 9. Sổ quyết định của chủ dự án
 
-**Agent B (#14)** — xác nhận được hoặc gửi change request:
-- [ ] Trường `version` bổ sung (8.2) đủ để so sánh với SSE; không cần thêm trường công khai khác.
-- [ ] Danh sách tag cache (8.6) khớp cách Web B2B fetch; B sẽ gắn tag vào `PUBLIC_CACHE`.
-- [ ] Hợp đồng `POST /api/revalidate` (chữ ký, cửa sổ 300 s, mã trả về).
-- [ ] Định dạng SSE + `resync_required`; client chống trùng theo `version`.
-- [ ] DTO Admin (8.3–8.5) đủ cho màn hình sửa/duyệt/xuất bản; preview dựng trong Admin.
+BLOCKED = chưa được mở phần ghi/triển khai phụ thuộc khi chưa có quyết định. TBD = chưa chốt, giữ tính năng ngoài phạm vi tương ứng. Phương án dưới đây để review, không thay ADR hay ý kiến chủ dự án.
 
-**Agent C (#15)** — xác nhận được hoặc gửi change request:
-- [ ] Port `relay_once` / `purge_delivered`, lease 60 s, backoff tối đa 300 s, lịch Beat.
-- [ ] NGINX: `proxy_buffering off` + timeout > 20 s cho `/api/v1/events/`; giới hạn 200 kết nối/tiến trình.
-- [ ] Biến môi trường `REVALIDATE_SECRET`, `WEB_B2B_INTERNAL_URL`; secret không log.
-- [ ] Job CI chạy pytest trên PostgreSQL (cho `SKIP LOCKED`, JSONB, index một phần).
-- [ ] Rủi ro bảo mật: quyền `content:publish`, tự duyệt (Q1), audit append-only (quyền DB của user runtime), sao lưu trước migration `0002`.
-
-## 11. Đề xuất issue A1 (chưa tạo — chờ A0 merge và chủ dự án đồng ý)
-
-| Issue | Nội dung | Phụ thuộc | Rủi ro |
-|---|---|---|---|
-| **A1a** — Migration `0002` + revision/publish API + outbox ghi | Mục 5.3, 6, 7.1–7.2, 8.2–8.5; quyền `content:publish`; api-client thêm `version` + hàm admin; test 8.8 (phần không cần relay) | A0 merge, Q1 | **Cao** (migration + phân quyền) → cần `scope:approved` |
-| **A1b** — Relay + SSE + ký revalidate | `relay_once`, `purge_delivered`, `GET /events/public`, gửi revalidate; test relay/SSE trên PG | A1a, C1a (runtime/NGINX/CI), hợp đồng B đã duyệt | Cao (hạ tầng sự kiện) |
-| A1c (tùy chọn) | Phân trang/lọc sản phẩm trong SQL, gộp N+1 danh mục | khi > ~1–2 nghìn sản phẩm | Thấp |
-
-Không tự chuyển sang A1.
-
-## 12. Kết quả kiểm thử W0
-
-| Kiểm tra | Kết quả | Bằng chứng |
+| ID / trạng thái | Câu hỏi và đề xuất | Hệ quả nếu chưa chốt |
 |---|---|---|
-| Backend `ruff check .` | **PASS** | `All checks passed!` (container tạm từ image `fudii-b2b-api`, mã nguồn base SHA mount chỉ đọc) |
-| Backend `ruff format --check .` | **PASS** | `52 files already formatted` |
-| Backend `pytest -q` | **PASS** | `37 passed, 1 warning` (cảnh báo deprecation opentelemetry có sẵn) |
-| Alembic `upgrade head → downgrade base → upgrade head` trên PostgreSQL 17 tạm | **PASS** | `Running upgrade -> 0001` / `Running downgrade 0001 ->` / `Running upgrade -> 0001` |
-| `alembic check` (model ↔ migration) | **PASS** | `No new upgrade operations detected.` |
-| `alembic heads` | **PASS** | `0001 (head)` — một head; DB dev cũng ở `0001` |
-| Seed trên PG tạm, chạy 2 lần | **PASS** | cả 2 lần: `companies=2, categories=13, products=130, recipes=16, articles=9, ecatalogues=4, solutions=9` |
-| Quét OpenAPI tìm thuộc tính giá | **PASS** | 0 thuộc tính chứa `price`/`cost`/`gia_si` trong 30 operation |
-| Kiểm kê DB dev (chỉ `SELECT`/`EXPLAIN`) | **PASS** | số liệu mục 2.2–2.3, 5.4 |
-| JSON trong báo cáo + fixture khớp event schema | **PASS** | 7/7 khối JSON parse được; 3 schema hợp lệ Draft 2020-12; fixture `envelope`, `public`, `revalidate` hợp lệ (kiểm cả `format: uuid`, `date-time`) bằng `jsonschema`; schema công khai từ chối thêm trường `price`; dữ liệu SSE mẫu = fixture `public` |
-| Đối chiếu bổ sung trên nhánh #13 | **PASS** | SHA-256 của `Revision.data` khớp `data_hash`, các ID và tag khớp giữa fixture, 9 `operationId` đề xuất khác nhau, 11 tên tool khớp `tools.ts` |
-| Frontend lint/typecheck/test/build | **NOT RUN** | W0 không đổi frontend; chỉ thêm tài liệu |
-| Render sơ đồ Mermaid | **NOT RUN** | không có mermaid-cli trong môi trường; cú pháp `erDiagram` cơ bản |
-| B/C review contract | **NOT RUN (chờ)** | yêu cầu ở mục 10 |
+| Q1 BLOCKED | Ai được duyệt, phát hành và có cho tự duyệt? Đề xuất staff soạn, admin khác người soạn/sửa/nộp duyệt và xuất bản, cùng reviewer được publish. P có thể gỡ khẩn | Cần ít nhất một người duyệt độc lập. Thiếu người thì dừng duyệt, không fallback admin tự duyệt |
+| Q2 BLOCKED | Xử lý lời hứa giá trong seed và prototype? Bỏ nội dung giá sỉ, claim chưa xác minh và checkout theo ADR; kiểm tay cả ảnh, SEO, tool | Chặn công bố phần chưa rà. Không có phương án cho phép public giá |
+| Q3 TBD | Xác minh quyền và domain `dongthangco.com` cho 46 link | Tiếp tục ẩn. Chỉ mở khi chủ dự án duyệt host và đích mua |
+| Q4 BLOCKED | Có quyền dùng sản phẩm, bài, công thức, hình ảnh và liên hệ của hai nhà cung cấp? Lập manifest nguồn được phép | Không nhập seed production. Không switch khi còn dữ liệu công khai chưa xác minh |
+| Q5 BLOCKED mô hình | Một code có gắn nhiều quy cách/nhà cung cấp? Giữ một SKU, một công ty và một link trong W1 nếu được xác nhận | Nếu cần nhiều offer ngay, đưa §4.3 lên trước migration, B chọn offer rõ ràng |
+| Q6 TBD W2 | Cho gửi RFQ ẩn danh và chia sẻ lead thế nào? Đề xuất xác minh danh tính, lưu đồng ý riêng từng mục đích | Chưa mở gửi guest hoặc chia sẻ đối tác |
+| Q7 BLOCKED vận hành | Thời hạn lưu, rút consent và xóa PII? Receipt 24h, outbox đã chuyển 7 ngày, pending không tự xóa, revision/audit theo lịch pháp lý do chủ dữ liệu duyệt | Không tự purge lịch sử hoặc đưa dữ liệu cá nhân thật vào quy trình chưa duyệt |
+| Q8 TBD | Tax code unique theo pháp nhân hay chi nhánh? Chỉ cảnh báo sau chuẩn hóa nếu chưa rõ | Giữ nullable không UQ, không gộp hoặc cấp quyền từ mã số thuế |
+| Q9 BLOCKED | Seed được sửa nội dung đã có không? Chỉ bootstrap dev/CI, bỏ qua khóa cũ | Chặn CLI ghi đè và seed startup trước switch |
+| Q10 BLOCKED | Khi không xác minh được trạng thái, đề xuất 503 và ẩn vùng phụ thuộc | Chấp nhận giảm khả dụng, không dùng dữ liệu cũ để cứu trang |
+| Q11 BLOCKED | Gỡ cha có ẩn con, bật lại có khôi phục? Đề xuất §8.1, ẩn theo cha, không đổi cờ con | Khi bật lại category, B liệt kê con qua listAdminContent với category và người dùng chủ động gửi action=republish hoặc publish. Nếu cần duyệt lại từng con, thiết kế thêm đợt gỡ tường minh trước freeze |
+| Q12 BLOCKED | Hub/topic, nhãn, media và liên hệ có cần tự quản? Đề xuất 0..1 topic/bài, nhãn tự do, đợt cập nhật tĩnh có duyệt | Nếu đa chủ đề, thêm bảng nối và chính sách topic chính. Chặn media cần thu hồi nhưng thiếu origin kiểm quyền |
+| Q13 TBD W2 | Một tài khoản có nhiều doanh nghiệp, có chuyển owner? Tách lifecycle user/org, xác nhận lại membership khi chuyển | Không cho phép tự chuyển tenant hay thay owner |
+| Q14 BLOCKED vận hành | Ai chịu trách nhiệm sao lưu, RPO/RTO, cửa sổ khóa ghi, thời hạn rollback? C đo phục hồi, chủ dự án duyệt | Không contract/drop hay chuyển DB nếu chưa đối soát commit cuối |
+| Q15 BLOCKED | Chấp nhận diff `0.3.0` 12 operation, full snapshot, quyền, HMAC và tính tương thích? | Giữ 0.2.0 đến ADR/phê duyệt, B/C xác nhận lại trước consumer |
+| Q16 BLOCKED | Host, miền cookie, quota, tài nguyên và secret nội bộ do ai quản lý? Đề xuất C quản lý, chủ dự án duyệt | Không mở luồng ghi, SSE hay relay ra môi trường chưa kiểm soát |
 
-Không có lỗi mới; không sửa test.
+### 9.1 Rủi ro P0 và điều kiện dừng
 
-## 13. Ngoài phạm vi và giới hạn
+| Rủi ro | Chặn tại đâu | Bằng chứng cần có trước mở |
+|---|---|---|
+| Mất dữ liệu, ghi đè seed hoặc restore thiếu commit | §6 đóng writer, idempotent backfill, PITR đối soát | M1–M3 |
+| Lộ nội dung đã gỡ, nháp, giá, dữ liệu tenant | §8.1, §8.7, §8.9 đọc từ nguồn, chặn cache, quyền theo đối tượng | V1, S1–S2, E2 |
+| Sai người duyệt hoặc ghi đè khi đồng thời | §7 khóa, snapshot, receipt, kiểm quyền | R1–R3 |
+| Mất sự kiện hoặc gửi giả | §7.3 và §8.7 outbox, fencing, xác thực và replay | E1–E2 |
 
-- Không đổi code, migration, api-client, frontend, Docker/CI, quy tắc gốc. Không chạy DDL lên DB dev.
-- Số liệu chỉ từ dữ liệu local (seed từ bản thiết kế); production chưa có dữ liệu thật để đo.
-- Không cam kết SLO (p95, publish→hiển thị ≤ 2 s) khi chưa đo trên hạ tầng thật.
-- Bảng R2–R4 chỉ là ánh xạ, chưa thiết kế vật lý chi tiết — làm trong issue của wave tương ứng.
+Mỗi P0 đã có phương án. Không xem là đã khắc phục ở runtime khi chưa có kiểm thử tương ứng.
+
+## 10. Bàn giao contract
+
+**B [#14](https://github.com/Dang123-ui/B2B_B2C/issues/14)** đã review bản `2c52432` trong [B0 §7.1](https://github.com/Dang123-ui/B2B_B2C/blob/60180ef0f61c00589327ea981301a1865d1b491c/b2b/docs/audits/B-ui-seo.md). [PR #19](https://github.com/Dang123-ui/B2B_B2C/pull/19) đóng, chưa merge ở lần kiểm tra này. Đây chưa phải đồng ý với bản cuối.
+
+- [x] Tiếp nhận tag ecatalogue hai phía, catalog:categories và content:hubs. B gắn thêm public:shared cho index-entries và public:all làm fallback. Giữ bốn trường SSE. Tiếp nhận SEO catalogue và tóm tắt Admin tránh N+1. Đưa hash/base vào lịch sử phân trang thay vì mảng vô hạn.
+- [ ] B xác nhận 12 operation, tên và nullable §8.2–5, hash mới, submit/review/restore, preview, lỗi 409 và trạng thái pending/failed. DEFER filter segment vì seed lưu nhãn, cần mapping Q12. DEFER sort public mới đến diff riêng, giữ thứ tự hiện có.
+- [ ] B xác nhận no-store, resync và E2E hai tab. Handler nội bộ từ chối tag lạ 400 như B đề xuất, schema sai 422, nonce lặp 409, secret thiếu 503. Bản ký mới có nonce, hai header cũ không còn đủ. Kiểm fixture §8.4 và §8.6 và ca âm §12.
+
+**C [#15](https://github.com/Dang123-ui/B2B_B2C/issues/15)** chưa có xác nhận bản này.
+
+- [ ] C review FK, phục hồi tới commit cuối, quyền DB, lifecycle session, quotas, PII và test PG/Redis thật. Chốt Q7/Q14/Q16 và ngân sách tải với chủ dự án.
+- [ ] C sở hữu task/Beat gọi hàm §7.3, không tự ghi bảng của A. Giám sát pending/failed, replay vận hành, TLS và rotation. Chỉ worker và Next server nhận secret. Chặn public `api/revalidate` và `api/internal/*` ở proxy, SSE không buffer, cùng stream trên nhiều API.
+- [ ] B+C kiểm HMAC, mất Redis, thu hồi khi một replica hỏng, reconnect và cleanup. Xác nhận bằng commit SHA và kết quả kiểm từng gate. Thay đổi tiếp theo qua diff có lý do, ảnh hưởng và test trên base mới.
+
+## 11. Đề xuất A1 (chưa tạo, chưa bắt đầu)
+
+Điều kiện đầu vào: A0 và contract được duyệt, merge bởi người có quyền, issue riêng từ main mới và `scope:approved` cho phần rủi ro cao. A sở hữu ORM, Alembic, router, auth, shared api-client và test domain. B sở hữu apps/UI và Next handler. C sở hữu worker runtime, provider, NGINX, CI và env. Một writer cho mỗi file, không sửa chéo lockfile.
+
+| Phần đề xuất | Phạm vi, dependency | Acceptance |
+|---|---|---|
+| A1a dữ liệu và API | Expand/backfill/validate §5–6, projection, Admin, permission, OpenAPI/client, publication + outbox. A cung cấp port relay test độc lập, không import task chưa merge | M1–M3, R1–R3, V1, S1–S2. Đủ bản đọc an toàn trước switch. Chưa bật UI ghi khi hạ tầng thiếu |
+| C1a + B1 chuẩn bị | Sau freeze, dùng fixture và port đã duyệt để làm runtime, handler, UI đọc/preview, proxy. C nối task khi có hàm thật | Không mock thành công trong production. Chốt HMAC, topology cache và giới hạn. Test consumer cũ/mới |
+| A1b tích hợp | A nối SSE, revalidate và đăng ký sau dependency tương ứng, phối hợp B1 và C1. Không phụ thuộc vòng vào module trên nhánh chưa merge | E1, E2, P1 với hệ thống thật. Chỉ switch khi bảo đảm thu hồi, audit, khôi phục và kiểm tra hai tab. Chủ dự án duyệt rollout |
+
+RFQ, kế hoạch, AI, tích hợp shop, đa tenant và analytics theo §4.3. Không triển khai trong A0.
+
+## 12. Bằng chứng và ma trận nghiệm thu
+
+### 12.1 Đã chạy trên code hiện có
+
+Base và file nguồn theo §1. Vòng cuối dùng container tạm cùng network namespace cô lập, không mở port, PostgreSQL 17.12 trong tmpfs, Redis 7.4.12, mount backend read-only. Chỉ áp migration có sẵn lên DB tạm trống. Hai container đã dừng. Kết quả cũ có ghi nguồn riêng.
+
+| Kiểm tra | Trạng thái | Bằng chứng và giới hạn |
+|---|---|---|
+| Ruff và pytest tại `e7db462` (backend không đổi) | PASS | `ruff check .` All checks passed, `ruff format --check .` 52 files already formatted, `python -m pytest -q -p no:cacheprovider` 37 passed, 1 warning OpenTelemetry. SQLite + fakeredis, không chứng minh W1 |
+| Lịch sử tại `2c52432` | PASS theo báo cáo cũ | `alembic heads` 0001, upgrade/down/up PG tạm và SELECT/EXPLAIN local §2. Không lặp downgrade hoặc truy cập DB dev vòng cuối |
+| `alembic upgrade head`, `alembic check` | PASS | `Running upgrade -> 0001`, `No new upgrade operations detected.` trên PG tạm |
+| `load_reference` hai lần + SELECT, EXPLAIN ANALYZE BUFFERS | PASS về số dòng | 130 products, 16 recipes, 13 categories, 9 articles, 3 hubs sau lần hai. Slug dùng ix_products_slug, LIKE chứa spam Seq Scan. Không kết luận bảo toàn chỉnh sửa |
+| Đổi tên một Product, commit, nạp lại rồi refresh | **FAIL** | `manual_edit_overwritten True`. `seed/loader.py::_upsert` gán lại value. Khắc phục thiết kế §6, test M2 |
+| Tắt category, gọi get_category và get_product | **FAIL** | Category 404, product vẫn trả category_name. `catalog/router.py::get_product` và `schemas.py::detail` đọc tên qua db.get không lọc. §8.1 V1 |
+| Tắt product đang có trong recipe, gọi get_product và get_recipe | **FAIL** | Product 404, recipe vẫn trả slug. `content/router.py::get_recipe` trả ingredients JSON gốc. §5.3 và §8.1 V1 |
+| Hai transaction PG giữ SELECT FOR UPDATE SKIP LOCKED | PASS cơ chế | Hai session chọn hai code khác nhau. Không kiểm lease, fencing hoặc publication W1 |
+| `create_session → session_user_id → delete_session` và Redis Streams/NX | PASS cơ chế | Tra được user rồi mất phiên sau xóa. Hai client XREAD cùng ID nhận cùng dòng kế, SET NX EX 610 lần hai bị từ chối. Không kiểm HTTP/SSE/HMAC W1 |
+| `app.openapi()` 0.2.0 | PASS | 30 operationId khác nhau, 0 tên thuộc tính schema chứa price/cost/gia_si. Không chứng minh an toàn văn bản, file hoặc output runtime |
+| Tự kiểm tài liệu vòng cuối | PASS | §12.3. Không lưu script trong repo |
+| UI/lint/build, render Mermaid, E2E W1 | NOT RUN | Không sửa ứng dụng, thiếu mermaid-cli, chưa có implementation W1 |
+
+Ba FAIL đã tái hiện ở SQLite và PG bằng cách gọi hàm service/router trên fixture. Không gọi production. Các sửa đổi ở §5–8 là phương án thiết kế, lỗi trong code còn nguyên.
+
+### 12.2 Bắt buộc triển khai sau freeze — tất cả NOT RUN cho W1
+
+Chạy trên PG và Redis thật, DB/volume cô lập, backend và client build từ cùng SHA. Ghi lệnh, log đã lọc, số lượng trước/sau và kết quả từng trường hợp vào PR tương ứng. SQLite/fakeredis chỉ cho test nhanh.
+
+| ID / owner | Thử nghiệm | Kết quả bắt buộc |
+|---|---|---|
+| M1 A+C | Fresh và upgrade 0001 có seed, dữ liệu ẩn, reference thiếu/trùng, topic bất nhất, crash giữa lô và chạy lại | Một head, ORM diff sạch, không bỏ dữ liệu, đối soát count/hash/cạnh §3, không event baseline. Lỗi chặn switch |
+| M2 A | Chạy lại seed sau sửa version 1, version cao hơn, khi chỉ có nháp và khi đã gỡ. Ghi thiếu cờ, sai FK/UQ/CHECK, xóa cha | Không ghi đè hay tự công khai, DB từ chối vi phạm, giữ audit |
+| M3 A+C | Lỗi DDL/timeout trước switch, dừng ứng dụng sau commit, restore backup + WAL sang DB khác, rollback reader rồi tiến lại | Không mất giao dịch đã xác nhận, không bật lại dữ liệu gỡ, giữ lịch sử/receipt/outbox, đo RPO/RTO |
+| R1 A | Hai phiên cùng tạo mới, tranh số, sửa cùng hash, duyệt khi sửa, từ chối rồi submit lại, đổi actor giữa phiên | Không trùng số, không duyệt nhầm nội dung, 403/409 đúng trường hợp |
+| R2 A | Cùng expected_version khác key/revision, cùng key cùng/khác body, trùng slug, response mất sau commit, inject lỗi sau từng INSERT | Một publication/outbox/success audit mỗi chuyển đổi, replay cùng kết quả hoặc 409, rollback nguyên tử |
+| R3 A+B | Từ baseline v1 duyệt nháp và publish v2, gỡ v3, republish v4, restore baseline vào draft base=4 rồi duyệt và publish v5. Thử restore khác item, gỡ baseline, stale base, FK ẩn và hash sai | Đúng chuỗi, một bản hiện hành, lịch sử dựng lại đủ quan hệ. Không phát hành baseline chưa duyệt hoặc public preview |
+| V1 A+B | So OpenAPI cũ/mới, TS client cũ/mới, 11 tool thật. Gỡ từng cha/con, kiểm list/count, detail, filter, search, gợi ý, hub, sitemap, HTML, RSC, JSON-LD, llms.txt, cache proxy và WebMCP | 30 operation cũ tương thích, 12 mới đúng schema/lỗi. Không giá, nháp, slug/link ẩn hoặc checkout. Kiểm cả GET mới và tab đang mở |
+| S1 A+C | Ma trận mọi role/trạng thái, hai tenant, ID khác item, thiếu Origin/CSRF, cookie cũ sau khóa/đổi quyền, self-review, AI, quyền DB và quota song song | 401/403/404/429 đúng, không đổi ngoài phạm vi, không xóa/sửa audit, không PII log |
+| S2 A+B+C | Field cấm lồng nhau, script/JSON-LD, redirect/IP nội bộ, HMAC body đổi, nonce lặp xuyên replica, timestamp lệch, tag lạ, thiếu secret | Không thực thi hoặc fetch tùy ý, từ chối theo §8.5 và §8.7, không purge trái phép |
+| E1 A+C | Hai worker, batch hết hạn, worker cũ trả muộn, crash sau HTTP/XADD, version bị chặn, Redis mất, replay và purge | Không ACK sai lease, không mất pending, không đảo side effect, cấp lại nonce, cảnh báo và khôi phục được |
+| E2 A+B+C | Admin → PG → worker → 2 web + 2 API + 2 tab. Thay cả liên kết cũ/mới, 20/21 tag, một replica lỗi, Redis/revalidate tắt, trim/restart, snapshot đua event, tab chậm | Vượt 20 dùng public:all, reconnect không bỏ bản mới, thu hồi không phục vụ stale ngay cả khi SSE hỏng. Kiểm proxy và UI thực |
+| P1 A+C | Dữ liệu, tải và ngưỡng §8.10, kịch bản thừa kết nối, hủy và reconnect hàng loạt | Query không N+1, kiểm tra plan, pool và FD trở về mức nền, 429/503 đúng, công bố p95 và điểm nghẽn |
+
+### 12.3 Kiểm tra chéo tài liệu
+
+Đọc các khối JSON trực tiếp từ Markdown. Kiểm SHA-256 snapshot v1, Draft 2020-12 kèm format, liên kết ID/slug/version/actor/tag và SSE. Thử thêm trường cấm, tag trùng/21 tag, version không hợp lệ. Kiểm 12 operationId không trùng, 11 tên tool khớp nguồn, các bảng Markdown, thứ tự mục và quan hệ chính giữa ERD với từ điển. Đây là kiểm tra tĩnh và đọc chéo, không phải chạy pseudocode hay migration mới.
+
+## 13. Trạng thái bàn giao
+
+**NOT READY FOR MERGE.** Còn thiếu xác nhận trên đúng diff cuối từ B/C, quyết định các mục BLOCKED liên quan freeze, chủ dự án duyệt và PR A0 có base SHA qua CI. Các mục TBD thuộc wave sau phải giữ đúng phạm vi đã hoãn. W0 không yêu cầu có implementation W1. Các FAIL hiện hữu phải được chủ dự án ghi nhận và có test hồi quy trước khi mở tính năng. Không tự chuyển sang A1 hay cập nhật nhánh khác.
