@@ -4,14 +4,14 @@
 |---|---|
 | Issue | [#13](https://github.com/Dang123-ui/B2B_B2C/issues/13) · Agent A (Data/API/backend) · Wave W0 |
 | Base SHA | `363cb9c6d1a7ddff37a0bb680798598ae31e5170` (main sau PR #18) |
-| Trạng thái | **A0-FINAL · PROPOSED**. Kiến trúc đích theo yêu cầu chủ dự án §3.1. Contract và thông số vận hành chờ duyệt §9–11. |
+| Trạng thái | **W0 CLOSURE · READY FOR OWNER REVIEW**. Owner đã duyệt Q1/Q5/Q10/Q11/Q12 và duyệt Q15 có điều kiện; B/C đã xác nhận contract tại SHA `b6788109e67249cdefa726e2f64bb9f2112a5c0b`. Runtime W1 chưa triển khai. |
 | Migration head hiện tại | `0001` (một head duy nhất) |
 | Contract đề xuất | API `0.3.0` (bổ sung, không phá vỡ `0.2.0`) · Event `schema_version: 1` |
 | Phạm vi file | Chỉ cập nhật tài liệu này. Không sửa code backend, migration, `apps/**`, `packages/**`, Docker/CI. |
 
 ## Kết luận vòng thiết kế
 
-**NOT READY FOR MERGE**. Kiểm kê `0001` ở §2, quyền sở hữu dịch vụ §3.1–2, thiết kế Core W1 §4–8.10, contract dự kiến các wave sau §8.11–14, quyết định và thứ tự merge §9–11, kiểm chứng và ngân sách tải §12. Giữ 30 operation và 11 tool. Chỉ người được ủy quyền phát hành. W0 chưa áp dụng DDL, bật dịch vụ hay benchmark.
+**READY FOR OWNER REVIEW; CHƯA ĐƯỢC PHÉP MERGE.** Kiểm kê `0001` ở §2, quyền sở hữu dịch vụ §3.1–2, thiết kế Core W1 §4–8.10, contract dự kiến các wave sau §8.11–14, quyết định và thứ tự merge §9–11, kiểm chứng và ngân sách tải §12. Giữ 30 operation và 11 tool. Chỉ người được ủy quyền phát hành. W0 chưa áp dụng DDL, bật dịch vụ hay benchmark.
 
 ## 1. Phương pháp và nguồn
 
@@ -590,9 +590,9 @@ PostgreSQL outbox lưu công việc chưa giao. Mỗi thay đổi hiển thị t
 
 ## 8. Contract diff W1 và giao diện dự kiến W2–W4
 
-Đề xuất `0.3.0` trên `/api/v1`, chờ Q15, không đổi version thực tế trong W0. §8 là nguồn diff cho OpenAPI 3.1 và `@fudii/api-client` viết tay. 12 operation đề xuất = 9 trước đây + submit, listRevisions và restore. Republish dùng chung publish với action tường minh. Không có endpoint thanh toán, giá sỉ, preview công khai hay gửi URL tùy ý.
+Đề xuất `0.3.0` trên `/api/v1`; Q15 đã được owner duyệt có điều kiện và B/C đã xác nhận đúng SHA A0, nhưng chỉ freeze baseline sau khi A0 merge. Không đổi version thực tế trong W0. §8 là nguồn diff cho OpenAPI 3.1 và `@fudii/api-client` viết tay. 12 operation đề xuất = 9 trước đây + submit, listRevisions và restore. Republish dùng chung publish với action tường minh. Không có endpoint thanh toán, giá sỉ, preview công khai hay gửi URL tùy ý.
 
-### 8.1 Chính sách đọc công khai (BLOCKED Q11/Q12)
+### 8.1 Chính sách đọc công khai (Q11/Q12 đã duyệt; triển khai và kiểm thử ở W1)
 
 Tất cả handler dùng chung truy vấn projection từ primary, một snapshot nhất quán cho cả tập và liên kết (một SQL hoặc read-only REPEATABLE READ ngắn). Áp dụng **trước** filter, đếm, facet, phân trang và sinh snippet. Không lấy draft, hàng thiếu publication hợp lệ hoặc liên kết lịch sử để bổ sung dữ liệu thiếu. GET detail ẩn/không tồn tại trả 404 giống nhau. Không xác minh được do hạ tầng → 503, không dùng cache cũ.
 
@@ -1651,25 +1651,25 @@ Dùng một hợp đồng cho ba web. Prefix `/api/v1`, auth cookie, CSRF/Origin
 
 ## 9. Bảng duyệt một lần Q1–Q16
 
-**Chờ chủ dự án.** Có thể duyệt cả bảng và ghi ngoại lệ theo mã Q. Duyệt phương án không thay thế xác minh quyền dữ liệu, kiểm thử hoặc duyệt triển khai. BLOCKED chặn đúng bước ghi ở cột cuối. TBD hoãn tính năng, giữ mặc định nêu dưới đây.
+**Owner Decisions — 14/12/2026.** Owner duyệt Q1/Q5/Q10/Q11/Q12 theo phương án A0 và Q15 có điều kiện B/C xác nhận đúng SHA. B và C đã xác nhận `b6788109e67249cdefa726e2f64bb9f2112a5c0b` trên Issue #13, nên điều kiện review contract đã đáp ứng. Quyết định thiết kế không thay thế kiểm thử, phê duyệt rollout hoặc quyền merge. Các mã còn BLOCKED/TBD vẫn chặn đúng bước ghi ở cột cuối.
 
 | Mã / trạng thái | Phương án đề xuất | Phạm vi ảnh hưởng |
 |---|---|---|
-| Q1 BLOCKED | Staff soạn, admin độc lập duyệt và phát hành, người duyệt có thể phát hành. P được gỡ khẩn | Freeze quyền. Thiếu người độc lập thì dừng duyệt |
+| Q1 APPROVED | Staff soạn, admin độc lập duyệt và phát hành, người duyệt có thể phát hành. P được gỡ khẩn | Thiếu người độc lập thì dừng duyệt; S1 vẫn NOT RUN |
 | Q2 BLOCKED | Loại lời hứa giá chưa xác minh, rà cả ảnh, SEO và tool. Luôn cấm giá sỉ công khai và checkout | Công bố nội dung chưa rà |
 | Q3 TBD | Giữ ẩn 46 link Đồng Thắng tới khi xác minh host và đích mua | Chỉ chặn mở domain |
 | Q4 BLOCKED | Duyệt theo khóa và hash cho nội dung, ảnh, liên hệ. Chỉ giữ bật nếu trước đó đã bật và có quyền | Switch dữ liệu thật. Không seed production |
-| Q5 BLOCKED | Một code = một SKU, một công ty, một link | Freeze mô hình. Nếu cần nhiều offer ngay, áp §4.3 trước migration |
+| Q5 APPROVED | Một code = một SKU, một công ty, một link | Mô hình W1 được duyệt; nhiều offer cần quyết định sau và migration riêng |
 | Q6 TBD | RFQ cần xác minh danh tính và đồng ý riêng khi chia sẻ lead | W2 chưa mở guest |
 | Q7 BLOCKED | Receipt 24h, outbox đã giao 7 ngày, không tự xóa pending. Chủ dữ liệu chốt lịch lưu/xóa PII, revision, audit | Vận hành và purge dữ liệu thật |
 | Q8 TBD | Mã số thuế tùy chọn, cảnh báo trùng, không gộp hay cấp quyền theo mã | Hoãn UNIQUE tới khi rõ pháp nhân/chi nhánh |
 | Q9 BLOCKED | Chỉ bootstrap dev/CI, bỏ qua mọi khóa có sẵn, kể cả version 1 | Switch phải khóa seed/CLI cũ |
-| Q10 BLOCKED | Không xác minh được thì ẩn phần phụ thuộc và trả 503, không trả cache cũ | Freeze hành vi khi lỗi |
-| Q11 BLOCKED | Gỡ danh mục chỉ ẩn theo cha. Bật lại tự hiện sản phẩm vẫn đủ điều kiện §8.1, không bật lại sản phẩm đã gỡ riêng | Freeze hiệu lực đọc. B hiển thị ảnh hưởng trước khi xác nhận lệnh trên danh mục |
-| Q12 BLOCKED | Tối đa một topic/bài, segment là nhãn, hub và liên hệ quản trị theo đợt. Media thu hồi được phải qua origin kiểm quyền | Freeze quan hệ. Chặn tài sản thiếu cơ chế thu hồi |
+| Q10 APPROVED | Không xác minh được thì ẩn phần phụ thuộc và trả 503, không trả cache cũ | Hành vi W1 được duyệt; V1/E2 vẫn NOT RUN |
+| Q11 APPROVED | Gỡ danh mục chỉ ẩn theo cha. Bật lại tự hiện sản phẩm vẫn đủ điều kiện §8.1, không bật lại sản phẩm đã gỡ riêng | B hiển thị ảnh hưởng trước khi xác nhận lệnh; V1 vẫn NOT RUN |
+| Q12 APPROVED | Tối đa một topic/bài, segment là nhãn, hub và liên hệ quản trị theo đợt. Media thu hồi được phải qua origin kiểm quyền | Chặn tài sản thiếu cơ chế thu hồi; V1/E2 vẫn NOT RUN |
 | Q13 TBD | Tách user/org, xác nhận membership khi đổi tenant, chuyển owner trong một giao dịch | W2 chưa mở đa tổ chức |
 | Q14 BLOCKED | C đo RPO/RTO và thử restore, chủ dự án chốt cửa sổ khóa ghi và quay lui | Chuyển DB và bỏ cột cũ |
-| Q15 BLOCKED | Duyệt diff 0.3.0, 12 operation, snapshot, SSE và HMAC sau khi B/C xác nhận đúng SHA | Freeze contract. Giữ runtime 0.2.0 |
+| Q15 APPROVED (điều kiện đã đáp ứng) | Diff 0.3.0, 12 operation, snapshot, SSE và HMAC được owner duyệt sau xác nhận B/C trên `b678810` | Freeze baseline sau merge A0; giữ runtime 0.2.0 trong W0, kiểm tương thích ở W1 |
 | Q16 BLOCKED | C quản lý host, cookie, quota, tài nguyên, secret. Chủ dự án duyệt cấu hình | Mở ghi, SSE và relay trên môi trường đích |
 
 ### 9.1 Rủi ro P0 và điều kiện dừng
@@ -1685,12 +1685,12 @@ Mỗi P0 đã có phương án. Không xem là đã khắc phục ở runtime kh
 
 ## 10. Bàn giao contract và dependency
 
-So với A0 `040ff783dd35baa774e48c3d896400e04d6c73db`, giữ nguyên khối OpenAPI §8.5, 30 operation cũ + 12 mới, 11 tool và bốn trường thông báo nội dung. §3.1–2, §7.2–3, §8.7–14 và §12.4–5 bổ sung ranh giới dịch vụ, đổi cách giao sự kiện và thêm điều kiện đo. Phản hồi trước đây chỉ áp dụng cho SHA đã đọc. B/C xác nhận trên **SHA mới** hoặc ghi rõ điểm lệch và fixture cần thay. Q15 chưa freeze.
+So với A0 `040ff783dd35baa774e48c3d896400e04d6c73db`, giữ nguyên khối OpenAPI §8.5, 30 operation cũ + 12 mới, 11 tool và bốn trường thông báo nội dung. §3.1–2, §7.2–3, §8.7–14 và §12.4–5 bổ sung ranh giới dịch vụ, đổi cách giao sự kiện và thêm điều kiện đo. [B xác nhận](https://github.com/Dang123-ui/B2B_B2C/issues/13) và [C xác nhận](https://github.com/Dang123-ui/B2B_B2C/issues/13) contract trên **A0 SHA `b6788109e67249cdefa726e2f64bb9f2112a5c0b`**; Q15 đã đủ điều kiện xác nhận. Commit closure này chỉ cập nhật trạng thái quyết định và merge, không đổi payload contract §8.5–14. Baseline được freeze sau khi A0 merge vào main; W1 vẫn cần kiểm thử thực thi.
 
 | Đối chiếu | Phần tiếp nhận | Cần xác nhận trên diff này |
 |---|---|---|
-| [B0 #14](https://github.com/Dang123-ui/B2B_B2C/blob/89c81f901b565126f648cfcd485e53bb0fbc100b/b2b/docs/audits/B-ui-seo.md) · [phản hồi](https://github.com/Dang123-ui/B2B_B2C/issues/14#issuecomment-7687058242) | no-store, Q4/Q11, ghép tag cũ/mới, leader theo origin, SSR giới hạn fan-out, fixture V1 | B xác nhận fetch, ping, cursor và resync §8.7, 503 phiên, purge độc lập, kiểm 3 web, 2 tab và nhiều replica. Cung cấp trace GET/SSR, E2E hiển thị đúng sau commit, parity 11 tool. Đối chiếu 8 event riêng và 6 artifact trước W3 |
-| [C0 #15](https://github.com/Dang123-ui/B2B_B2C/blob/5d39f3f685fad17358fc8ab68380241090ae290d/b2b/docs/audits/C-platform-security-ai.md) · [phản hồi](https://github.com/Dang123-ui/B2B_B2C/issues/15#issuecomment-7686574042) | relay_once, purge_delivered, execute_job, prefetch 1, session_epoch, CAS khi chết lần 10 và port Gateway | C xác nhận vòng relay nhanh thay lịch Beat 2 s trên đường phát, ACK XADD độc lập purge qua revalidate_once, readiness khi Redis lỗi, proxy SSE, HTTPS nội bộ, giới hạn PG/Redis/FD, danh tính service và môi trường K3s §12.4. Xác nhận routing, cancel, usage và điều kiện GPU trước W3 |
+| [B0 PR #20](https://github.com/Dang123-ui/B2B_B2C/pull/20) · head `acbe2b58e9cde41f9eadc4164663eba2e03a6aa5` | no-store, Q4/Q11, ghép tag cũ/mới, leader theo origin, SSR giới hạn fan-out, fixture V1 | **AGREED trên A0 `b678810`**: fetch SSE/ping/cursor/resync, 503 phiên, purge độc lập, SC-01/02/03 và workload 45/30/20/5. Trace GET/SSR, E2E 3 web/2 tab/nhiều replica và parity 11 tool là việc W1, NOT RUN; 8 event và artifact chi tiết đối chiếu trước W3 |
+| [C0 PR #21](https://github.com/Dang123-ui/B2B_B2C/pull/21) · head `764af839394cc1dcf0a1261d13cd5b8b15ecf998` | relay_once, revalidate_once, execute_job, session_epoch, fencing và port Gateway | **AGREED trên A0 `b678810`**: relay wake-up + poll 100–250 ms, ACK sau XADD và purge độc lập, proxy SSE, 503 phiên, no-store, catalog_epoch và 8 AI event. HTTPS nội bộ, PG/Redis/FD, K3s và GPU là việc triển khai/đo W1/W3, NOT RUN |
 | A + B + C | A giữ schema, API, shared api-client, policy và test domain. B giữ apps, Next handler, WebMCP client. C giữ runtime worker, K3s, CI/CD, secrets và Gateway | A cung cấp fixture, workload và metric theo SHA. B kiểm qua browser thật, C cấp proxy, môi trường và telemetry. Kịch bản smoke cũ không thay cho §12.4. Chốt xử lý 503 kho phiên trên API cũ bằng diff riêng trước bật hành vi đó. Không mở thêm route W2–W4 khi freeze W1 |
 
 - **SC-01.** `catalog_epoch` là token opaque từ restore_epoch và vector generation §8.10. B không tự đọc DB, không dựa vào slug/version để tái sử dụng HTML. W1b `FEATURE_SHARED_CACHE=false`. Nếu trace xác nhận SSR gọi 5–7 lần/trang và trượt TTFB p95 400 ms, thử view tổng hợp home/product tại Core qua Gateway (mục tiêu 1–2 lần, SQL theo lô). Diff riêng phải chứng minh V1/E2, quyền và tính mới trên từng request trước khi chia sẻ cache hoặc thêm endpoint.
@@ -1705,7 +1705,7 @@ Từng PR dựa trên main mới, một writer/file, có issue và `scope:approv
 
 | Thứ tự | Phạm vi và dependency | Điều kiện qua bước |
 |---|---|---|
-| W0 | B/C review đúng SHA, chủ dự án duyệt các Q chặn freeze và cập nhật định hướng kiến trúc trong quy ước dự án. Người có quyền freeze trước merge tài liệu contract, rồi đồng bộ tài liệu consumer | Q1/5/10/11/12/15, CI và review A0. Không yêu cầu runtime W1 ở W0 |
+| W0 | Owner đã duyệt Q1/5/10/11/12; Q15 có điều kiện đã được B/C xác nhận trên A0 `b678810`. A0 PR vào main trước; sau khi owner duyệt merge A0, B0/C0 đồng bộ main và chạy lại CI rồi mới đề nghị owner duyệt merge riêng | Review/CI A0 và phê duyệt merge vẫn cần. Không yêu cầu runtime W1 ở W0; không tự merge |
 | W1 · A1a | Core expand/backfill/validate, policy và projection, Admin, transaction + outbox, OpenAPI/client và port relay có test độc lập. Merge contract/port trước adapter sử dụng | M1–M3, R1–R3, V1 và S1–S2 phần Core. Writer và switch còn khóa |
 | W1 · C1a và B1 chuẩn bị song song | Sau freeze dùng fixture xây runtime, proxy, môi trường đo và handler/UI. Chỉ nối task vào port, consumer vào client sau merge A1a | C xác minh `relay_outbox(limit=10)` gọi port §7.3, không ghi trực tiếp DB Core. B kiểm client cũ/mới, preview, HMAC và no-store. Không import module từ nhánh khác |
 | W1 · A1b rồi tích hợp B/C | Nối relay, Realtime, purge và quan sát failure. Merge adapter sau dependency tương ứng. Chạy chung trên staging cùng SHA | E1–E2, V1, S1–S2 và P1. Trước switch phải đạt §6, Q2/4/7/9/14/16 theo phạm vi, chủ dự án duyệt rollout. Contract DB sau cửa sổ rollback |
@@ -1804,4 +1804,4 @@ Chạy trên PG và Redis thật, DB/volume cô lập, backend và client build 
 
 ## 13. Trạng thái bàn giao
 
-**NOT READY FOR MERGE.** Chờ B/C xác nhận SHA mới, chủ dự án duyệt Q1/5/10/11/12/15 cho freeze và PR tài liệu qua review/CI. Các Q còn lại chặn đúng bước §9. Ba lỗi đã tái hiện ở §12.1 cần test hồi quy trước bật tính năng. W0 chỉ sửa A0. Chưa triển khai W1, chưa freeze, chưa xác nhận năng lực 1.000–5.000 người dùng. Môi trường một VPS, ngân sách tài nguyên và benchmark thực là điều kiện công bố tải.
+**READY FOR OWNER REVIEW; CHỜ PHÊ DUYỆT MERGE.** Owner đã duyệt Q1/5/10/11/12; điều kiện B/C của Q15 đã đáp ứng trên A0 `b678810`. PR A0 vào main trước; sau khi merge, B0/C0 đồng bộ main và kiểm tra lại CI trước khi xin duyệt merge. Các Q còn lại chặn đúng bước §9. Ba lỗi đã tái hiện ở §12.1 cần test hồi quy trước bật tính năng. W0 chỉ sửa A0. Chưa triển khai W1, chưa freeze baseline trên main, chưa xác nhận năng lực 1.000–5.000 người dùng. Môi trường một VPS, ngân sách tài nguyên và benchmark thực là điều kiện công bố tải.
