@@ -554,7 +554,7 @@ Chỉ gắn nhãn hữu hạn như service, route template, method, status class
 
 ### Thứ tự phụ thuộc và merge đề xuất
 
-1. **W0.** A/B/C review đúng SHA và diff trước khi owner duyệt ADR, Q1/5/10/11/12/15 và contract. A cập nhật nguồn hợp đồng trước tài liệu consumer, không tự gắn trạng thái chốt. B1a độc lập còn phụ thuộc ADR-09, ADR-02/Q2, ADR-01 và Q4. Chưa chuyển sang wave mới trong #15.
+1. **W0.** C xác nhận hợp đồng A0 tại `b6788109e67249cdefa726e2f64bb9f2112a5c0b`; B đã xác nhận A0 và C0 tại `acbe2b58e9cde41f9eadc4164663eba2e03a6aa5`. Đề xuất owner merge A0 trước; sau đó B0/C0 đồng bộ `main` và chạy lại CI trước khi owner xét merge. A giữ nguồn hợp đồng; B/C chỉ triển khai consumer từ baseline đã merge. B1a còn phụ thuộc ADR-09, ADR-02/Q2, ADR-01 và Q4. Chưa chuyển sang wave mới trong #15.
 2. **W1 · deployment MVP.** A1a merge migration, schema OpenAPI/event/fixture, Core và port trước code phụ thuộc. C1a có thể chuẩn bị hạ tầng độc lập song song B1a. C1a triển khai theo các issue nhỏ gồm K3s/Helm và network, sau đó worker relay/purge, Redis, Ingress và CI. A1b wiring/Realtime sau port, B1b sau client đã duyệt. Không import module chưa merge. C giữ test nền tảng riêng, A test nghiệp vụ, B E2E. Q4/Q9 khóa seed và dữ liệu thật. Chỉ mở writer sau kiểm tra đầu cuối.
 3. **W1 · hardening trước production.** C1b phối hợp A/B trên một SHA sau tích hợp. M1–M3, R1–R3, V1, S1–S2, E1–E2, P1 trên PG/Redis thật, hai replica Next, hai Realtime, nhiều tab, bốn tình huống leader, 20/21 tag, PITR và đổi epoch. Nộp trace proxy, tiêu thụ tài nguyên, log pod restart/drain, rollback N/N−1, diễn tập mất máy và scan. Thiếu bằng chứng thì không mở production.
 4. **W2 → W3.** A2 cung cấp job persistence, consent và service công cụ. C2 kiểm queue, lease, cancel, tool xác định. B2 tiêu thụ qua client chung. Sau A3 chốt run/message/ledger/approval, C3a kiểm API và Bizzy, C3b graph SEO và B3 Workspace theo fixture. Bật sau live eval đã duyệt. Fallback GPU là cổng độc lập, không cản vận hành Catalog.
@@ -562,10 +562,22 @@ Chỉ gắn nhãn hữu hạn như service, route template, method, status class
 
 Mỗi bước có issue và nhánh mới sau gate, một writer cho manifest/lock. C sở hữu hạ tầng, worker, adapter, orchestration, observability, CI/CD và test nền tảng. A sở hữu schema, API, migration, job, registry hợp đồng và nghiệp vụ. B sở hữu các app, handler Next, WebMCP và UI. Chủ dự án quyết định thời điểm mở PR, freeze và merge.
 
+### Owner Decisions và xác nhận hợp đồng W0
+
+| Quyết định | Trạng thái owner | C xác nhận trong phạm vi của mình |
+|---|---|---|
+| Q1, Q5 | **APPROVED** theo A0 `b678810` | Tách người soạn/người duyệt, cấm tự duyệt/tự publish; W1 giữ một sản phẩm với một link mua hiện hữu. A thực thi quyền và dữ liệu, C kiểm thử âm và bảo vệ runtime. |
+| Q10, Q11, Q12 | **APPROVED** theo A0 `b678810` | Thu hồi hiển thị theo `no-store` fail-closed; bật lại cha chỉ hiện con đủ điều kiện; media/hub thu hồi qua origin kiểm quyền. C giữ proxy/cache và kiểm Redis/revalidate lỗi; A sửa visibility ở Core; B kiểm UI và ảnh. |
+| Q15 | **APPROVED có điều kiện; điều kiện B/C xác nhận đúng SHA đã đáp ứng** | C đồng ý contract A0 `b6788109e67249cdefa726e2f64bb9f2112a5c0b` sau khi đối chiếu §3, §7, §8 và §10–12 với C0 `c16e3044b0d020c2086a5dda96e1a4e747892db0` và B0 `acbe2b58e9cde41f9eadc4164663eba2e03a6aa5`. OpenAPI 0.3.0/event v1 là **đề xuất W1**, runtime vẫn 0.2.0/Alembic 0001. Chỉ freeze trên baseline A0 đã merge và theo quyết định owner. |
+
+**Contract C ↔ A/B.** C nhận `relay_once(limit=10)` với wake-up sau commit, poll dự phòng 100–250 ms, ACK sau XADD, `revalidate_once` và `cache_revalidations` độc lập; lease/fencing và lần chết thứ 10 chuyển failed, không retry tự động lần 11. B dùng `fetch()` SSE đọc `: ping`, giữ `Last-Event-ID`, trần backoff mạng 30 s và xử lý `Retry-After`; C giữ proxy không buffer/nén và đường lỗi 429/503. `catalog_epoch` là token opaque của Core, shared cache tắt mặc định. AI giữ 8 event, `execution_status`/`retry_after_ms` chỉ là đề xuất snapshot trước W3. Những điểm này không đổi schema/API trên nhánh C0; kiểm chứng E1/E2, failover và tải vẫn **NOT RUN**.
+
+**Merge readiness.** PR C0 chỉ chứa báo cáo này, không sửa file A/B, runtime, migration, lockfile hay CI. Base `363cb9c6d1a7ddff37a0bb680798598ae31e5170`; không có xung đột với `origin/main` tại thời điểm precheck. Đủ điều kiện mở Draft PR để owner review tài liệu; chưa đủ bằng chứng để xác nhận production hoặc W1 implementation. Sau owner duyệt merge A0, cập nhật nhánh C0 theo `main` mới và kiểm CI lại trước merge C0. Issue #15 chỉ đóng sau merge; C1a cần issue và branch mới từ `main`.
+
 ### Báo cáo ngắn cho owner
 
 - **Thay đổi** · Cập nhật một tài liệu, gồm hai sơ đồ, giới hạn tài nguyên, giao diện A/B, phương án phục hồi, AI và kế hoạch đo.
 - **Bằng chứng** · Chỉ §1 là thử nghiệm ứng dụng ở base C0. Kiểm tra đối chiếu tài liệu và phép tính không chứng minh năng lực vận hành.
-- **Blockers** · Quyền công bố, Q7 lưu giữ, Q15 hợp đồng, quota Q16, cấu hình VPS, đích offsite, khóa phục hồi, chi phí, benchmark, kiểm thử lỗi, bằng chứng rollback và phê duyệt tuyến AI.
+- **Blockers** · Q4 quyền công bố, Q7 lưu giữ, Q16 quota, cấu hình VPS, đích offsite, khóa phục hồi, chi phí, benchmark, kiểm thử lỗi, bằng chứng rollback và phê duyệt tuyến AI. Q15 đã được B/C xác nhận đúng SHA; W1 vẫn chờ baseline A0 merge.
 - **Quyết định** · Một VPS, K3s, microservices, API-first và mục tiêu phục hồi theo owner. Chi tiết triển khai và trần tài nguyên phải kiểm chứng.
-- **Merge readiness** · Sẵn sàng cho owner đọc và phản hồi. Chưa đủ điều kiện xác nhận merge, freeze, phát hành hoặc capacity. Không tạo PR, không merge và không chuyển C1 trong nhiệm vụ này.
+- **Merge readiness** · Sẵn sàng mở Draft PR #15 cho owner review. Đề xuất merge A0 trước, đồng bộ B0/C0 theo `main`, chạy lại CI rồi xin owner duyệt merge. Không tự merge, không tuyên bố đạt capacity hay kiểm thử W1, và không chuyển C1 trên nhánh W0.
