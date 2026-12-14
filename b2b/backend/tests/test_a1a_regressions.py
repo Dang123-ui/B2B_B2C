@@ -1,5 +1,8 @@
 """A1a regression gates for known W0 failures; no W1 runtime is enabled yet."""
 
+from types import SimpleNamespace
+
+import pytest
 from sqlalchemy import select
 
 from app.modules.catalog.models import Category, Product
@@ -17,6 +20,15 @@ def test_reference_reload_preserves_existing_product_edit(db, seeded):
     db.refresh(product)
 
     assert product.name == "Tên đã được biên tập"
+
+
+def test_reference_seed_is_disabled_in_production(db, monkeypatch):
+    from app.seed import loader
+
+    monkeypatch.setattr(loader, "get_settings", lambda: SimpleNamespace(environment="production"))
+    with pytest.raises(RuntimeError, match="disabled in production"):
+        loader.load_reference(db)
+    assert db.scalar(select(Product).limit(1)) is None
 
 
 def test_hidden_category_hides_product_detail(client, seeded):

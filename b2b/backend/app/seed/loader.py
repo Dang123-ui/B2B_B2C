@@ -5,6 +5,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.text import normalize
 from app.modules.catalog.models import Category, Company, Product
 from app.modules.content.models import Article, Ecatalogue, KnowledgeHub, Recipe, Solution
@@ -27,6 +28,8 @@ def _text_of(blocks: list) -> str:
 
 
 def load_reference(db: Session, path: Path = DATA_FILE) -> dict[str, int]:
+    if get_settings().environment == "production":
+        raise RuntimeError("reference seed is disabled in production")
     data = json.loads(path.read_text(encoding="utf-8"))
     cat_name = {c["slug"]: c["name"] for c in data["categories"]}
     slug_of = {p["code"]: p["slug"] for p in data["products"]}
