@@ -1,0 +1,5087 @@
+{
+ "source": "references/landing/Langding_page_v2.html — FOOD2BIZ v17 (bản thiết kế); không gồm giá",
+ "companies": [
+  {
+   "code": "PKG",
+   "name": "Phát Kiến Gia",
+   "full_name": "Công ty TNHH Phát Kiến Gia",
+   "website": "https://phatkiengia.com",
+   "hotline": "0344 340 044",
+   "phone": "028 3553 4231",
+   "email": "phatkiengia@phatkiengia.com",
+   "address": "86/5 Thích Quảng Đức, Phường Đức Nhuận, TP. HCM",
+   "zalo": "https://zalo.me/0344340044"
+  },
+  {
+   "code": "DT",
+   "name": "Đồng Thắng",
+   "full_name": "Công ty TNHH TMDV Tiếp thị Đồng Thắng",
+   "website": "https://dongthangco.com",
+   "hotline": "0353 325 353",
+   "phone": "028 3553 0885",
+   "email": "dongthangco@dongthangco.com",
+   "address": "438 Nơ Trang Long, Phường Bình Lợi Trung, TP. HCM",
+   "zalo": "https://zalo.me/0353325353"
+  }
+ ],
+ "category_groups": [
+  "Đạm & đồ hộp",
+  "Dầu, gia vị & xốt",
+  "Món Âu & bữa sáng",
+  "Đồ uống & pha chế"
+ ],
+ "categories": [
+  {
+   "slug": "thit",
+   "name": "Thịt nguội & thịt hộp",
+   "brands_summary": "SPAM · Tulip",
+   "uses": [
+    "Bếp nóng",
+    "Bữa sáng buffet",
+    "Bánh mì – sandwich"
+   ],
+   "description": "Thịt hộp, ham vai, pate, xúc xích nhập khẩu Mỹ – Đan Mạch: định lượng ổn định, chế biến nhanh cho giờ cao điểm.",
+   "group": "Đạm & đồ hộp"
+  },
+  {
+   "slug": "haisan",
+   "name": "Cá ngừ & hải sản hộp",
+   "brands_summary": "Sealect",
+   "uses": [
+    "Bếp lạnh – salad",
+    "Sandwich",
+    "Món Thái"
+   ],
+   "description": "Cá ngừ xắt khúc, xắt lát và cá ngừ sốt cà ri Thái — nguồn đạm sẵn dùng cho salad, bánh mì, cơm phần.",
+   "group": "Đạm & đồ hộp"
+  },
+  {
+   "slug": "dau",
+   "name": "Dầu ô liu & giấm",
+   "brands_summary": "Monini · Rivano",
+   "uses": [
+    "Bếp Âu",
+    "Salad – dressing",
+    "Chiên – áp chảo"
+   ],
+   "description": "Dầu ô liu Extra Virgin, dầu Pomace cho nhiệt cao, dầu hạt nho và giấm Balsamic, giấm táo từ Ý.",
+   "group": "Dầu, gia vị & xốt"
+  },
+  {
+   "slug": "cotdua",
+   "name": "Nước cốt dừa & cốt me",
+   "brands_summary": "Aroy-D · Roi Thai · Thanh Bình",
+   "uses": [
+    "Món Thái – cà ri",
+    "Chè – tráng miệng",
+    "Pha chế"
+   ],
+   "description": "Nước cốt dừa nhiều quy cách từ 165 ml đến 1 L, cốt me cho món chua ngọt kiểu Việt – Thái.",
+   "group": "Dầu, gia vị & xốt"
+  },
+  {
+   "slug": "xot",
+   "name": "Mayonnaise & xốt chấm",
+   "brands_summary": "Hellmann's · Aroy-D",
+   "uses": [
+    "Bếp lạnh",
+    "Đồ chiên – fast food",
+    "Sandwich"
+   ],
+   "description": "Mayonnaise, xốt salad và xốt ớt chua ngọt — có quy cách can 5,4 kg cho bếp công suất lớn.",
+   "group": "Dầu, gia vị & xốt"
+  },
+  {
+   "slug": "xotmy",
+   "name": "Xốt mì Ý & súp kem",
+   "brands_summary": "Prego · Campbell's · Welna",
+   "uses": [
+    "Bếp Âu",
+    "Cơm phần – suất ăn",
+    "Bữa sáng"
+   ],
+   "description": "Xốt mì Ý cà chua, carbonara, phô mai và súp kem đặc — rút ngắn thời gian nấu nền xốt.",
+   "group": "Dầu, gia vị & xốt"
+  },
+  {
+   "slug": "pasta",
+   "name": "Mì Ý & nui",
+   "brands_summary": "Biondi",
+   "uses": [
+    "Bếp Âu",
+    "Buffet",
+    "Suất ăn công nghiệp"
+   ],
+   "description": "Spaghetti, vermicelli, penne, nui xoắn, nui chữ C — gói 500 g dễ định lượng.",
+   "group": "Món Âu & bữa sáng"
+  },
+  {
+   "slug": "rau",
+   "name": "Bắp & rau củ đóng hộp",
+   "brands_summary": "Taste-T · Ligo · Pigeon",
+   "uses": [
+    "Súp",
+    "Cơm chiên",
+    "Salad"
+   ],
+   "description": "Bắp hạt, bắp kem, bắp nghiền, bắp non — có hộp lớn 2,95 kg cho bếp ăn tập thể.",
+   "group": "Đạm & đồ hộp"
+  },
+  {
+   "slug": "traicay",
+   "name": "Trái cây ngâm & topping",
+   "brands_summary": "Aroy-D · Pigeon · Pavlides",
+   "uses": [
+    "Pha chế",
+    "Chè – dessert",
+    "Buffet tráng miệng"
+   ],
+   "description": "Vải, nhãn, chôm chôm, dừa nước, đào ngâm — topping ổn định chất lượng quanh năm.",
+   "group": "Đạm & đồ hộp"
+  },
+  {
+   "slug": "nuocep",
+   "name": "Nước ép & nước dừa",
+   "brands_summary": "Malee",
+   "uses": [
+    "Buffet sáng",
+    "Minibar – phòng khách sạn",
+    "Pha chế"
+   ],
+   "description": "Nước ép 100% và nước ép hỗn hợp Malee hộp 180 ml – 1 L, nước dừa Namhom.",
+   "group": "Đồ uống & pha chế"
+  },
+  {
+   "slug": "spread",
+   "name": "Bơ đậu phộng & mứt",
+   "brands_summary": "Jif · Smucker's",
+   "uses": [
+    "Bữa sáng buffet",
+    "Bánh – café",
+    "Sandwich"
+   ],
+   "description": "Bơ đậu phộng mịn/hạt đến hũ 1,13 kg và mứt trái cây Mỹ cho quầy bữa sáng.",
+   "group": "Món Âu & bữa sáng"
+  },
+  {
+   "slug": "pizza",
+   "name": "Pizza đông lạnh",
+   "brands_summary": "Dr. Oetker",
+   "uses": [
+    "Café – quầy bar",
+    "Room service",
+    "Snack"
+   ],
+   "description": "Pizza Ristorante đế mỏng nhập khẩu Đức — phục vụ nhanh, không cần bếp pizza riêng.",
+   "group": "Món Âu & bữa sáng"
+  },
+  {
+   "slug": "phache",
+   "name": "Nguyên liệu pha chế & kẹo",
+   "brands_summary": "Thanh Bình",
+   "uses": [
+    "Pha chế",
+    "Quà tặng",
+    "Trà – nước giải khát"
+   ],
+   "description": "Tắc xí muội, chanh muối, xí muội mơ, đá me và kẹo dừa đặc sản.",
+   "group": "Đồ uống & pha chế"
+  }
+ ],
+ "products": [
+  {
+   "code": "03760137",
+   "gtin": null,
+   "slug": "thit-heo-hop-classic-spam-198-g",
+   "name": "Thịt Heo Hộp Classic SPAM 198 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-spam-198g",
+   "image": "/images/products/03760137.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "037600596626",
+   "gtin": "037600596626",
+   "slug": "thit-heo-hop-classic-spam-340-g",
+   "name": "Thịt Heo Hộp Classic SPAM 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-hormel-spam-340g-my",
+   "image": "/images/products/037600596626.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "037600596640",
+   "gtin": "037600596640",
+   "slug": "thit-hop-lite-spam-340-g",
+   "name": "Thịt Hộp Lite SPAM 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-hormel-spam-it-beo-340g-my",
+   "image": "/images/products/037600596640.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "037600596633",
+   "gtin": "037600596633",
+   "slug": "thit-heo-hop-less-sodium-spam-340-g",
+   "name": "Thịt Heo Hộp Less Sodium SPAM 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-hormel-spam-giam-man-340g-my",
+   "image": "/images/products/037600596633.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "037600549226",
+   "gtin": "037600549226",
+   "slug": "thit-hop-hormel-spam-black-pepper-340-g",
+   "name": "Thịt Hộp Hormel Spam Black Pepper 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": null,
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "037600169004",
+   "gtin": "037600169004",
+   "slug": "thit-hop-hormel-spam-oven-roasted-turkey-340-g",
+   "name": "Thịt Hộp Hormel Spam Oven Roasted Turkey 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-hormel-spam-turkey-340g-my",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "037600141734",
+   "gtin": "037600141734",
+   "slug": "thit-hop-hickory-smoke-flavored-spam-340-g",
+   "name": "Thịt Hộp Hickory Smoke Flavored SPAM 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-hop-spam-smoke-vi-xong-khoi-340g",
+   "image": "/images/products/037600141734.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "037600336581",
+   "gtin": "037600336581",
+   "slug": "thit-heo-hop-muoi-xong-khoi-spam-340-g",
+   "name": "Thịt Heo Hộp Muối Xông Khói SPAM 340 g",
+   "brand": "SPAM",
+   "company": "DT",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/thit-heo-muoi-xong-khoi-hormel-spam-bacon-340g-my",
+   "image": "/images/products/037600336581.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333000023",
+   "gtin": "8853333000023",
+   "slug": "nuoc-ep-tao-malee-premium-1-l",
+   "name": "Nước Ép Táo Malee Premium 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-tao-malee-premium-1l",
+   "image": "/images/products/8853333000023.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333000047",
+   "gtin": "8853333000047",
+   "slug": "nuoc-ep-hon-hop-dua-va-le-malee-premium-1-l",
+   "name": "Nước Ép Hỗn Hợp Dứa Và Lê Malee Premium 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-hon-hop-dua-va-le-malee-premium-1l",
+   "image": "/images/products/8853333000047.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333015133",
+   "gtin": "8853333015133",
+   "slug": "nuoc-ep-dao-va-trai-cay-hon-hop-malee-1-l",
+   "name": "Nước Ép Đào Và Trái Cây Hỗn Hợp Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-dao-va-trai-cay-hon-hop-malee-1l-thai-lan",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333014945",
+   "gtin": "8853333014945",
+   "slug": "nuoc-ep-cam-hon-hop-co-tep-cam-malee-1-l",
+   "name": "Nước Ép Cam Hỗn Hợp Có Tép Cam Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-cam-hon-hop-co-tep-cam-malee-1l-thai-lan",
+   "image": "/images/products/8853333014945.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333003291",
+   "gtin": "8853333003291",
+   "slug": "nuoc-ep-oi-malee-1-l",
+   "name": "Nước Ép Ổi Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-oi-malee-1l",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333026856",
+   "gtin": "8853333026856",
+   "slug": "nuoc-dua-namhom-malee-coco-1-l",
+   "name": "Nước Dừa Namhom Malee Coco 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-dua-malee",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333000016",
+   "gtin": "8853333000016",
+   "slug": "nuoc-ep-hon-hop-cam-voi-tep-cam-va-rau-qua-le-bi-dao-huong-vi-quyt-malee-signature-1-l",
+   "name": "Nước Ép Hỗn Hợp Cam Với Tép Cam Và Rau Quả (Lê, Bí Đao) Hương Vị Quýt Malee Signature 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-hon-hop-cam-voi-tep-cam-va-rau-qua-huong-vi-quyt-malee-signature-1l",
+   "image": "/images/products/8853333000016.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333000030",
+   "gtin": "8853333000030",
+   "slug": "nuoc-ep-nho-malee-1-l",
+   "name": "Nước Ép Nho Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-nho-malee-1l-thai-lan",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333015195",
+   "gtin": "8853333015195",
+   "slug": "nuoc-ep-hon-hop-vai-voi-le-va-nuoc-dua-malee-premium-1-l",
+   "name": "Nước Ép Hỗn Hợp Vải Với Lê Và Nước Dừa Malee Premium 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-hon-hop-vai-voi-le-va-nuoc-dua-malee-premium-1l",
+   "image": "/images/products/8853333015195.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333017915",
+   "gtin": "8853333017915",
+   "slug": "nuoc-ep-luu-va-trai-cay-hon-hop-malee-1-l",
+   "name": "Nước Ép Lựu Và Trái Cây Hỗn Hợp Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-luu-va-trai-cay-hon-hop-malee-1l-thai-lan",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333017984",
+   "gtin": "8853333017984",
+   "slug": "nuoc-ep-cherry-va-hon-hop-rau-qua-malee-1-l",
+   "name": "Nước Ép Cherry Và Hỗn Hợp Rau Quả Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-cherry-va-hon-hop-rau-qua-malee-1l-thai-lan",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333013597",
+   "gtin": "8853333013597",
+   "slug": "nuoc-ep-berry-va-trai-cay-hon-hop-malee-1-l",
+   "name": "Nước Ép Berry Và Trái Cây Hỗn Hợp Malee 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-berry-va-trai-cay-hon-hop-malee-1l-thai-lan",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8853333017014",
+   "gtin": "8853333017014",
+   "slug": "nuoc-ep-hon-hop-vai-va-nho-trang-malee-tropical-180-ml",
+   "name": "Nước Ép Hỗn Hợp Vải Và Nho Trắng Malee Tropical 180 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "36 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-hon-hop-vai-va-nho-trang-malee-tropical-180ml",
+   "image": "/images/products/8853333017014.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333017625",
+   "gtin": "8853333017625",
+   "slug": "nuoc-ep-hon-hop-dau-tay-va-nho-trang-malee-tropical-180-ml",
+   "name": "Nước Ép Hỗn Hợp Dâu Tây Và Nho Trắng Malee Tropical 180 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "36 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-hon-hop-dau-tay-va-nho-trang-malee-tropical-180ml-thai-lan",
+   "image": "/images/products/8853333017625.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333017779",
+   "gtin": "8853333017779",
+   "slug": "nuoc-ep-hon-hop-vai-va-nho-trang-malee-tropical-1-l",
+   "name": "Nước Ép Hỗn Hợp Vải Và Nho Trắng Malee Tropical 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-vai-va-nho-trang-malee-tropical",
+   "image": "/images/products/8853333017779.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333017717",
+   "gtin": "8853333017717",
+   "slug": "nuoc-ep-hon-hop-dau-tay-va-nho-trang-malee-tropical-1-l",
+   "name": "Nước Ép Hỗn Hợp Dâu Tây Và Nho Trắng Malee Tropical 1 L",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-dau-va-nho-trang-malee-tropical",
+   "image": "/images/products/8853333017717.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333010015",
+   "gtin": "8853333010015",
+   "slug": "nuoc-ep-tao-malee-premium-200-ml",
+   "name": "Nước Ép Táo Malee Premium 200 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-tao-malee-premium-200-ml",
+   "image": "/images/products/8853333010015.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333005004",
+   "gtin": "8853333005004",
+   "slug": "nuoc-ep-nho-malee-200-ml",
+   "name": "Nước Ép Nho Malee 200 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-nho-malee-200ml-thai-lan",
+   "image": "/images/products/8853333005004.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333004953",
+   "gtin": "8853333004953",
+   "slug": "nuoc-ep-quyt-malee-200-ml",
+   "name": "Nước Ép Quýt Malee 200 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-quyt-malee-200ml-thai-lan",
+   "image": "/images/products/8853333004953.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8853333017885",
+   "gtin": "8853333017885",
+   "slug": "nuoc-ep-luu-va-trai-cay-hon-hop-malee-200-ml",
+   "name": "Nước Ép Lựu Và Trái Cây Hỗn Hợp Malee 200 ml",
+   "brand": "Malee",
+   "company": "DT",
+   "category": "nuocep",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-ep-luu-va-trai-cay-hon-hop-malee-200ml-thai-lan",
+   "image": "/images/products/8853333017885.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5201065013539",
+   "gtin": "5201065013539",
+   "slug": "dao-cat-nua-trai-ngam-nuoc-duong-pavlides-820-g",
+   "name": "Đào Cắt Nửa Trái Ngâm Nước Đường Pavlides 820 g",
+   "brand": "Pavlides",
+   "company": "DT",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Hy Lạp",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/dao-ngam-duong-pavlides-820g-hy-lap",
+   "image": "/images/products/5201065013539.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850813507003",
+   "gtin": "8850813507003",
+   "slug": "nuoc-cot-dua-roi-thai-250-ml",
+   "name": "Nước Cốt Dừa Roi Thai 250 ml",
+   "brand": "Roi Thai",
+   "company": "DT",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "36 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "18 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-cot-dua-roi-thai-250ml-thai-lan",
+   "image": "/images/products/8850813507003.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850813507058",
+   "gtin": "8850813507058",
+   "slug": "nuoc-cot-dua-roi-thai-500-ml",
+   "name": "Nước Cốt Dừa Roi Thai 500 ml",
+   "brand": "Roi Thai",
+   "company": "DT",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "18 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-cot-dua-roi-thai-500ml-thai-lan",
+   "image": "/images/products/8850813507058.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850813507010",
+   "gtin": "8850813507010",
+   "slug": "nuoc-cot-dua-roi-thai-1-l",
+   "name": "Nước Cốt Dừa Roi Thai 1 L",
+   "brand": "Roi Thai",
+   "company": "DT",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "18 tháng",
+   "purchase_url": "https://dongthangco.com/products/nuoc-cot-dua-roi-thai-1l-thai-lan",
+   "image": "/images/products/8850813507010.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724029908",
+   "gtin": "4001724029908",
+   "slug": "pizza-ristorante-margherita-dr-oetker-295-g",
+   "name": "Pizza Ristorante Margherita Dr. Oetker 295 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-margherita",
+   "image": "/images/products/4001724029908.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724041023",
+   "gtin": "4001724041023",
+   "slug": "pizza-ristorante-mozzarella-dr-oetker-355-g",
+   "name": "Pizza Ristorante Mozzarella Dr. Oetker 355 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-mozzarella-dr-oetker-355g-duc",
+   "image": "/images/products/4001724041023.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724818908",
+   "gtin": "4001724818908",
+   "slug": "pizza-ristorante-4-pho-mai-dr-oetker-340-g",
+   "name": "Pizza Ristorante 4 Phô Mai Dr. Oetker 340 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-4-pho-mai-dr-oetker-340g-duc",
+   "image": "/images/products/4001724818908.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724036975",
+   "gtin": "4001724036975",
+   "slug": "pizza-ristorante-ca-ngu-dr-oetker-355-g",
+   "name": "Pizza Ristorante Cá Ngừ Dr. Oetker 355 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-ca-ngu-dr-oetker-355g-duc",
+   "image": "/images/products/4001724036975.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724040996",
+   "gtin": "4001724040996",
+   "slug": "pizza-ristorante-nam-dr-oetker-365-g",
+   "name": "Pizza Ristorante Nấm Dr. Oetker 365 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-nam-dr-oetker-365g-duc",
+   "image": "/images/products/4001724040996.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724007319",
+   "gtin": "4001724007319",
+   "slug": "pizza-ristorante-xuc-xich-pepperoni-dr-oetker-320-g",
+   "name": "Pizza Ristorante Xúc Xích Pepperoni Dr. Oetker 320 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "4001724015451",
+   "gtin": "4001724015451",
+   "slug": "pizza-ristorante-hawaii-dr-oetker-355-g",
+   "name": "Pizza Ristorante Hawaii Dr. Oetker 355 g",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "7 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-hawaii-dr-oetker-355g-duc",
+   "image": "/images/products/4001724015451.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4001724030300",
+   "gtin": "4001724030300",
+   "slug": "pizza-ristorante-piccola-margherita-dr-oetker-270-g-2-cai-x-135-g",
+   "name": "Pizza Ristorante Piccola Margherita Dr. Oetker 270 g (2 cái x 135 g)",
+   "brand": "Dr. Oetker",
+   "company": "DT",
+   "category": "pizza",
+   "unit": "Hộp",
+   "pack_size": "8 Hộp/thùng",
+   "origin": "Đức",
+   "shelf_life": "12 tháng",
+   "purchase_url": "https://dongthangco.com/products/pizza-ristorante-piccola-margherita-dr-oetker-270g-duc",
+   "image": "/images/products/4001724030300.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8886467031359",
+   "gtin": "8886467031359",
+   "slug": "xot-mayonnaise-vi-nguyen-ban-hellmann-s-50-ml",
+   "name": "Xốt Mayonnaise Vị Nguyên Bản Hellmann's 50 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Túi",
+   "pack_size": "80 Túi/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "9 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8886467031359.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8886467031311",
+   "gtin": "8886467031311",
+   "slug": "xot-mayonnaise-vi-nguyen-ban-hellmann-s-220-ml",
+   "name": "Xốt Mayonnaise Vị Nguyên Bản Hellmann's 220 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "11 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-mayonnaise-vi-nguyen-ban-hellmann-s-220ml-thuong-hieu-my-sx-thai-lan",
+   "image": "/images/products/8886467031311.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4800888609281",
+   "gtin": "4800888609281",
+   "slug": "xot-mayonnaise-vi-nguyen-ban-hellmann-s-280-ml",
+   "name": "Xốt Mayonnaise Vị Nguyên Bản Hellmann's 280 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "11 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-mayonnaise-vi-nguyen-ban-hellmann-s-280ml-thuong-hieu-my-sx-thai-lan",
+   "image": "/images/products/4800888609281.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8886467031328",
+   "gtin": "8886467031328",
+   "slug": "xot-mayonnaise-vi-nguyen-ban-hellmann-s-460-ml",
+   "name": "Xốt Mayonnaise Vị Nguyên Bản Hellmann's 460 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "11 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-mayonnaise-vi-nguyen-ban-hellmann-s-460ml-thuong-hieu-my-sx-thai-lan",
+   "image": "/images/products/8886467031328.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4800888209795",
+   "gtin": "4800888209795",
+   "slug": "xot-salad-me-rang-hellmann-s-250-ml",
+   "name": "Xốt Salad Mè Rang Hellmann's 250 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "10 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-salad-me-rang-hellmann-s-250ml-thuong-hieu-my-sx-thai-lan",
+   "image": "/images/products/4800888209795.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "4800888209801",
+   "gtin": "4800888209801",
+   "slug": "xot-salad-thousand-island-hellmann-s-250-ml",
+   "name": "Xốt Salad Thousand Island Hellmann's 250 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "10 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-salad-thousand-island-hellmann-s-250ml-thuong-hieu-my-sx-thai-lan",
+   "image": "/images/products/4800888209801.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8886467031397",
+   "gtin": "8886467031397",
+   "slug": "xot-salad-vi-nam-truffle-hellmann-s-250-ml",
+   "name": "Xốt Salad Vị Nấm Truffle Hellmann's 250 ml",
+   "brand": "Hellmann's",
+   "company": "DT",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "10 tháng",
+   "purchase_url": "https://dongthangco.com/products/xot-salad-vi-nam-truffle-hellmann-s-250ml",
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "072810203308",
+   "gtin": "072810203308",
+   "slug": "bap-ngo-hat-dong-hop-ligo-410-g",
+   "name": "Bắp (Ngô) Hạt Đóng Hộp Ligo 410 g",
+   "brand": "Ligo",
+   "company": "DT",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/bap-ngo-hat-dong-hop-ligo-410-g",
+   "image": "/images/products/072810203308.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "072810204251",
+   "gtin": "072810204251",
+   "slug": "bap-ngo-kem-dong-hop-ligo-410-g",
+   "name": "Bắp (Ngô) Kem Đóng Hộp Ligo 410 g",
+   "brand": "Ligo",
+   "company": "DT",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://dongthangco.com/products/bap-ngo-kem-dong-hop-ligo-410-g",
+   "image": "/images/products/072810204251.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133514808",
+   "gtin": "8935133514808",
+   "slug": "tac-xi-muoi-thanh-binh-900-g",
+   "name": "Tắc Xí Muội Thanh Bình 900 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133514808.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133514853",
+   "gtin": "8935133514853",
+   "slug": "da-me-hat-mem-thanh-binh-900-g",
+   "name": "Đá Me Hạt Mềm Thanh Bình 900 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133514853.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133214531",
+   "gtin": "8935133214531",
+   "slug": "xi-muoi-mo-thanh-binh-900-g",
+   "name": "Xí Muội Mơ Thanh Bình 900 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8935133514884",
+   "gtin": "8935133514884",
+   "slug": "chanh-xi-muoi-thanh-binh-900-g",
+   "name": "Chanh Xí Muội Thanh Bình 900 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "8935133514914",
+   "gtin": "8935133514914",
+   "slug": "chanh-muoi-thanh-binh-1-2-kg",
+   "name": "Chanh Muối Thanh Bình 1,2 kg",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133514914.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133514907",
+   "gtin": "8935133514907",
+   "slug": "nuoc-cot-me-thanh-binh-250-g",
+   "name": "Nước Cốt Me Thanh Bình 250 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "cotdua",
+   "unit": "Hũ",
+   "pack_size": "60 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "24 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133514907.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133519902",
+   "gtin": "8935133519902",
+   "slug": "nuoc-cot-me-thanh-binh-1-2-kg",
+   "name": "Nước Cốt Me Thanh Bình 1,2 kg",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "cotdua",
+   "unit": "Hũ",
+   "pack_size": "12 Hũ/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133519902.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133516666",
+   "gtin": "8935133516666",
+   "slug": "keo-dua-la-dua-thanh-binh-300-g",
+   "name": "Kẹo Dừa Lá Dứa Thanh Bình 300 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hộp",
+   "pack_size": "25 Hộp/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133516666.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133513474",
+   "gtin": "8935133513474",
+   "slug": "keo-dua-sau-rieng-thanh-binh-300-g",
+   "name": "Kẹo Dừa Sầu Riêng Thanh Bình 300 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hộp",
+   "pack_size": "25 Hộp/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8935133513474.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8935133515027",
+   "gtin": "8935133515027",
+   "slug": "keo-chuoi-tuoi-thanh-binh-300-g",
+   "name": "Kẹo Chuối Tươi Thanh Bình 300 g",
+   "brand": "Thanh Bình",
+   "company": "DT",
+   "category": "phache",
+   "unit": "Hộp",
+   "pack_size": "40 Hộp/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": null,
+   "ecatalogues": []
+  },
+  {
+   "code": "5762385061223",
+   "gtin": "5762385061223",
+   "slug": "thit-heo-hop-pork-luncheon-meat-tulip-200-g",
+   "name": "Thịt Heo Hộp Pork Luncheon Meat Tulip 200 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-200g-dan-mach",
+   "image": "/images/products/5762385061223.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385161237",
+   "gtin": "5762385161237",
+   "slug": "thit-heo-hop-pork-luncheon-meat-tulip-340-g",
+   "name": "Thịt Heo Hộp Pork Luncheon Meat Tulip 340 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-340g-dan-mach",
+   "image": "/images/products/5762385161237.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385169431",
+   "gtin": "5762385169431",
+   "slug": "thit-heo-hop-pork-luncheon-meat-with-bacon-tulip-340-g",
+   "name": "Thịt Heo Hộp Pork Luncheon Meat With Bacon Tulip 340 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-xong-khoi-bacon-340g-dan-mach",
+   "image": "/images/products/5762385169431.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5707196150353",
+   "gtin": "5707196150353",
+   "slug": "thit-heo-hop-reduced-sodium-pork-luncheon-meat-40-less-sodium-tulip-340-g",
+   "name": "Thịt Heo Hộp Reduced Sodium Pork Luncheon Meat 40% Less Sodium Tulip 340 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-40-giam-man-340g-dan-mach",
+   "image": "/images/products/5707196150353.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5707196168457",
+   "gtin": "5707196168457",
+   "slug": "thit-heo-hop-pork-shoulder-tulip-340-g",
+   "name": "Thịt Heo Hộp Pork Shoulder Tulip 340 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-hop-ham-vai-heo-tulip-340g-dan-mach",
+   "image": "/images/products/5707196168457.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385728089",
+   "gtin": "5762385728089",
+   "slug": "thit-heo-hop-picnic-cooked-pork-shoulder-tulip-454-g",
+   "name": "Thịt Heo Hộp Picnic Cooked Pork Shoulder Tulip 454 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-hop-ham-vai-heo-tulip-454g-dan-mach",
+   "image": "/images/products/5762385728089.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385061254",
+   "gtin": "5762385061254",
+   "slug": "thit-heo-dong-hop-pork-luncheon-meat-tulip-850-g",
+   "name": "Thịt Heo Đóng Hộp Pork Luncheon Meat Tulip 850 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-850g",
+   "image": "/images/products/5762385061254.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5707196292930",
+   "gtin": "5707196292930",
+   "slug": "thit-heo-hop-natural-ingredients-jamonilla-tulip-300-g",
+   "name": "Thịt Heo Hộp Natural Ingredients Jamonilla Tulip 300 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-heo-hop-tulip-jamonilla-natural-ingredients",
+   "image": "/images/products/5707196292930.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385062022",
+   "gtin": "5762385062022",
+   "slug": "pate-heo-hop-tulip-125-g",
+   "name": "Pate Heo Hộp Tulip 125 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/pate-heo-tulip-125g-dan-mach",
+   "image": "/images/products/5762385062022.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5707196143751",
+   "gtin": "5707196143751",
+   "slug": "thit-ga-hop-tulip-200-g",
+   "name": "Thịt Gà Hộp Tulip 200 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-ga-dong-hop-tulip-200g-dan-mach",
+   "image": "/images/products/5707196143751.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5707196180251",
+   "gtin": "5707196180251",
+   "slug": "thit-ga-hop-tulip-340-g",
+   "name": "Thịt Gà Hộp Tulip 340 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "60 tháng",
+   "purchase_url": "https://phatkiengia.com/products/thit-ga-dong-hop-tulip-340g-dan-mach",
+   "image": "/images/products/5707196180251.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "5762385116152",
+   "gtin": "5762385116152",
+   "slug": "xuc-xich-ga-cocktail-dong-hop-tulip-405-g",
+   "name": "Xúc Xích Gà Cocktail Đóng Hộp Tulip 405 g",
+   "brand": "Tulip",
+   "company": "PKG",
+   "category": "thit",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Đan Mạch",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/xuc-xich-ga-cocktail-dong-hop-tulip-405g",
+   "image": "/images/products/5762385116152.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80053811",
+   "gtin": "80053811",
+   "slug": "dau-o-liu-monini-extra-virgin-250-ml",
+   "name": "Dầu Ô Liu Monini Extra Virgin 250 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-olive-nguyen-chat-monini-extra-virgin-250ml-italy",
+   "image": "/images/products/80053811.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80053828",
+   "gtin": "80053828",
+   "slug": "dau-o-liu-monini-extra-virgin-500-ml",
+   "name": "Dầu Ô Liu Monini Extra Virgin 500 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-olive-nguyen-chat-monini-extra-virgin-500ml-italy",
+   "image": "/images/products/80053828.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80508816",
+   "gtin": "80508816",
+   "slug": "dau-o-liu-monini-extra-virgin-750-ml",
+   "name": "Dầu Ô Liu Monini Extra Virgin 750 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-olive-nguyen-chat-monini-extra-virgin-750ml-italy",
+   "image": "/images/products/80508816.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8005510001334",
+   "gtin": "8005510001334",
+   "slug": "dau-ba-oliu-pomace-olive-oil-rivano-1-l",
+   "name": "Dầu Bã Ôliu Pomace Olive Oil Rivano 1 L",
+   "brand": "Rivano",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-olive-pomace-rivano-1l-italy",
+   "image": "/images/products/8005510001334.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8005510007534",
+   "gtin": "8005510007534",
+   "slug": "dau-o-liu-monini-il-mini-extra-virgin-250-ml",
+   "name": "Dầu Ô Liu Monini il Mini Extra Virgin 250 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-oliu-organic-monini-250ml-italy",
+   "image": "/images/products/8005510007534.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80357711",
+   "gtin": "80357711",
+   "slug": "giam-balsamic-monini-500-ml",
+   "name": "Giấm Balsamic Monini 500 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "6 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/giam-balsamic-monini-500ml-italy-new",
+   "image": "/images/products/80357711.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8005510005028",
+   "gtin": "8005510005028",
+   "slug": "giam-tao-monini-250-ml",
+   "name": "Giấm Táo Monini 250 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "6 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/giam-tao-monini-250ml-italy",
+   "image": "/images/products/8005510005028.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229001704",
+   "gtin": "016229001704",
+   "slug": "nuoc-cot-dua-aroy-d-165-ml",
+   "name": "Nước Cốt Dừa Aroy-D 165 ml",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nuoc-cot-dua-aroy-d-165ml-thai-lan",
+   "image": "/images/products/016229001704.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229001711",
+   "gtin": "016229001711",
+   "slug": "nuoc-cot-dua-aroy-d-400-ml",
+   "name": "Nước Cốt Dừa Aroy-D 400 ml",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nuoc-cot-dua-aroy-d-400ml-thai-lan",
+   "image": "/images/products/016229001711.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229906221",
+   "gtin": "016229906221",
+   "slug": "nuoc-cot-dua-aroy-d-560-ml",
+   "name": "Nước Cốt Dừa Aroy-D 560 ml",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "cotdua",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nuoc-cot-dua-dam-dac-aroy-d-560ml-thai-lan",
+   "image": "/images/products/016229906221.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229000561",
+   "gtin": "016229000561",
+   "slug": "trai-vai-ngam-nuoc-duong-aroy-d-565-g",
+   "name": "Trái Vải Ngâm Nước Đường Aroy-D 565 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-vai-ngam-duong-aroy-d-565g-thai-lan",
+   "image": "/images/products/016229000561.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229000554",
+   "gtin": "016229000554",
+   "slug": "trai-nhan-ngam-nuoc-duong-aroy-d-565-g",
+   "name": "Trái Nhãn Ngâm Nước Đường Aroy-D 565 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-nhan-ngam-duong-aroy-d-565g-thai-lan",
+   "image": "/images/products/016229000554.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229000608",
+   "gtin": "016229000608",
+   "slug": "trai-dua-nuoc-ngam-nuoc-duong-aroy-d-625-g",
+   "name": "Trái Dừa Nước Ngâm Nước Đường Aroy-D 625 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-dua-nuoc-ngam-duong-aroy-d-625g-thai-lan",
+   "image": "/images/products/016229000608.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229905248",
+   "gtin": "016229905248",
+   "slug": "xot-ot-chua-ngot-aroy-d-350-g",
+   "name": "Xốt Ớt Chua Ngọt Aroy-D 350 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "24 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nuoc-cham-ga-thit-nuong-hai-san-aroy-d-350g-thai-lan",
+   "image": "/images/products/016229905248.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229904968",
+   "gtin": "016229904968",
+   "slug": "xot-ot-chua-ngot-aroy-d-920-g",
+   "name": "Xốt Ớt Chua Ngọt Aroy-D 920 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "xot",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nuoc-cham-ga-thit-nuong-hai-san-aroy-d-920g-thai-lan",
+   "image": "/images/products/016229904968.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "016229907587",
+   "gtin": "016229907587",
+   "slug": "xot-ot-chua-ngot-aroy-d-5400-g",
+   "name": "Xốt Ớt Chua Ngọt Aroy-D 5400 g",
+   "brand": "Aroy-D",
+   "company": "PKG",
+   "category": "xot",
+   "unit": "Can",
+   "pack_size": "3 Can/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nhan-ban-tu-nuoc-cham-ga-thit-nuong-hai-san-aroy-d-5400g-thai-lan",
+   "image": "/images/products/016229907587.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500000953",
+   "gtin": "051500000953",
+   "slug": "mut-dau-smucker-s-340-g",
+   "name": "Mứt Dâu Smucker's 340 g",
+   "brand": "Smucker's",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mut-dau-smuckers-340g-my",
+   "image": "/images/products/051500000953.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500000847",
+   "gtin": "051500000847",
+   "slug": "mut-cam-ngot-smucker-s-340-g",
+   "name": "Mứt Cam Ngọt Smucker's 340 g",
+   "brand": "Smucker's",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mut-cam-ngot-smuckers-340g-my",
+   "image": "/images/products/051500000847.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500000892",
+   "gtin": "051500000892",
+   "slug": "mut-mam-xoi-do-smucker-s-340-g",
+   "name": "Mứt Mâm Xôi Đỏ Smucker's 340 g",
+   "brand": "Smucker's",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mut-mam-xoi-do-smuckers-340g-my",
+   "image": "/images/products/051500000892.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500000793",
+   "gtin": "051500000793",
+   "slug": "mut-viet-quat-smucker-s-340-g",
+   "name": "Mứt Việt Quất Smucker's 340 g",
+   "brand": "Smucker's",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mut-nam-viet-quat-smuckers-340g-my",
+   "image": "/images/products/051500000793.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500241912",
+   "gtin": "051500241912",
+   "slug": "bo-dau-phong-min-jif-340-g",
+   "name": "Bơ Đậu Phộng Mịn Jif 340 g",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bo-dau-phong-min-jif-340g-my",
+   "image": "/images/products/051500241912.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500080269",
+   "gtin": "051500080269",
+   "slug": "bo-dau-phong-hat-jif-340-g",
+   "name": "Bơ Đậu Phộng Hạt Jif 340 g",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bo-dau-phong-hat-jif-340g-my",
+   "image": "/images/products/051500080269.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500255162",
+   "gtin": "051500255162",
+   "slug": "bo-dau-phong-min-jif-454-g",
+   "name": "Bơ Đậu Phộng Mịn Jif 454 g",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bo-dau-phong-min-jif-454g-my",
+   "image": "/images/products/051500255162.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500255377",
+   "gtin": "051500255377",
+   "slug": "bo-dau-phong-hat-jif-454-g",
+   "name": "Bơ Đậu Phộng Hạt Jif 454 g",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "12 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bo-dau-phong-hat-jif-454g-my",
+   "image": "/images/products/051500255377.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500720011",
+   "gtin": "051500720011",
+   "slug": "bo-dau-phong-min-jif-1-13-kg",
+   "name": "Bơ Đậu Phộng Mịn Jif 1,13 kg",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "8 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nhan-ban-tu-bo-dau-phong-min-jif-1-13kg-my",
+   "image": "/images/products/051500720011.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "051500720028",
+   "gtin": "051500720028",
+   "slug": "bo-dau-phong-hat-jif-1-13-kg",
+   "name": "Bơ Đậu Phộng Hạt Jif 1,13 kg",
+   "brand": "Jif",
+   "company": "PKG",
+   "category": "spread",
+   "unit": "Hộp",
+   "pack_size": "8 Hộp/thùng",
+   "origin": "Mỹ",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nhan-ban-tu-bo-dau-phong-hat-jif-1-13g-my",
+   "image": "/images/products/051500720028.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850015152810",
+   "gtin": "8850015152810",
+   "slug": "bap-ngo-kem-dong-hop-taste-t-425-g",
+   "name": "Bắp (Ngô) Kem Đóng Hộp Taste-T 425 g",
+   "brand": "Taste-T",
+   "company": "PKG",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bap-kem-dong-hop-taste-t-425g-thai-lan",
+   "image": "/images/products/8850015152810.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850015152803",
+   "gtin": "8850015152803",
+   "slug": "bap-ngo-hat-dong-hop-taste-t-420-g",
+   "name": "Bắp (Ngô) Hạt Đóng Hộp Taste-T 420 g",
+   "brand": "Taste-T",
+   "company": "PKG",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bap-hat-dong-hop-taste-t-420g-thai-lan",
+   "image": "/images/products/8850015152803.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850015102822",
+   "gtin": "8850015102822",
+   "slug": "bap-ngo-hat-dong-hop-taste-t-2-95-kg",
+   "name": "Bắp (Ngô) Hạt Đóng Hộp Taste-T 2,95 kg",
+   "brand": "Taste-T",
+   "company": "PKG",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "6 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bap-hat-dong-hop-taste-t-2-95kg-thai-lan",
+   "image": "/images/products/8850015102822.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850015073085",
+   "gtin": "8850015073085",
+   "slug": "bap-ngo-ngot-nghien-taste-t-1-kg",
+   "name": "Bắp (Ngô) Ngọt Nghiền Taste-T 1 kg",
+   "brand": "Taste-T",
+   "company": "PKG",
+   "category": "rau",
+   "unit": "Túi",
+   "pack_size": "8 Túi/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "12 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8850015073085.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9310155008433",
+   "gtin": "9310155008433",
+   "slug": "mi-spaghetti-so-4-biondi-500-g",
+   "name": "Mì Spaghetti Số 4 Biondi 500 g",
+   "brand": "Biondi",
+   "company": "PKG",
+   "category": "pasta",
+   "unit": "Gói",
+   "pack_size": "20 Gói/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mi-y-spaghetti-so-4-biondi-500g-thuong-hieu-uc-sx-thai-lan",
+   "image": "/images/products/9310155008433.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9310155008426",
+   "gtin": "9310155008426",
+   "slug": "mi-vermicelli-so-2-biondi-500-g",
+   "name": "Mì Vermicelli Số 2 Biondi 500 g",
+   "brand": "Biondi",
+   "company": "PKG",
+   "category": "pasta",
+   "unit": "Gói",
+   "pack_size": "20 Gói/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/mi-vermicelli-so-2-biondi-500g-thuong-hieu-uc-sx-thai-lan",
+   "image": "/images/products/9310155008426.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9310155008495",
+   "gtin": "9310155008495",
+   "slug": "nui-elbows-so-35-biondi-500-g",
+   "name": "Nui Elbows Số 35 Biondi 500 g",
+   "brand": "Biondi",
+   "company": "PKG",
+   "category": "pasta",
+   "unit": "Gói",
+   "pack_size": "12 Gói/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nui-chu-c-elbows-so-35-biondi-500g-thuong-hieu-uc-sx-thai-lan",
+   "image": "/images/products/9310155008495.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9310155008488",
+   "gtin": "9310155008488",
+   "slug": "nui-ong-penne-rigate-so-18-biondi-500-g",
+   "name": "Nui Ống Penne Rigate Số 18 Biondi 500 g",
+   "brand": "Biondi",
+   "company": "PKG",
+   "category": "pasta",
+   "unit": "Gói",
+   "pack_size": "12 Gói/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nui-ong-penne-rigate-so-18-biondi-500g-thuong-hieu-uc-sx-thai-lan",
+   "image": "/images/products/9310155008488.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9310155008471",
+   "gtin": "9310155008471",
+   "slug": "nui-xoan-trivelle-so-17-biondi-500-g",
+   "name": "Nui Xoắn Trivelle Số 17 Biondi 500 g",
+   "brand": "Biondi",
+   "company": "PKG",
+   "category": "pasta",
+   "unit": "Gói",
+   "pack_size": "12 Gói/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/nui-xoan-trivelle-so-17-biondi-500g-thuong-hieu-uc-sx-thai-lan",
+   "image": "/images/products/9310155008471.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191062361",
+   "gtin": "9556191062361",
+   "slug": "sup-kem-nam-campbell-s-290-g",
+   "name": "Súp Kem Nấm Campbell's 290 g",
+   "brand": "Campbell's",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sup-kem-nam-campbells-290g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191062361.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191062378",
+   "gtin": "9556191062378",
+   "slug": "sup-kem-ga-campbell-s-300-g",
+   "name": "Súp Kem Gà Campbell's 300 g",
+   "brand": "Campbell's",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sup-kem-ga-campbells-300g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191062378.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191070137",
+   "gtin": "9556191070137",
+   "slug": "sot-mi-y-pho-mai-thao-moc-prego-290-g",
+   "name": "Sốt Mì Ý Phô Mai & Thảo Mộc Prego 290 g",
+   "brand": "Prego",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sot-mi-y-pho-mai-thao-moc-prego-290g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191070137.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191071035",
+   "gtin": "9556191071035",
+   "slug": "sot-mi-y-carbonara-nam-prego-295-g",
+   "name": "Sốt Mì Ý Carbonara Nấm Prego 295 g",
+   "brand": "Prego",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sot-mi-y-carbonara-nam-prego-295g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191071035.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191070120",
+   "gtin": "9556191070120",
+   "slug": "sot-mi-y-ca-chua-nam-prego-300-g",
+   "name": "Sốt Mì Ý Cà Chua & Nấm Prego 300 g",
+   "brand": "Prego",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "18 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sot-mi-y-ca-chua-nam-prego-300g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191070120.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "9556191070106",
+   "gtin": "9556191070106",
+   "slug": "sot-mi-y-ca-chua-truyen-thong-prego-300-g",
+   "name": "Sốt Mì Ý Cà Chua Truyền Thống Prego 300 g",
+   "brand": "Prego",
+   "company": "PKG",
+   "category": "xotmy",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Malaysia",
+   "shelf_life": "18 tháng",
+   "purchase_url": "https://phatkiengia.com/products/sot-mi-y-ca-chua-truyen-thong-prego-300g-thuong-hieu-my-sx-malaysia",
+   "image": "/images/products/9556191070106.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021310017",
+   "gtin": "8852021310017",
+   "slug": "ca-ngu-xat-lat-ngam-dau-dau-nanh-sealect-165-g",
+   "name": "Cá Ngừ Xắt Lát Ngâm Dầu Đậu Nành Sealect 165 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-xat-lat-ngam-dau-dau-nanh-sealect-165g",
+   "image": "/images/products/8852021310017.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021708081",
+   "gtin": "8852021708081",
+   "slug": "ca-ngu-xat-khuc-ngam-dau-o-liu-sealect-150-g",
+   "name": "Cá Ngừ Xắt Khúc Ngâm Dầu Ô Liu Sealect 150 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-xat-khuc-ngam-dau-o-liu-sealect-150g-thai-lan",
+   "image": "/images/products/8852021708081.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021220019",
+   "gtin": "8852021220019",
+   "slug": "ca-ngu-xat-khuc-ngam-nuoc-muoi-sealect-165-g",
+   "name": "Cá Ngừ Xắt Khúc Ngâm Nước Muối Sealect 165 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-xat-khuc-ngam-nuoc-muoi-sealect-165g-thai-lan",
+   "image": "/images/products/8852021220019.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021210010",
+   "gtin": "8852021210010",
+   "slug": "ca-ngu-xat-khuc-ngam-dau-dau-nanh-sealect-165-g",
+   "name": "Cá Ngừ Xắt Khúc Ngâm Dầu Đậu Nành Sealect 165 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-xat-khuc-ngam-dau-dau-nanh-sealect-165g-thai-lan",
+   "image": "/images/products/8852021210010.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021701013",
+   "gtin": "8852021701013",
+   "slug": "ca-ngu-xat-khuc-ngam-dau-huong-duong-sealect-150-g",
+   "name": "Cá Ngừ Xắt Khúc Ngâm Dầu Hướng Dương Sealect 150 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-xat-khuc-ngam-dau-huong-duong-sealect-165g-thai-lan",
+   "image": "/images/products/8852021701013.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021707923",
+   "gtin": "8852021707923",
+   "slug": "ca-ngu-sot-ot-sealect-85-g",
+   "name": "Cá Ngừ Sốt Ớt Sealect 85 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-sot-ot-sealect-85g-thai-lan",
+   "image": "/images/products/8852021707923.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021330039",
+   "gtin": "8852021330039",
+   "slug": "ca-ngu-sot-ca-ri-do-sealect-185-g",
+   "name": "Cá Ngừ Sốt Cà Ri Đỏ Sealect 185 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-sot-ca-ri-do-sealect-185g-thai-lan",
+   "image": "/images/products/8852021330039.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021330053",
+   "gtin": "8852021330053",
+   "slug": "ca-ngu-sot-ca-ri-vang-sealect-185-g",
+   "name": "Cá Ngừ Sốt Cà Ri Vàng Sealect 185 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-sot-ca-ri-vang-sealect-185g-thai-lan",
+   "image": "/images/products/8852021330053.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8852021330077",
+   "gtin": "8852021330077",
+   "slug": "ca-ngu-sot-ca-ri-xanh-sealect-185-g",
+   "name": "Cá Ngừ Sốt Cà Ri Xanh Sealect 185 g",
+   "brand": "Sealect",
+   "company": "PKG",
+   "category": "haisan",
+   "unit": "Hộp",
+   "pack_size": "48 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/ca-ngu-sot-ca-ri-xanh-sealect-185g-thai-lan",
+   "image": "/images/products/8852021330077.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850035200324",
+   "gtin": "8850035200324",
+   "slug": "trai-vai-ngam-nuoc-duong-pigeon-565-g",
+   "name": "Trái Vải Ngâm Nước Đường Pigeon 565 g",
+   "brand": "Pigeon",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-vai-ngam-nuoc-duong-pigeon-565-g",
+   "image": "/images/products/8850035200324.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850035210316",
+   "gtin": "8850035210316",
+   "slug": "trai-nhan-ngam-nuoc-duong-pigeon-565-g",
+   "name": "Trái Nhãn Ngâm Nước Đường Pigeon 565 g",
+   "brand": "Pigeon",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-nhan-ngam-nuoc-duong-pigeon-565-g",
+   "image": "/images/products/8850035210316.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850035220339",
+   "gtin": "8850035220339",
+   "slug": "trai-chom-chom-ngam-nuoc-duong-pigeon-565-g",
+   "name": "Trái Chôm Chôm Ngâm Nước Đường Pigeon 565 g",
+   "brand": "Pigeon",
+   "company": "PKG",
+   "category": "traicay",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/trai-chom-chom-ngam-nuoc-duong-pigeon-565-g",
+   "image": "/images/products/8850035220339.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8850035103083",
+   "gtin": "8850035103083",
+   "slug": "bap-non-ngam-nuoc-muoi-pigeon-425-g",
+   "name": "Bắp Non Ngâm Nước Muối Pigeon 425 g",
+   "brand": "Pigeon",
+   "company": "PKG",
+   "category": "rau",
+   "unit": "Hộp",
+   "pack_size": "24 Hộp/thùng",
+   "origin": "Thái Lan",
+   "shelf_life": "36 tháng",
+   "purchase_url": "https://phatkiengia.com/products/bap-non-ngam-nuoc-muoi-pigeon-425-g",
+   "image": "/images/products/8850035103083.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80053835",
+   "gtin": "80053835",
+   "slug": "dau-o-liu-monini-extra-virgin-1-l",
+   "name": "Dầu Ô Liu Monini Extra Virgin 1 L",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-olive-nguyen-chat-monini-extra-virgin-1l-italy",
+   "image": "/images/products/80053835.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "80110910",
+   "gtin": "80110910",
+   "slug": "dau-hat-nho-monini-500-ml",
+   "name": "Dầu Hạt Nho Monini 500 ml",
+   "brand": "Monini",
+   "company": "PKG",
+   "category": "dau",
+   "unit": "Chai",
+   "pack_size": "12 Chai/thùng",
+   "origin": "Ý",
+   "shelf_life": "24 tháng",
+   "purchase_url": "https://phatkiengia.com/products/dau-hat-nho-monini-500ml-italy",
+   "image": "/images/products/80110910.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8938554646028",
+   "gtin": "8938554646028",
+   "slug": "xot-mi-y-thit-bam-nisshin-seifun-welna-240-g",
+   "name": "Xốt Mì Ý Thịt Bằm Nisshin Seifun Welna 240 g",
+   "brand": "Nisshin Welna",
+   "company": "DT",
+   "category": "xotmy",
+   "unit": "Túi",
+   "pack_size": "48 Túi/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "24 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8938554646028.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8938554646011",
+   "gtin": "8938554646011",
+   "slug": "xot-mi-y-thit-bam-vi-cay-nisshin-seifun-welna-240-g",
+   "name": "Xốt Mì Ý Thịt Bằm Vị Cay Nisshin Seifun Welna 240 g",
+   "brand": "Nisshin Welna",
+   "company": "DT",
+   "category": "xotmy",
+   "unit": "Túi",
+   "pack_size": "48 Túi/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "24 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8938554646011.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  },
+  {
+   "code": "8938554646035",
+   "gtin": "8938554646035",
+   "slug": "xot-mi-y-pho-mai-nam-nisshin-seifun-welna-240-g",
+   "name": "Xốt Mì Ý Phô Mai Nấm Nisshin Seifun Welna 240 g",
+   "brand": "Nisshin Welna",
+   "company": "DT",
+   "category": "xotmy",
+   "unit": "Túi",
+   "pack_size": "48 Túi/thùng",
+   "origin": "Việt Nam",
+   "shelf_life": "24 tháng",
+   "purchase_url": null,
+   "image": "/images/products/8938554646035.webp",
+   "ecatalogues": [
+    "global-selection",
+    "hang-quen",
+    "ke-vang",
+    "nang-niu"
+   ]
+  }
+ ],
+ "ecatalogues": [
+  {
+   "slug": "global-selection",
+   "name": "Global Selection",
+   "segment_label": "Cửa hàng nhập khẩu · Siêu thị tư nhân",
+   "tagline": "Hàng nhập khẩu chính ngạch cho kệ cao cấp: Tulip, SPAM, Monini, Jif, Dr. Oetker…",
+   "audience": [
+    "Cửa hàng thực phẩm nhập khẩu",
+    "Siêu thị tư nhân, cửa hàng cao cấp",
+    "Khách hàng cần danh mục quốc tế đa dạng"
+   ],
+   "benefits": [
+    "Danh mục hàng nhập khẩu chính ngạch từ nhiều quốc gia",
+    "Sản phẩm được xếp theo nhóm bán chạy",
+    "Báo giá riêng theo từng cửa hàng"
+   ],
+   "colors": [
+    "#0B1F3A",
+    "#C9A24B"
+   ]
+  },
+  {
+   "slug": "ke-vang",
+   "name": "Kệ Vàng",
+   "segment_label": "Chuỗi siêu thị mini · Siêu thị mini",
+   "tagline": "Chọn đúng hàng, kệ hút khách, vốn quay nhanh cho mô hình mini mart.",
+   "audience": [
+    "Chuỗi siêu thị mini",
+    "Siêu thị mini độc lập",
+    "Cửa hàng tiện lợi"
+   ],
+   "benefits": [
+    "Xếp hạng theo số siêu thị mini đã nhập lại",
+    "Giá bán lẻ tham khảo để tính biên lợi nhuận",
+    "Hình ảnh trưng bày thực tế tại kênh hiện đại"
+   ],
+   "colors": [
+    "#071D52",
+    "#F2C14E"
+   ]
+  },
+  {
+   "slug": "hang-quen",
+   "name": "Hàng Quen",
+   "segment_label": "Tạp hóa truyền thống",
+   "tagline": "Hàng nhập khẩu quay nhanh cho tiệm tạp hóa: bán đều quanh năm, dễ đặt lại.",
+   "audience": [
+    "Tiệm tạp hóa truyền thống",
+    "Cửa hàng khu dân cư",
+    "Sạp chợ bán lẻ"
+   ],
+   "benefits": [
+    "Mặt hàng quen mặt, dễ bán",
+    "Quay vòng nhanh, dễ đặt lại",
+    "Đặt hàng qua Zalo nhanh gọn"
+   ],
+   "colors": [
+    "#B4441A",
+    "#FFB547"
+   ]
+  },
+  {
+   "slug": "nang-niu",
+   "name": "Nâng Niu",
+   "segment_label": "Cửa hàng Sữa – Tã · Mẹ & Bé",
+   "tagline": "Thực phẩm nhập khẩu giấy tờ rõ ràng, nguồn gốc minh bạch cho cửa hàng mẹ & bé.",
+   "audience": [
+    "Cửa hàng sữa – tã",
+    "Chuỗi mẹ & bé",
+    "Cửa hàng thực phẩm gia đình"
+   ],
+   "benefits": [
+    "Nguồn gốc, giấy tờ rõ ràng",
+    "Thực phẩm phù hợp bữa ăn gia đình",
+    "Tư vấn danh mục theo tệp khách"
+   ],
+   "colors": [
+    "#C2557A",
+    "#FBE3EC"
+   ]
+  }
+ ],
+ "recipes": [
+  {
+   "slug": "ca-ri-do-vai",
+   "title": "Cà ri đỏ gà nước cốt dừa với vải & dứa",
+   "cuisine": "Thái",
+   "dish_type": "Món chính",
+   "station": "Bếp nóng",
+   "segments": [
+    "Nhà hàng",
+    "Khách sạn"
+   ],
+   "time_minutes": 40,
+   "level": "Trung bình",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1788016398860-9f9413cbdc73?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Vị cay nồng của cà ri đỏ được cân bằng bằng vị ngọt thanh của vải ngâm — món signature dễ chuẩn hóa cho menu Thái.",
+   "ingredients": [
+    {
+     "name": "Đùi gà góc tư rút xương, cắt miếng 3 cm",
+     "quantity": 1500,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước cốt dừa Aroy-D 400 ml",
+     "quantity": 1200,
+     "unit": "ml",
+     "product_code": "016229001711"
+    },
+    {
+     "name": "Trái vải ngâm Aroy-D 565 g (để ráo, giữ nước ngâm)",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "016229000561"
+    },
+    {
+     "name": "Sốt cà ri đỏ (red curry paste)",
+     "quantity": 150,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Dứa tươi cắt khối",
+     "quantity": 400,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 60,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Đường thốt nốt",
+     "quantity": 50,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Lá chanh thái, húng quế Thái, ớt sừng",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Pomace Rivano 1 L",
+     "quantity": 40,
+     "unit": "ml",
+     "product_code": "8005510001334"
+    }
+   ],
+   "steps": [
+    "Phi sốt cà ri đỏ với dầu Pomace và 300 ml phần kem dừa đặc phía trên lon nước cốt dừa, đảo lửa vừa 3–4 phút đến khi tách dầu và dậy mùi.",
+    "Cho gà vào xào săn 5 phút, thêm phần nước cốt dừa còn lại, lá chanh thái xé. Đun liu riu 15 phút, không đậy nắp để xốt không bị tách.",
+    "Nêm nước mắm, đường thốt nốt và 50–80 ml nước ngâm vải để tạo vị ngọt trái cây tự nhiên.",
+    "Thêm dứa và vải ở 3 phút cuối để giữ độ giòn. Tắt bếp, thêm húng quế Thái, ớt sừng.",
+    "Phục vụ cùng cơm Jasmine; trang trí hoa lan ăn được nếu là món signature."
+   ],
+   "tips": [
+    "Mise en place: chia sẵn xốt nền theo mẻ 10 phần, giữ ấm 65°C, chỉ cho trái cây khi ra món.",
+    "Nước ngâm vải dùng thay một phần đường giúp giảm nguyên liệu phụ."
+   ]
+  },
+  {
+   "slug": "ca-ri-vang-ga",
+   "title": "Cà ri vàng gà khoai tây nồi đất",
+   "cuisine": "Thái",
+   "dish_type": "Món chính",
+   "station": "Bếp nóng",
+   "segments": [
+    "Nhà hàng",
+    "Bếp ăn"
+   ],
+   "time_minutes": 50,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1786114621205-f749474d9f2c?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món cà ri “an toàn” cho đa số thực khách, nấu mẻ lớn vẫn giữ độ béo mịn nhờ kem dừa đậm đặc.",
+   "ingredients": [
+    {
+     "name": "Gà ta chặt miếng vừa",
+     "quantity": 2000,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước cốt dừa Roi Thai 1 L",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "8850813507010"
+    },
+    {
+     "name": "Nước cốt dừa đậm đặc Aroy-D 560 ml",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "016229906221"
+    },
+    {
+     "name": "Khoai tây, cà rốt cắt khối",
+     "quantity": 1200,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Sốt cà ri vàng",
+     "quantity": 120,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Hành tây, sả đập dập",
+     "quantity": 300,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước mắm, đường",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Ướp gà với 1/3 sốt cà ri vàng trong 20 phút. Chiên sơ khoai tây, cà rốt để giữ phom.",
+    "Phi sả, hành tây và phần sốt cà ri còn lại, cho gà vào xào săn.",
+    "Đổ nước cốt dừa Roi Thai và 500 ml nước dùng gà, hầm 20 phút.",
+    "Thêm khoai, cà rốt, hầm tiếp 10 phút. Cuối cùng cho kem dừa Aroy-D 560 ml, đun vừa sôi lại rồi tắt bếp.",
+    "Múc ra nồi đất đã làm nóng, ăn kèm bánh mì hoặc bún."
+   ],
+   "tips": [
+    "Cho kem dừa đậm đặc ở cuối để xốt bóng, không bị tách dầu khi giữ nóng trên line buffet."
+   ]
+  },
+  {
+   "slug": "spaghetti-bolognese",
+   "title": "Spaghetti Bolognese chuẩn bếp Âu",
+   "cuisine": "Ý",
+   "dish_type": "Món chính",
+   "station": "Bếp nóng",
+   "segments": [
+    "Nhà hàng",
+    "Khách sạn",
+    "Café"
+   ],
+   "time_minutes": 45,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1761545832779-bc0b4290fc5e?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Kết hợp xốt nền đóng hộp với thịt bò tươi giúp rút ngắn 60% thời gian ninh xốt mà vẫn giữ chiều sâu hương vị.",
+   "ingredients": [
+    {
+     "name": "Mì Spaghetti số 4 Biondi 500 g",
+     "quantity": 1000,
+     "unit": "g",
+     "product_code": "9310155008433"
+    },
+    {
+     "name": "Sốt mì Ý cà chua truyền thống Prego 300 g",
+     "quantity": 4,
+     "unit": "hộp",
+     "product_code": "9556191070106"
+    },
+    {
+     "name": "Thịt bò xay (nạc vai)",
+     "quantity": 1200,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Hành tây, cà rốt, cần tây băm (soffritto)",
+     "quantity": 450,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Extra Virgin Monini 1 L",
+     "quantity": 80,
+     "unit": "ml",
+     "product_code": "80053835"
+    },
+    {
+     "name": "Tỏi băm, lá oregano, lá nguyệt quế",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    },
+    {
+     "name": "Phô mai Parmesan bào",
+     "quantity": 150,
+     "unit": "g",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Xào soffritto với dầu ô liu lửa vừa 8 phút đến khi mềm, ngọt.",
+    "Cho bò xay, đảo đến khi khô nước và hơi xém cạnh để tạo vị umami.",
+    "Thêm sốt Prego, lá nguyệt quế, oregano và 300 ml nước dùng; ninh nhỏ lửa 20 phút.",
+    "Luộc spaghetti trong nước muối 1% khoảng 8–9 phút (al dente), xả qua dầu nếu luộc sẵn cho ca bán.",
+    "Trộn mì với xốt khi ra món, rưới thêm dầu ô liu Extra Virgin và Parmesan."
+   ],
+   "tips": [
+    "Mì luộc sẵn chia phần 100 g, bảo quản lạnh tối đa 24 giờ; trụng lại 30 giây khi có order.",
+    "Dầu Extra Virgin dùng hoàn thiện món, dầu Pomace dùng cho công đoạn xào để tối ưu chi phí."
+   ]
+  },
+  {
+   "slug": "mi-y-kem-nam",
+   "title": "Mì Ý xốt kem nấm Carbonara",
+   "cuisine": "Ý",
+   "dish_type": "Món chính",
+   "station": "Bếp nóng",
+   "segments": [
+    "Café",
+    "Nhà hàng"
+   ],
+   "time_minutes": 25,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món bán chạy của quán café – bistro, ra món dưới 6 phút nhờ xốt carbonara nấm và súp kem nấm làm nền.",
+   "ingredients": [
+    {
+     "name": "Mì Spaghetti số 4 Biondi 500 g",
+     "quantity": 1000,
+     "unit": "g",
+     "product_code": "9310155008433"
+    },
+    {
+     "name": "Sốt mì Ý Carbonara Nấm Prego 295 g",
+     "quantity": 3,
+     "unit": "hộp",
+     "product_code": "9556191071035"
+    },
+    {
+     "name": "Súp kem nấm Campbell's 290 g",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "9556191062361"
+    },
+    {
+     "name": "Thịt heo xông khói SPAM Real Bacon 340 g, cắt sợi",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "037600336581"
+    },
+    {
+     "name": "Nấm mỡ, nấm đùi gà thái lát",
+     "quantity": 600,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Kem tươi (whipping cream)",
+     "quantity": 300,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Extra Virgin Monini",
+     "quantity": 50,
+     "unit": "ml",
+     "product_code": "80053828"
+    }
+   ],
+   "steps": [
+    "Áp chảo bacon đến khi giòn, vớt ra. Dùng mỡ bacon xào nấm lửa lớn.",
+    "Trộn sốt Prego Carbonara với súp kem nấm Campbell's và kem tươi thành xốt nền (làm sẵn theo mẻ).",
+    "Khi có order: cho 150 ml xốt nền vào chảo nóng với nấm, thêm 120 g mì đã luộc, đảo 1 phút.",
+    "Hoàn thiện với bacon giòn, tiêu đen, chút dầu ô liu và rau mùi tây."
+   ],
+   "tips": [
+    "Súp kem đặc Campbell's giúp xốt bám mì, giảm lượng kem tươi cần dùng."
+   ]
+  },
+  {
+   "slug": "salad-ca-ngu",
+   "title": "Salad cá ngừ kiểu Niçoise",
+   "cuisine": "Âu",
+   "dish_type": "Khai vị & salad",
+   "station": "Bếp lạnh",
+   "segments": [
+    "Khách sạn",
+    "Café",
+    "Nhà hàng"
+   ],
+   "time_minutes": 20,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1604909052743-94e838986d24?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Đĩa salad giàu đạm cho thực đơn healthy, chuẩn bị trước 80% và ráp món trong 2 phút.",
+   "ingredients": [
+    {
+     "name": "Cá ngừ xắt khúc ngâm nước muối Sealect 165 g",
+     "quantity": 6,
+     "unit": "hộp",
+     "product_code": "8852021220019"
+    },
+    {
+     "name": "Xà lách hỗn hợp",
+     "quantity": 800,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Trứng gà luộc lòng đào",
+     "quantity": 10,
+     "unit": "quả",
+     "product_code": null
+    },
+    {
+     "name": "Cà chua bi, đậu que trụng, ô liu đen",
+     "quantity": 900,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Extra Virgin Monini 500 ml",
+     "quantity": 150,
+     "unit": "ml",
+     "product_code": "80053828"
+    },
+    {
+     "name": "Giấm Balsamic Monini 500 ml",
+     "quantity": 50,
+     "unit": "ml",
+     "product_code": "80357711"
+    },
+    {
+     "name": "Mù tạt Dijon, mật ong, muối, tiêu",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Pha vinaigrette: dầu ô liu, giấm Balsamic, mù tạt, mật ong theo tỉ lệ 3:1, nêm muối tiêu.",
+    "Để ráo cá ngừ, tách miếng vừa ăn, giữ lạnh 4°C.",
+    "Xếp xà lách, đậu que, cà chua, ô liu; đặt cá ngừ và trứng cắt đôi lên trên.",
+    "Rưới vinaigrette ngay khi phục vụ để rau không bị úng."
+   ],
+   "tips": [
+    "Cá ngừ ngâm nước muối giúp kiểm soát lượng chất béo cho menu healthy; dùng loại ngâm dầu ô liu nếu muốn vị béo hơn."
+   ]
+  },
+  {
+   "slug": "banh-mi-ca-ngu",
+   "title": "Bánh mì nướng cá ngừ mayonnaise",
+   "cuisine": "Âu",
+   "dish_type": "Bữa sáng & ăn nhẹ",
+   "station": "Bếp lạnh",
+   "segments": [
+    "Café",
+    "Khách sạn"
+   ],
+   "time_minutes": 15,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1779914942318-494c24cd8530?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món ăn nhẹ có biên lợi nhuận tốt cho quán café, nhân làm sẵn dùng trong cả ca.",
+   "ingredients": [
+    {
+     "name": "Cá ngừ xắt khúc ngâm dầu ô liu Sealect 150 g",
+     "quantity": 5,
+     "unit": "hộp",
+     "product_code": "8852021708081"
+    },
+    {
+     "name": "Xốt Mayonnaise Hellmann's 460 ml",
+     "quantity": 200,
+     "unit": "ml",
+     "product_code": "8886467031328"
+    },
+    {
+     "name": "Bánh mì sourdough cắt lát",
+     "quantity": 10,
+     "unit": "lát",
+     "product_code": null
+    },
+    {
+     "name": "Hành tím, dưa chuột muối, cần tây băm nhỏ",
+     "quantity": 250,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Củ cải đỏ thái lát, rau mầm",
+     "quantity": 150,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước cốt chanh, tiêu đen",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Để ráo cá ngừ, trộn với mayonnaise, hành tím, dưa chuột, cần tây, nước cốt chanh và tiêu.",
+    "Nướng bánh mì đến khi vàng giòn hai mặt.",
+    "Phết 80 g nhân lên mỗi lát, trang trí củ cải đỏ, rau mầm."
+   ],
+   "tips": [
+    "Nhân cá ngừ bảo quản lạnh trong hộp kín, dùng trong ngày."
+   ]
+  },
+  {
+   "slug": "com-chien-thit-hop",
+   "title": "Cơm chiên thịt hộp, xúc xích & bắp ngọt",
+   "cuisine": "Á",
+   "dish_type": "Món chính",
+   "station": "Bếp nóng",
+   "segments": [
+    "Bếp ăn",
+    "Café",
+    "Khách sạn"
+   ],
+   "time_minutes": 20,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1648421714382-70d47442b354?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món “cứu” giờ cao điểm: nguyên liệu đóng hộp sẵn, ra món đồng đều cho suất ăn và room service.",
+   "ingredients": [
+    {
+     "name": "Cơm nguội (gạo dẻo vừa)",
+     "quantity": 2500,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Thịt heo hộp SPAM Classic 340 g, cắt hạt lựu",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "037600596626"
+    },
+    {
+     "name": "Xúc xích gà cocktail Tulip 405 g, cắt khoanh",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "5762385116152"
+    },
+    {
+     "name": "Bắp hạt Taste-T 420 g (để ráo)",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "8850015152803"
+    },
+    {
+     "name": "Trứng gà",
+     "quantity": 10,
+     "unit": "quả",
+     "product_code": null
+    },
+    {
+     "name": "Hành lá, tỏi, nước tương, dầu ăn",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Áp chảo SPAM và xúc xích đến khi vàng cạnh, để riêng.",
+    "Phi tỏi, cho cơm vào đảo lửa lớn đến khi hạt cơm tơi.",
+    "Thêm bắp, SPAM, xúc xích; nêm nước tương. SPAM đã có vị mặn — nêm nhẹ tay.",
+    "Phục vụ kèm trứng ốp la và dưa chuột."
+   ],
+   "tips": [
+    "Dùng hộp bắp 2,95 kg (mã 8850015102822) cho bếp ăn trên 100 suất để giảm thao tác mở hộp.",
+    "SPAM Less Sodium phù hợp thực đơn giảm muối."
+   ]
+  },
+  {
+   "slug": "sandwich-jambon",
+   "title": "Sandwich jambon vai heo & pate",
+   "cuisine": "Âu",
+   "dish_type": "Bữa sáng & ăn nhẹ",
+   "station": "Bếp lạnh",
+   "segments": [
+    "Café",
+    "Khách sạn"
+   ],
+   "time_minutes": 15,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1481070414801-51fd732d7184?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Sandwich cho quầy grab-and-go: ham vai Tulip thái lát đều, pate béo mịn, xốt mayonnaise ổn định.",
+   "ingredients": [
+    {
+     "name": "Thịt heo hộp Ham vai heo Tulip 340 g",
+     "quantity": 3,
+     "unit": "hộp",
+     "product_code": "5707196168457"
+    },
+    {
+     "name": "Pate heo hộp Tulip 125 g",
+     "quantity": 3,
+     "unit": "hộp",
+     "product_code": "5762385062022"
+    },
+    {
+     "name": "Xốt Mayonnaise Hellmann's 220 ml",
+     "quantity": 150,
+     "unit": "ml",
+     "product_code": "8886467031311"
+    },
+    {
+     "name": "Bánh mì sandwich nguyên cám",
+     "quantity": 20,
+     "unit": "lát",
+     "product_code": null
+    },
+    {
+     "name": "Xà lách, cà chua, dưa leo",
+     "quantity": 600,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Phô mai lát",
+     "quantity": 10,
+     "unit": "lát",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Làm lạnh hộp ham trước khi mở để thái lát dày 3 mm đều, ít vụn.",
+    "Phết pate lên một mặt bánh, mayonnaise lên mặt còn lại.",
+    "Xếp xà lách, ham, phô mai, cà chua, dưa leo; ép nhẹ và cắt chéo.",
+    "Bọc màng thực phẩm, dán nhãn giờ làm; bày tủ mát 4°C."
+   ],
+   "tips": [
+    "Ghi nhãn thời gian cho mỗi sandwich, áp dụng FIFO trên tủ trưng bày."
+   ]
+  },
+  {
+   "slug": "ga-chien-xot-chua-ngot",
+   "title": "Cánh gà chiên giòn xốt ớt chua ngọt",
+   "cuisine": "Thái",
+   "dish_type": "Khai vị & salad",
+   "station": "Bếp nóng",
+   "segments": [
+    "Nhà hàng",
+    "Café",
+    "Bếp ăn"
+   ],
+   "time_minutes": 35,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1766589221324-656419e4c844?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món nhậu – ăn vặt bán chạy, xốt chấm chuẩn vị Thái không cần tự nấu.",
+   "ingredients": [
+    {
+     "name": "Cánh gà khúc giữa",
+     "quantity": 2000,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Xốt ớt chua ngọt Aroy-D 920 g",
+     "quantity": 400,
+     "unit": "g",
+     "product_code": "016229904968"
+    },
+    {
+     "name": "Bột chiên giòn, bột năng",
+     "quantity": 400,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Tỏi, gừng, nước mắm, tiêu",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Pomace Rivano (chiên)",
+     "quantity": 1000,
+     "unit": "ml",
+     "product_code": "8005510001334"
+    },
+    {
+     "name": "Mè rang, ngò rí",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Ướp cánh gà với tỏi, gừng, nước mắm, tiêu 30 phút.",
+    "Lăn bột, chiên lần 1 ở 160°C 8 phút; để nghỉ, chiên lần 2 ở 180°C 2 phút cho giòn.",
+    "Hâm nóng xốt ớt chua ngọt với chút nước cốt chanh, áo đều cánh gà hoặc phục vụ làm xốt chấm.",
+    "Rắc mè rang, ngò rí."
+   ],
+   "tips": [
+    "Bếp công suất lớn dùng can xốt 5,4 kg (mã 016229907587) để giảm chi phí bao bì trên mỗi suất."
+   ]
+  },
+  {
+   "slug": "sup-kem-bap-ga",
+   "title": "Súp kem bắp gà",
+   "cuisine": "Âu",
+   "dish_type": "Súp",
+   "station": "Bếp nóng",
+   "segments": [
+    "Khách sạn",
+    "Bếp ăn",
+    "Nhà hàng"
+   ],
+   "time_minutes": 30,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1781332152789-2165582fddb6?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Súp khai vị cho tiệc và buffet: sánh mịn, ngọt tự nhiên từ bắp kem, giữ nóng tốt.",
+   "ingredients": [
+    {
+     "name": "Bắp kem Taste-T 425 g",
+     "quantity": 3,
+     "unit": "hộp",
+     "product_code": "8850015152810"
+    },
+    {
+     "name": "Bắp hạt Taste-T 420 g",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "8850015152803"
+    },
+    {
+     "name": "Súp kem gà Campbell's 300 g",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "9556191062378"
+    },
+    {
+     "name": "Thịt gà Tulip 340 g, xé nhỏ",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "5707196180251"
+    },
+    {
+     "name": "Nước dùng gà",
+     "quantity": 1500,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Bơ lạt, hành tây băm, tiêu trắng",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Phi hành tây với bơ đến khi trong.",
+    "Cho nước dùng, bắp kem, súp kem gà Campbell's; khuấy đều đến khi sôi lăn tăn.",
+    "Thêm bắp hạt và thịt gà, đun thêm 5 phút. Nêm muối, tiêu trắng.",
+    "Giữ nóng ở 75°C trên line buffet, khuấy định kỳ."
+   ],
+   "tips": [
+    "Có thể làm bản chay bằng cách bỏ gà và thay súp kem nấm."
+   ]
+  },
+  {
+   "slug": "tra-vai-nhiet-doi",
+   "title": "Trà vải nhiệt đới",
+   "cuisine": "Pha chế",
+   "dish_type": "Đồ uống",
+   "station": "Pha chế",
+   "segments": [
+    "Café",
+    "Khách sạn"
+   ],
+   "time_minutes": 5,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1785950179234-7aee375c02f7?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Best-seller của quầy pha chế: vải ngâm làm topping, nước ép vải – nho trắng tạo hương thơm thay siro.",
+   "ingredients": [
+    {
+     "name": "Trà đen/trà ô long ủ lạnh",
+     "quantity": 1500,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Trái vải ngâm Aroy-D 565 g",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "016229000561"
+    },
+    {
+     "name": "Nước ép vải & nho trắng Malee Tropical 1 L",
+     "quantity": 600,
+     "unit": "ml",
+     "product_code": "8853333017779"
+    },
+    {
+     "name": "Nước đường (simple syrup)",
+     "quantity": 150,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Đá viên, lá bạc hà, chanh vàng",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Cho 3–4 trái vải và 20 ml nước ngâm vải vào ly.",
+    "Thêm 150 ml trà, 60 ml nước ép Malee, 15 ml nước đường; lắc với đá.",
+    "Rót ra ly, trang trí bạc hà, lát chanh."
+   ],
+   "tips": [
+    "Có thể thay vải Pigeon 565 g (mã 8850035200324) tùy tồn kho; giữ hộp đã mở trong hộp kín 2–4°C."
+   ]
+  },
+  {
+   "slug": "pancake-bo-dau-phong",
+   "title": "Pancake bơ đậu phộng & mứt việt quất",
+   "cuisine": "Âu – Mỹ",
+   "dish_type": "Bữa sáng & ăn nhẹ",
+   "station": "Bánh",
+   "segments": [
+    "Khách sạn",
+    "Café"
+   ],
+   "time_minutes": 25,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Trạm pancake cho buffet sáng: khách tự chọn bơ đậu phộng, mứt trái cây — tăng trải nghiệm, giảm hao hụt.",
+   "ingredients": [
+    {
+     "name": "Bột pancake / bột mì đa dụng",
+     "quantity": 800,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Sữa tươi, trứng, bơ lạt",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    },
+    {
+     "name": "Bơ đậu phộng mịn Jif 1,13 kg",
+     "quantity": 300,
+     "unit": "g",
+     "product_code": "051500720011"
+    },
+    {
+     "name": "Mứt việt quất Smucker's 340 g",
+     "quantity": 1,
+     "unit": "hũ",
+     "product_code": "051500000793"
+    },
+    {
+     "name": "Mứt dâu Smucker's 340 g",
+     "quantity": 1,
+     "unit": "hũ",
+     "product_code": "051500000953"
+    },
+    {
+     "name": "Chuối, việt quất tươi",
+     "quantity": 500,
+     "unit": "g",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Trộn bột với sữa, trứng, bơ tan chảy; để bột nghỉ 15 phút.",
+    "Đổ bánh trên chảo chống dính 150°C, mỗi bánh 60 ml, lật khi bề mặt nổi bọt.",
+    "Hâm ấm bơ đậu phộng 10 giây cho dễ rưới; bày mứt trong chén nhỏ.",
+    "Xếp chồng 3 bánh, thêm chuối, việt quất, rưới bơ đậu phộng."
+   ],
+   "tips": [
+    "Hũ Jif 1,13 kg tiết kiệm bao bì cho quầy buffet; mứt mở nắp nên bảo quản mát."
+   ]
+  },
+  {
+   "slug": "caprese-balsamic",
+   "title": "Salad Caprese giấm Balsamic",
+   "cuisine": "Ý",
+   "dish_type": "Khai vị & salad",
+   "station": "Bếp lạnh",
+   "segments": [
+    "Nhà hàng",
+    "Khách sạn"
+   ],
+   "time_minutes": 10,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1769458313937-b5ad8f84942e?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Món khai vị kinh điển: chất lượng phụ thuộc gần như hoàn toàn vào dầu ô liu và giấm.",
+   "ingredients": [
+    {
+     "name": "Cà chua chín cây",
+     "quantity": 1200,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Phô mai Mozzarella tươi",
+     "quantity": 800,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Lá húng quế",
+     "quantity": 50,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Extra Virgin Monini 250 ml",
+     "quantity": 120,
+     "unit": "ml",
+     "product_code": "80053811"
+    },
+    {
+     "name": "Giấm Balsamic Monini 500 ml (giảm sệt)",
+     "quantity": 150,
+     "unit": "ml",
+     "product_code": "80357711"
+    },
+    {
+     "name": "Muối hạt, tiêu đen",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Đun giấm Balsamic lửa nhỏ đến khi giảm còn 1/2, sệt như siro; để nguội.",
+    "Thái cà chua và mozzarella dày 1 cm, xếp xen kẽ với lá húng quế.",
+    "Rưới dầu ô liu Extra Virgin, chấm giấm Balsamic giảm sệt, rắc muối hạt, tiêu."
+   ],
+   "tips": [
+    "Balsamic giảm sệt bảo quản được 2 tuần trong lọ kín — làm theo mẻ."
+   ]
+  },
+  {
+   "slug": "xoi-xoai-cot-dua",
+   "title": "Xôi xoài nước cốt dừa",
+   "cuisine": "Thái",
+   "dish_type": "Tráng miệng",
+   "station": "Bánh",
+   "segments": [
+    "Nhà hàng",
+    "Khách sạn",
+    "Café"
+   ],
+   "time_minutes": 60,
+   "level": "Trung bình",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1705234384751-84081009588e?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Tráng miệng chủ lực của nhà hàng Thái; kem dừa đậm đặc tạo lớp xốt bóng, béo, giữ được lâu.",
+   "ingredients": [
+    {
+     "name": "Gạo nếp cái hoa vàng (ngâm 6 giờ)",
+     "quantity": 1000,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Nước cốt dừa đậm đặc Aroy-D 560 ml",
+     "quantity": 1,
+     "unit": "hộp",
+     "product_code": "016229906221"
+    },
+    {
+     "name": "Nước cốt dừa Roi Thai 250 ml (làm xốt rưới)",
+     "quantity": 2,
+     "unit": "hộp",
+     "product_code": "8850813507003"
+    },
+    {
+     "name": "Xoài cát chín",
+     "quantity": 5,
+     "unit": "quả",
+     "product_code": null
+    },
+    {
+     "name": "Đường, muối, bột năng",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    },
+    {
+     "name": "Đậu xanh cà vàng rang giòn",
+     "quantity": 50,
+     "unit": "g",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Hấp nếp 25–30 phút đến khi chín dẻo.",
+    "Đun ấm kem dừa Aroy-D với đường, muối (không sôi), trộn đều vào xôi khi còn nóng, ủ 20 phút.",
+    "Nấu xốt rưới: nước cốt dừa Roi Thai, chút muối, bột năng cho sánh nhẹ.",
+    "Bày xôi cạnh xoài thái lát, rưới xốt, rắc đậu xanh rang."
+   ],
+   "tips": [
+    "Không đun sôi kem dừa khi trộn xôi để tránh tách dầu, giữ màu trắng đẹp."
+   ]
+  },
+  {
+   "slug": "pizza-margherita-cafe",
+   "title": "Pizza Margherita “nâng cấp” cho quán café",
+   "cuisine": "Ý",
+   "dish_type": "Bữa sáng & ăn nhẹ",
+   "station": "Bếp nóng",
+   "segments": [
+    "Café",
+    "Khách sạn"
+   ],
+   "time_minutes": 15,
+   "level": "Dễ",
+   "servings": 7,
+   "image_url": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Không cần bếp pizza riêng: dùng pizza Ristorante làm nền, thêm topping tươi để tạo món đặc trưng của quán.",
+   "ingredients": [
+    {
+     "name": "Pizza Ristorante Margherita Dr. Oetker 295 g",
+     "quantity": 7,
+     "unit": "hộp",
+     "product_code": "4001724029908"
+    },
+    {
+     "name": "Mozzarella tươi xé",
+     "quantity": 350,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Cà chua bi, lá húng quế",
+     "quantity": 300,
+     "unit": "g",
+     "product_code": null
+    },
+    {
+     "name": "Dầu ô liu Extra Virgin Monini 250 ml",
+     "quantity": 70,
+     "unit": "ml",
+     "product_code": "80053811"
+    }
+   ],
+   "steps": [
+    "Làm nóng lò 200–220°C. Cho pizza từ ngăn đông vào lò, không cần rã đông.",
+    "Ở phút thứ 7, rải thêm mozzarella tươi và cà chua bi.",
+    "Nướng thêm 3–5 phút đến khi viền vàng giòn.",
+    "Rưới dầu ô liu, thêm húng quế tươi, cắt 6 miếng."
+   ],
+   "tips": [
+    "Tuân thủ hướng dẫn nhiệt độ – thời gian in trên bao bì; bảo quản đông −18°C."
+   ]
+  },
+  {
+   "slug": "nuoc-ep-cam-mocktail",
+   "title": "Mocktail cam tép & nước dừa",
+   "cuisine": "Pha chế",
+   "dish_type": "Đồ uống",
+   "station": "Pha chế",
+   "segments": [
+    "Khách sạn",
+    "Café"
+   ],
+   "time_minutes": 5,
+   "level": "Dễ",
+   "servings": 10,
+   "image_url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=1200&q=72&auto=format&fit=crop",
+   "lead": "Welcome drink cho khách sạn – resort, pha nhanh hàng loạt mà vẫn có tép cam tự nhiên.",
+   "ingredients": [
+    {
+     "name": "Nước ép cam hỗn hợp có tép cam Malee 1 L",
+     "quantity": 1500,
+     "unit": "ml",
+     "product_code": "8853333014945"
+    },
+    {
+     "name": "Nước dừa Namhom Malee Coco 1 L",
+     "quantity": 800,
+     "unit": "ml",
+     "product_code": "8853333026856"
+    },
+    {
+     "name": "Soda không đường",
+     "quantity": 500,
+     "unit": "ml",
+     "product_code": null
+    },
+    {
+     "name": "Đá viên, lát cam, hương thảo",
+     "quantity": 1,
+     "unit": "phần",
+     "product_code": null
+    }
+   ],
+   "steps": [
+    "Làm lạnh trước toàn bộ nguyên liệu 4°C.",
+    "Trộn nước ép cam và nước dừa trong bình pha chế.",
+    "Rót 230 ml vào ly có đá, thêm 50 ml soda, trang trí lát cam, hương thảo."
+   ],
+   "tips": [
+    "Pha theo bình 3 L cho tiệc; thêm soda khi rót để giữ ga."
+   ]
+  }
+ ],
+ "articles": [
+  {
+   "slug": "nuoc-cot-dua-bep-nong",
+   "title": "Làm chủ nước cốt dừa trong bếp nóng: chọn đúng loại, nấu không tách dầu",
+   "image_url": "https://images.unsplash.com/photo-1788016398861-92d65f49f49a?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 5,
+   "body": [
+    [
+     "p",
+     "Nước cốt dừa là “xương sống” của cà ri, chè và nhiều món Đông Nam Á. Trong bếp chuyên nghiệp, sai lầm phổ biến nhất không nằm ở công thức mà ở việc chọn sai độ đặc và đun sai nhiệt độ."
+    ],
+    [
+     "h",
+     "1. Phân biệt nước cốt dừa và kem dừa đậm đặc"
+    ],
+    [
+     "p",
+     "Loại nước cốt dừa thông thường (ví dụ hộp 165 ml, 400 ml) phù hợp làm nền nấu lâu như cà ri, súp. Loại đậm đặc (hộp 560 ml) có hàm lượng béo cao hơn, dùng để hoàn thiện xốt, trộn xôi, làm lớp kem rưới — cho món bóng và béo hơn."
+    ],
+    [
+     "h",
+     "2. Quy tắc nhiệt độ"
+    ],
+    [
+     "ul",
+     [
+      "Phi sốt cà ri với phần kem dừa đặc trước để “tách dầu” — đây là bước tạo mùi.",
+      "Sau khi thêm phần nước cốt còn lại, giữ lửa liu riu; sôi bùng mạnh kéo dài dễ làm xốt lợn cợn.",
+      "Với món ngọt (xôi, chè), chỉ đun ấm kem dừa, không để sôi."
+     ]
+    ],
+    [
+     "h",
+     "3. Chọn quy cách theo công suất"
+    ],
+    [
+     "p",
+     "Bếp nhỏ, quán café nên dùng hộp 165–250 ml để hạn chế phần thừa sau khi mở. Bếp nhà hàng, khách sạn dùng hộp 400 ml – 1 L để giảm thao tác và chi phí bao bì trên mỗi suất."
+    ],
+    [
+     "tip",
+     "Nước cốt dừa đã mở nắp cần chuyển sang hộp kín, bảo quản lạnh và dùng trong thời gian ngắn theo khuyến nghị in trên bao bì."
+    ]
+   ],
+   "products": [
+    "016229001704",
+    "016229001711",
+    "016229906221",
+    "8850813507010"
+   ],
+   "recipes": [
+    "ca-ri-do-vai",
+    "xoi-xoai-cot-dua"
+   ],
+   "hub": "bi-quyet-dau-bep",
+   "topic": "ky-thuat"
+  },
+  {
+   "slug": "dau-o-liu-dung-nhiet",
+   "title": "Dầu ô liu nào cho công đoạn nào? Extra Virgin, Pomace và cách tối ưu chi phí",
+   "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 4,
+   "body": [
+    [
+     "p",
+     "Nhiều bếp dùng một loại dầu ô liu cho mọi công đoạn — vừa tốn chi phí, vừa không phát huy hết hương vị. Phân vai rõ ràng giúp bếp tiết kiệm mà món vẫn ngon."
+    ],
+    [
+     "h",
+     "Extra Virgin: dành cho bước hoàn thiện"
+    ],
+    [
+     "p",
+     "Hương trái cây và vị đắng cay nhẹ của Extra Virgin thể hiện rõ nhất khi dùng sống: dressing salad, rưới lên mì Ý, pizza, carpaccio, chấm bánh mì."
+    ],
+    [
+     "h",
+     "Pomace: dành cho nhiệt cao và chiên"
+    ],
+    [
+     "p",
+     "Dầu bã ô liu (Pomace) có hương trung tính, phù hợp xào, áp chảo, chiên ngập dầu ở bếp công suất lớn."
+    ],
+    [
+     "ul",
+     [
+      "Xào – áp chảo – chiên: Pomace.",
+      "Dressing – hoàn thiện món: Extra Virgin.",
+      "Món cần hương trung tính, chịu nhiệt (nướng rau, ướp): dầu hạt nho."
+     ]
+    ],
+    [
+     "tip",
+     "Bảo quản dầu nơi khô mát, tránh ánh nắng và xa bếp nóng; đóng nắp ngay sau khi dùng."
+    ]
+   ],
+   "products": [
+    "80053835",
+    "80053828",
+    "8005510001334",
+    "80110910",
+    "80357711"
+   ],
+   "recipes": [
+    "caprese-balsamic",
+    "spaghetti-bolognese"
+   ],
+   "hub": "bi-quyet-dau-bep",
+   "topic": "ky-thuat"
+  },
+  {
+   "slug": "cong-thuc-chuan",
+   "title": "Chuẩn hóa công thức (recipe card): nền tảng để món ngon đều tay ở mọi ca",
+   "image_url": "https://images.unsplash.com/photo-1622021142947-da7dedc7c39a?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 5,
+   "body": [
+    [
+     "p",
+     "Khi nhà hàng mở rộng hoặc thay đổi nhân sự, công thức “nằm trong đầu” bếp trưởng là rủi ro lớn nhất. Recipe card chuẩn giúp món ăn ổn định, tính được giá vốn và đào tạo nhanh."
+    ],
+    [
+     "h",
+     "Một recipe card cần có"
+    ],
+    [
+     "ul",
+     [
+      "Tên món, khẩu phần chuẩn và định lượng thành phẩm mỗi phần.",
+      "Danh sách nguyên liệu với đơn vị đo thống nhất (g, ml) và mã hàng cụ thể.",
+      "Quy trình theo bước, có nhiệt độ – thời gian.",
+      "Hình ảnh trình bày chuẩn và lưu ý an toàn thực phẩm."
+     ]
+    ],
+    [
+     "h",
+     "Vì sao nên ghi rõ mã hàng?"
+    ],
+    [
+     "p",
+     "Cùng là “nước cốt dừa” nhưng độ béo mỗi loại khác nhau; cùng là “cá ngừ” nhưng ngâm dầu hay nước muối cho kết quả khác nhau. Ghi rõ sản phẩm giúp kết quả lặp lại và việc đặt hàng chính xác hơn."
+    ],
+    [
+     "tip",
+     "Mỗi công thức trên FOOD2BIZ đều cho phép đổi khẩu phần — định lượng tự tính lại theo số phần bạn chọn."
+    ]
+   ],
+   "products": [],
+   "recipes": [
+    "spaghetti-bolognese",
+    "sup-kem-bap-ga"
+   ],
+   "hub": "bi-quyet-dau-bep",
+   "topic": "chuan-hoa"
+  },
+  {
+   "slug": "thai-viet-fusion",
+   "title": "Món Thái trên menu Việt: cách đưa hương vị Thái vào thực đơn mà không cần bếp chuyên biệt",
+   "image_url": "https://images.unsplash.com/photo-1788016487973-edef419585f0?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 4,
+   "body": [
+    [
+     "p",
+     "Hương vị chua – cay – ngọt – béo của ẩm thực Thái gần gũi với khẩu vị Việt, nên dễ được đón nhận. Thách thức với nhà hàng là làm sao giữ vị ổn định khi đầu bếp không chuyên món Thái."
+    ],
+    [
+     "h",
+     "Ba hướng triển khai"
+    ],
+    [
+     "ul",
+     [
+      "Món cà ri dùng nước cốt dừa: dễ chuẩn hóa theo mẻ, giữ nóng tốt trên buffet.",
+      "Món chiên + xốt chấm ớt chua ngọt: phù hợp quán nhậu, café, bếp ăn.",
+      "Tráng miệng: xôi xoài, chè trái cây với vải, nhãn, dừa nước ngâm."
+     ]
+    ],
+    [
+     "p",
+     "Nguyên liệu nhập khẩu từ Thái Lan như nước cốt dừa, xốt ớt chua ngọt, trái cây ngâm giúp giữ “chất” Thái mà không phụ thuộc mùa vụ trái cây tươi."
+    ],
+    [
+     "tip",
+     "Bắt đầu với 2–3 món thử nghiệm trong 4 tuần, đo tỉ lệ gọi món trước khi đưa vào menu chính."
+    ]
+   ],
+   "products": [
+    "016229001711",
+    "016229904968",
+    "016229000608",
+    "016229000561"
+   ],
+   "recipes": [
+    "ca-ri-do-vai",
+    "ga-chien-xot-chua-ngot",
+    "xoi-xoai-cot-dua"
+   ],
+   "hub": "xu-huong-mon-an",
+   "topic": "menu"
+  },
+  {
+   "slug": "buffet-sang",
+   "title": "Buffet sáng khách sạn: nhóm món tiện lợi giữ chất lượng đồng đều",
+   "image_url": "https://images.unsplash.com/photo-1763207291832-819499e261dd?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 4,
+   "body": [
+    [
+     "p",
+     "Buffet sáng là điểm chạm quan trọng trong trải nghiệm lưu trú. Quầy bữa sáng cần đa dạng nhưng vẫn kiểm soát được hao hụt và thời gian chuẩn bị."
+    ],
+    [
+     "h",
+     "Các trạm nên có"
+    ],
+    [
+     "ul",
+     [
+      "Trạm thịt nguội: thịt hộp, ham vai thái lát, xúc xích áp chảo.",
+      "Trạm bánh mì – pancake: bơ đậu phộng, mứt trái cây.",
+      "Trạm nước ép: nước ép 100% và nước ép hỗn hợp.",
+      "Trạm súp nóng: súp kem bắp, súp kem nấm."
+     ]
+    ],
+    [
+     "p",
+     "Sản phẩm đóng hộp, đóng hũ quy cách lớn giúp giảm thời gian sơ chế lúc sáng sớm và dễ kiểm soát định lượng."
+    ],
+    [
+     "tip",
+     "Theo dõi lượng tiêu thụ từng trạm trong 2 tuần để điều chỉnh số lượng mở hộp mỗi ca."
+    ]
+   ],
+   "products": [
+    "5707196168457",
+    "051500720011",
+    "051500000953",
+    "8853333000023",
+    "8850015152810"
+   ],
+   "recipes": [
+    "pancake-bo-dau-phong",
+    "sup-kem-bap-ga",
+    "sandwich-jambon"
+   ],
+   "hub": "xu-huong-mon-an",
+   "topic": "menu"
+  },
+  {
+   "slug": "do-uong-nhiet-doi",
+   "title": "Đồ uống trái cây nhiệt đới cho quán café: ổn định hương vị quanh năm",
+   "image_url": "https://images.unsplash.com/photo-1546173159-315724a31696?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 3,
+   "body": [
+    [
+     "p",
+     "Trái cây tươi biến động theo mùa vụ về giá và chất lượng. Trái cây ngâm và nước ép đóng hộp là lớp “bảo hiểm” giúp menu đồ uống ổn định."
+    ],
+    [
+     "ul",
+     [
+      "Trà vải, trà nhãn: dùng trái ngâm làm topping, nước ngâm thay một phần siro.",
+      "Mocktail: nước ép hỗn hợp kết hợp soda, nước dừa.",
+      "Đồ uống giải nhiệt kiểu Việt: tắc xí muội, chanh muối."
+     ]
+    ],
+    [
+     "tip",
+     "Ghi nhãn ngày mở hộp và chuyển sang hộp kín bảo quản lạnh."
+    ]
+   ],
+   "products": [
+    "016229000561",
+    "8850035210316",
+    "8853333017779",
+    "8935133514808",
+    "8935133514914"
+   ],
+   "recipes": [
+    "tra-vai-nhiet-doi",
+    "nuoc-ep-cam-mocktail"
+   ],
+   "hub": "xu-huong-mon-an",
+   "topic": "do-uong"
+  },
+  {
+   "slug": "food-cost",
+   "title": "Tính food cost và định giá món: công thức đơn giản cho chủ quán",
+   "image_url": "https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 5,
+   "body": [
+    [
+     "p",
+     "Food cost (% giá vốn nguyên liệu trên giá bán) là chỉ số đầu tiên chủ quán cần nắm cho từng món."
+    ],
+    [
+     "h",
+     "Công thức"
+    ],
+    [
+     "p",
+     "Food cost % = Giá vốn nguyên liệu của 1 phần ÷ Giá bán (chưa VAT) × 100."
+    ],
+    [
+     "p",
+     "Ví dụ minh họa: một phần có giá vốn 30,000 đ, giá bán chưa VAT 100,000 đ → food cost 30.0%. (Số liệu minh họa, không phải giá sản phẩm.)"
+    ],
+    [
+     "h",
+     "Ba việc để kiểm soát food cost"
+    ],
+    [
+     "ul",
+     [
+      "Chuẩn hóa định lượng bằng recipe card và cân điện tử.",
+      "Chọn quy cách bao bì phù hợp công suất để giảm hao hụt sau khi mở.",
+      "Rà soát giá vốn định kỳ khi giá nhập thay đổi."
+     ]
+    ],
+    [
+     "tip",
+     "Thử công cụ tính food cost nhanh trong FUTURE SOLUTION → chuyên gia Kinh doanh F&B: nhập giá vốn và giá bán, hệ thống tính ngay."
+    ]
+   ],
+   "products": [],
+   "recipes": [
+    "com-chien-thit-hop",
+    "spaghetti-bolognese"
+   ],
+   "hub": "kinh-doanh-van-hanh",
+   "topic": "chi-phi"
+  },
+  {
+   "slug": "kho-fefo",
+   "title": "Quản lý kho đồ khô – đồ hộp: FIFO, FEFO và nhãn ngày mở",
+   "image_url": "https://images.unsplash.com/photo-1588416820614-f8d6ac6cea56?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 4,
+   "body": [
+    [
+     "p",
+     "Đồ hộp có hạn dùng dài, nhưng chính vì thế dễ bị “quên” trong kho. Một hệ thống đơn giản giúp giảm hàng cận date và hao hụt."
+    ],
+    [
+     "ul",
+     [
+      "FIFO (nhập trước – xuất trước) cho hàng cùng hạn dùng.",
+      "FEFO (hết hạn trước – xuất trước) khi các lô có hạn dùng khác nhau.",
+      "Dán nhãn ngày mở cho mọi hộp/hũ đã mở, kèm hạn dùng sau mở.",
+      "Kiểm kê định kỳ theo tuần cho nhóm hàng quay nhanh."
+     ]
+    ],
+    [
+     "p",
+     "Thông tin hạn dùng của từng SKU được hiển thị trên trang chi tiết sản phẩm FOOD2BIZ để bạn lên kế hoạch nhập hàng."
+    ],
+    [
+     "tip",
+     "Đặt hàng theo quy cách thùng giúp dễ đếm, dễ kiểm kê."
+    ]
+   ],
+   "products": [],
+   "recipes": [],
+   "hub": "kinh-doanh-van-hanh",
+   "topic": "van-hanh"
+  },
+  {
+   "slug": "gio-cao-diem",
+   "title": "Rút ngắn thời gian ra món giờ cao điểm bằng xốt nền và mise en place",
+   "image_url": "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1200&q=72&auto=format&fit=crop",
+   "read_minutes": 4,
+   "body": [
+    [
+     "p",
+     "Giờ cao điểm, mỗi phút chờ món ảnh hưởng trực tiếp đến vòng quay bàn và đánh giá của khách."
+    ],
+    [
+     "ul",
+     [
+      "Chuẩn bị xốt nền theo mẻ (cà ri, xốt mì Ý, súp kem) và giữ ấm đúng nhiệt độ.",
+      "Chia phần nguyên liệu đạm (thịt hộp, cá ngừ) theo định lượng trước ca.",
+      "Luộc mì sẵn, chia phần 100 g, trụng lại khi có order.",
+      "Sắp xếp line bếp theo thứ tự thao tác của món bán chạy nhất."
+     ]
+    ],
+    [
+     "tip",
+     "Nguyên liệu chế biến sẵn chất lượng ổn định giúp bếp giảm phụ thuộc vào tay nghề từng ca."
+    ]
+   ],
+   "products": [
+    "9556191070106",
+    "9556191062361",
+    "5762385161237",
+    "9310155008433"
+   ],
+   "recipes": [
+    "mi-y-kem-nam",
+    "spaghetti-bolognese"
+   ],
+   "hub": "kinh-doanh-van-hanh",
+   "topic": "van-hanh"
+  }
+ ],
+ "knowledge_hubs": [
+  {
+   "slug": "bi-quyet-dau-bep",
+   "name": "Bí quyết đầu bếp",
+   "description": "Kỹ thuật bếp, chuẩn hóa công thức và làm chủ nguyên liệu nhập khẩu.",
+   "image_url": "https://images.unsplash.com/photo-1775513153018-0c7ac7899751?w=1000&q=72&auto=format&fit=crop",
+   "topics": [
+    {
+     "slug": "ky-thuat",
+     "name": "Kỹ thuật & nguyên liệu",
+     "articles": [
+      "nuoc-cot-dua-bep-nong",
+      "dau-o-liu-dung-nhiet"
+     ]
+    },
+    {
+     "slug": "chuan-hoa",
+     "name": "Chuẩn hóa công thức",
+     "articles": [
+      "cong-thuc-chuan"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "xu-huong-mon-an",
+   "name": "Xu hướng món ăn",
+   "description": "Gợi ý menu theo mùa, theo mô hình kinh doanh và khẩu vị thực khách.",
+   "image_url": "https://images.unsplash.com/photo-1788016487976-83c66e2d602c?w=1000&q=72&auto=format&fit=crop",
+   "topics": [
+    {
+     "slug": "menu",
+     "name": "Ý tưởng menu",
+     "articles": [
+      "thai-viet-fusion",
+      "buffet-sang"
+     ]
+    },
+    {
+     "slug": "do-uong",
+     "name": "Đồ uống & pha chế",
+     "articles": [
+      "do-uong-nhiet-doi"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "kinh-doanh-van-hanh",
+   "name": "Kinh doanh & vận hành F&B",
+   "description": "Food cost, quản lý kho, tốc độ ra món và trải nghiệm khách hàng.",
+   "image_url": "https://images.unsplash.com/photo-1783943432141-0ecea1ed213b?w=1000&q=72&auto=format&fit=crop",
+   "topics": [
+    {
+     "slug": "chi-phi",
+     "name": "Chi phí & định giá",
+     "articles": [
+      "food-cost"
+     ]
+    },
+    {
+     "slug": "van-hanh",
+     "name": "Vận hành bếp",
+     "articles": [
+      "kho-fefo",
+      "gio-cao-diem"
+     ]
+    }
+   ]
+  }
+ ],
+ "solutions": [
+  {
+   "segment": "tap-hoa",
+   "name": "Cửa hàng tạp hóa",
+   "ecatalogue_brand": "Hàng Quen",
+   "audience": "Tạp hóa truyền thống",
+   "tagline": "Hàng quen tay. Lấy ít cũng được. Bán đều quanh năm.",
+   "image_url": "https://images.unsplash.com/photo-1759860002165-f059bfcee759?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Không dám nhập nhiều",
+     "pillar": "Sản phẩm",
+     "text": "Bắt đầu với giỏ nhỏ các mã quen mặt, lấy ít cũng được."
+    },
+    {
+     "title": "Chưa biết khách khu vực hay mua gì",
+     "pillar": "Sản phẩm",
+     "text": "Ưu tiên mã có tỷ lệ tiệm tạp hóa đã nhập cao nhất."
+    },
+    {
+     "title": "Bị cửa hàng tiện lợi cạnh tranh",
+     "pillar": "Đào tạo",
+     "text": "Gợi ý cụm “bữa ăn nhanh”: mì Ý + xốt + thịt hộp đặt cạnh nhau."
+    },
+    {
+     "title": "Không có thời gian tiếp sales",
+     "pillar": "Công nghệ",
+     "text": "Giỏ nhập hàng gửi bằng mã giỏ qua Zalo trong vài phút."
+    },
+    {
+     "title": "Sợ hàng cận date",
+     "pillar": "Tư vấn",
+     "text": "Ưu tiên đồ hộp hạn dùng 24–60 tháng; chuyên viên xác nhận hạn khi giao."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Vốn mỏng, không dám nhập nhiều",
+     "context": "Sợ ôm hàng, hàng chậm giam vốn",
+     "pillar": "Sản phẩm",
+     "text": "Giỏ nhỏ 5–10 thùng toàn mã quay nhanh nhất kênh tạp hóa; lấy ít cũng được."
+    },
+    {
+     "title": "Minimart mở cạnh, giá bị so",
+     "context": "Giá minimart gần bằng giá vốn của tiệm",
+     "pillar": "Sản phẩm",
+     "text": "Hàng Quen: mã minimart ít bán (đồ hộp quy cách nhà, nước ép hộp lớn) để tiệm có lợi thế riêng."
+    },
+    {
+     "title": "Sợ hàng cận date",
+     "context": "Hàng nằm lâu, hết hạn là mất trắng",
+     "pillar": "Sản phẩm",
+     "text": "Ưu tiên đồ hộp HSD 24–60 tháng; báo trước hạn dùng khi giao."
+    },
+    {
+     "title": "Lo hóa đơn đầu vào khi bỏ thuế khoán",
+     "context": "Từ 01/01/2026 hộ kinh doanh tự kê khai",
+     "pillar": "Sản phẩm",
+     "text": "Nhập từ nhà nhập khẩu có hóa đơn điện tử; tài khoản lưu chứng từ từng đơn."
+    },
+    {
+     "title": "Không có thời gian tiếp sales",
+     "context": "Muốn đặt nhanh trên điện thoại",
+     "pillar": "Công nghệ",
+     "text": "Nói hoặc gõ một câu, Agent tự thêm vào báo giá và đặt hàng; Chuyên gia Phát triển Khu vực ghé khi cần."
+    }
+   ],
+   "tool": {
+    "name": "Giỏ nhập hàng thông minh",
+    "description": "Gợi ý danh mục theo dữ liệu tiệm tạp hóa"
+   },
+   "tool_detail": "Smart Shelf — thiết kế kệ & tính lượng nhập"
+  },
+  {
+   "segment": "dai-ly",
+   "name": "Đại lý · Nhà phân phối",
+   "ecatalogue_brand": "Đối Tác Vàng",
+   "audience": "Đại lý · Nhà phân phối",
+   "tagline": "Nguồn hàng nhập khẩu ổn định, chiết khấu theo nhóm thương hiệu, mã quay vòng nhanh nhất cho khu vực.",
+   "image_url": "https://images.unsplash.com/photo-1553413077-190dd305871c?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Tìm nguồn hàng ổn định",
+     "pillar": "Sản phẩm",
+     "text": "Danh mục phân phối theo dữ liệu bán sỉ thực tế."
+    },
+    {
+     "title": "Chôn vốn vì cho nợ gối đầu",
+     "pillar": "Công nghệ",
+     "text": "Tập trung vốn vào mã quay nhanh nhất (3 mã chiếm 63% sản lượng sỉ)."
+    },
+    {
+     "title": "Cạnh tranh giá với sạp bên cạnh",
+     "pillar": "Tư vấn",
+     "text": "Chính sách chiết khấu theo nhóm thương hiệu, gửi riêng sau xác minh."
+    },
+    {
+     "title": "Mở rộng điểm bán",
+     "pillar": "Tư vấn",
+     "text": "Kết nối mạng lưới Chuyên gia Phát triển Khu vực xây dựng điểm bán."
+    },
+    {
+     "title": "Thiếu công cụ chào hàng",
+     "pillar": "Đào tạo",
+     "text": "4 eCatalogue theo kênh và đào tạo đội sales."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Ôm tồn, sợ cận date",
+     "context": "Vốn kẹt trong kho",
+     "pillar": "Sản phẩm",
+     "text": "Đối Tác Vàng: mã chủ lực chiếm phần lớn sản lượng sỉ (Tulip 340 g, Biondi số 4…), nhập theo sell-out."
+    },
+    {
+     "title": "Công nợ & chiết khấu rối",
+     "context": "Khó theo dõi chiết khấu từng chương trình",
+     "pillar": "Sản phẩm",
+     "text": "Chính sách và chiết khấu ghi rõ trên hóa đơn, đối soát công nợ trong tài khoản."
+    },
+    {
+     "title": "Cần mở rộng điểm bán",
+     "context": "Muốn phủ thêm tạp hóa, minimart",
+     "pillar": "Tư vấn",
+     "text": "Chuyên gia Phát triển Khu vực cùng mở điểm, giỏ mẫu cho từng loại điểm bán."
+    },
+    {
+     "title": "Hàng phải có lợi thế giá",
+     "context": "Tiệm so giá với app B2B khác",
+     "pillar": "Sản phẩm",
+     "text": "Giá sỉ theo bậc, giao từ kho nhà nhập khẩu."
+    },
+    {
+     "title": "Không thấy sell-out",
+     "context": "Không biết điểm bán nào còn hàng",
+     "pillar": "Công nghệ",
+     "text": "Dashboard đại lý: sell-in, sell-out, tồn theo điểm bán."
+    }
+   ],
+   "tool": {
+    "name": "Danh mục phân phối",
+    "description": "Cơ cấu mã, chính sách và yêu cầu hợp tác"
+   },
+   "tool_detail": "Đơn nhập đầu kỳ — cơ cấu mã theo dữ liệu bán sỉ"
+  },
+  {
+   "segment": "nhap-khau",
+   "name": "Cửa hàng nhập khẩu",
+   "ecatalogue_brand": "Global Selection",
+   "audience": "Cửa hàng nhập khẩu · Siêu thị tư nhân",
+   "tagline": "Hàng nhập khẩu chính ngạch cho kệ cao cấp.",
+   "image_url": "img/shelf-us.webp",
+   "pains": [
+    {
+     "title": "Cần danh mục quốc tế đa dạng",
+     "pillar": "Sản phẩm",
+     "text": "Khám phá danh mục theo 8 quốc gia xuất xứ."
+    },
+    {
+     "title": "Muốn khác biệt với siêu thị lớn",
+     "pillar": "Đào tạo",
+     "text": "Trưng bày theo quốc gia, kể chuyện thương hiệu."
+    },
+    {
+     "title": "Áp lực hủy hàng do date ngắn",
+     "pillar": "Sản phẩm",
+     "text": "Ưu tiên đồ hộp, mì Ý, trái cây hộp hạn dùng 24–60 tháng."
+    },
+    {
+     "title": "Cần giấy tờ, hóa đơn",
+     "pillar": "Tư vấn",
+     "text": "Hàng chính ngạch, hóa đơn VAT; hồ sơ sản phẩm gửi theo yêu cầu."
+    },
+    {
+     "title": "Hàng xách tay phá giá",
+     "pillar": "Tư vấn",
+     "text": "Báo giá ổn định từ nhà nhập khẩu trực tiếp."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Danh mục chưa đủ “ngoại”",
+     "context": "Khách sành đi tìm hàng hiếm, nhiều nước",
+     "pillar": "Sản phẩm",
+     "text": "Global Selection: 130 mã từ 20+ thương hiệu, 10 quốc gia — Tulip, SPAM, Monini, Jif, Dr. Oetker…"
+    },
+    {
+     "title": "Nhãn phụ, giấy tờ nhập khẩu",
+     "context": "Sợ bị kiểm tra nhãn, nguồn gốc",
+     "pillar": "Sản phẩm",
+     "text": "Hàng nhập chính ngạch theo NĐ 43/2017 & 111/2021: nhãn gốc + nhãn phụ tiếng Việt; hồ sơ lô hàng lưu trong tài khoản."
+    },
+    {
+     "title": "Hàng hay đứt vì hải quan",
+     "context": "Nhập lẻ tự làm dễ chậm, đứt hàng",
+     "pillar": "Sản phẩm",
+     "text": "Hai nhà nhập khẩu giữ tồn, giao định kỳ; báo trước mã sắp hết."
+    },
+    {
+     "title": "Giá cao khó bán",
+     "context": "Khách cân nhắc khi giá nhập tăng",
+     "pillar": "Sản phẩm",
+     "text": "Mix mã cao cấp với mã giá dễ (Taste-T, Aroy-D) để giữ giỏ hàng."
+    },
+    {
+     "title": "Kệ ít lượt quay",
+     "context": "Hàng đẹp nhưng bán chậm",
+     "pillar": "Sản phẩm",
+     "text": "Xếp hạng bán chạy kênh nhập khẩu để chọn mã chủ lực, thay mã chậm."
+    }
+   ],
+   "tool": {
+    "name": "Khám phá theo xuất xứ",
+    "description": "Danh mục nhập khẩu theo quốc gia & ngành hàng"
+   },
+   "tool_detail": "Smart Shelf — thiết kế kệ & tính lượng nhập"
+  },
+  {
+   "segment": "sieu-thi-mini",
+   "name": "Siêu thị mini",
+   "ecatalogue_brand": "Kệ Vàng",
+   "audience": "Siêu thị mini · Chuỗi siêu thị mini",
+   "tagline": "Chọn đúng hàng, kệ hút khách, vốn quay nhanh.",
+   "image_url": "img/minimart-aisle.webp",
+   "pains": [
+    {
+     "title": "Quầy kệ chưa thu hút",
+     "pillar": "Công nghệ",
+     "text": "Smart Shelf đặt mã bán chạy nhất ngang tầm mắt, nhân facing cho mã chủ lực."
+    },
+    {
+     "title": "Chưa biết nên nhập mã nào",
+     "pillar": "Sản phẩm",
+     "text": "Danh mục xếp theo số siêu thị mini đã nhập lại (eCatalogue Kệ Vàng)."
+    },
+    {
+     "title": "Khó kiểm soát hàng tồn",
+     "pillar": "Tư vấn",
+     "text": "Nhập theo quy mô thử nghiệm, ưu tiên mã hạn dùng dài; chuyên viên rà lượng nhập."
+    },
+    {
+     "title": "Chưa tối ưu doanh thu trên mét kệ",
+     "pillar": "Công nghệ",
+     "text": "Tính số mã, facing và số thùng theo đúng chiều dài kệ."
+    },
+    {
+     "title": "Cần đào tạo nhân viên bán hàng",
+     "pillar": "Đào tạo",
+     "text": "PureHigh hướng dẫn trưng bày và kịch bản giới thiệu sản phẩm."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Biên lãi mỏng, bị chuỗi lớn ép giá",
+     "context": "Minimart chung cư bán 300–500 triệu/tháng nhưng lãi rất mỏng",
+     "pillar": "Sản phẩm",
+     "text": "Bổ sung nhóm hàng nhập khẩu biên tốt: thịt hộp Tulip, xốt Prego, mì Ý — giá Mini Mart trừ thẳng trên hóa đơn."
+    },
+    {
+     "title": "Kệ chiếm chỗ mà hàng chậm bán",
+     "context": "Vốn nằm trên kệ, không biết mã nào nên giữ",
+     "pillar": "Sản phẩm",
+     "text": "Kệ Vàng: danh mục xếp theo tỷ lệ siêu thị mini đã nhập thật, bỏ mã chậm, giữ mã quay vòng."
+    },
+    {
+     "title": "Khách hỏi hàng ngoại nhưng sợ hàng giả",
+     "context": "Người mua soi nguồn gốc, nhãn phụ",
+     "pillar": "Sản phẩm",
+     "text": "Hàng nhập khẩu chính ngạch PKG & ĐT, đủ nhãn phụ tiếng Việt, hồ sơ lô hàng tra được khi cần."
+    },
+    {
+     "title": "Cần hóa đơn đầu vào đầy đủ từ 2026",
+     "context": "Bỏ thuế khoán, phải kê khai theo doanh thu thực",
+     "pillar": "Sản phẩm",
+     "text": "Mọi đơn có hóa đơn VAT điện tử, lưu sẵn trong tài khoản để đối chiếu, kê khai."
+    },
+    {
+     "title": "Giỏ hàng khách nhỏ, ít mua kèm",
+     "context": "Khách vào mua một món rồi về",
+     "pillar": "Sản phẩm",
+     "text": "Cụm bữa nhanh “mì Ý + xốt + thịt hộp” và cụm ăn sáng “bơ đậu phộng + mứt + nước ép” đặt cạnh nhau."
+    }
+   ],
+   "tool": {
+    "name": "Smart Shelf Studio",
+    "description": "Thiết kế quầy kệ, vị trí, facing và số thùng nhập"
+   },
+   "tool_detail": "Smart Shelf — thiết kế kệ & tính lượng nhập"
+  },
+  {
+   "segment": "me-be",
+   "name": "Mẹ & Bé",
+   "ecatalogue_brand": "Nâng Niu",
+   "audience": "Cửa hàng Sữa – Tã · Mẹ & Bé",
+   "tagline": "Thực phẩm nhập khẩu giấy tờ rõ ràng, nguồn gốc minh bạch.",
+   "image_url": "https://images.unsplash.com/photo-1560707854-fb9a10eeaace?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Cần nguồn gốc rõ ràng",
+     "pillar": "Sản phẩm",
+     "text": "Hàng nhập khẩu chính ngạch, xuất xứ và hạn dùng minh bạch từng mã."
+    },
+    {
+     "title": "Muốn đa dạng ngoài sữa – tã",
+     "pillar": "Công nghệ",
+     "text": "Thiết kế khu vực thực phẩm gia đình theo đối tượng khách."
+    },
+    {
+     "title": "Muốn tăng giá trị giỏ hàng",
+     "pillar": "Đào tạo",
+     "text": "Đặt nhóm bán kèm gần quầy thu ngân; kịch bản tư vấn cho nhân viên."
+    },
+    {
+     "title": "Khách hỏi kỹ thành phần",
+     "pillar": "Đào tạo",
+     "text": "Tài liệu thông tin sản phẩm và đào tạo tư vấn (PureHigh)."
+    },
+    {
+     "title": "Cần nhà cung cấp ổn định",
+     "pillar": "Tư vấn",
+     "text": "Chuyên viên phụ trách riêng, giao định kỳ."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Mẹ bỉm rất sợ hàng giả",
+     "context": "Khủng hoảng niềm tin sữa, thực phẩm trẻ em",
+     "pillar": "Sản phẩm",
+     "text": "Chỉ hàng chính ngạch có nhãn phụ, hồ sơ lô hàng; ưu tiên nước ép không đường, trái cây ngâm, spread."
+    },
+    {
+     "title": "Sữa và tã kéo khách nhưng lãi thấp",
+     "context": "Cần nhóm hàng bán kèm có biên tốt",
+     "pillar": "Sản phẩm",
+     "text": "Nâng Niu: bơ đậu phộng, mứt, nước ép hộp nhỏ cho bé đặt cạnh quầy sữa."
+    },
+    {
+     "title": "Khách hỏi thành phần, xuất xứ",
+     "context": "Nhân viên không trả lời được",
+     "pillar": "Sản phẩm",
+     "text": "Thẻ sản phẩm ghi xuất xứ, quy cách, HSD; tra nhanh trên điện thoại khi tư vấn."
+    },
+    {
+     "title": "Hàng date ngắn khó xoay",
+     "context": "Mẹ chỉ mua hàng date mới",
+     "pillar": "Sản phẩm",
+     "text": "Nhập lô nhỏ theo tuần, giao định kỳ để luôn có date mới."
+    },
+    {
+     "title": "Cạnh tranh với chuỗi lớn",
+     "context": "Chuỗi có giá và khuyến mãi mạnh",
+     "pillar": "Sản phẩm",
+     "text": "Danh mục khác biệt từ 10 quốc gia mà chuỗi ít có, kèm chính sách Mini Mart."
+    }
+   ],
+   "tool": {
+    "name": "Thiết kế danh mục theo khu vực",
+    "description": "Bố trí cửa hàng theo đối tượng khách"
+   },
+   "tool_detail": "Smart Shelf — thiết kế kệ & tính lượng nhập"
+  },
+  {
+   "segment": "nha-hang",
+   "name": "Nhà hàng · Quán ăn",
+   "ecatalogue_brand": "Bếp Lửa",
+   "audience": "Nhà hàng · Quán ăn",
+   "tagline": "Hương vị ổn định, ra món nhanh, food cost trong tầm tay.",
+   "image_url": "https://images.unsplash.com/photo-1785068540682-6917367db28e?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Khó kiểm soát food cost",
+     "pillar": "Công nghệ",
+     "text": "Recipe Costing tính giá vốn mỗi suất khi nhập giá theo báo giá."
+    },
+    {
+     "title": "Chưa tối ưu định lượng",
+     "pillar": "Đào tạo",
+     "text": "Recipe card chuẩn định lượng và đào tạo bếp."
+    },
+    {
+     "title": "Thiếu ý tưởng menu",
+     "pillar": "Công nghệ",
+     "text": "Menu Studio gợi ý món từ thư viện công thức gắn mã thật."
+    },
+    {
+     "title": "Hao hụt nguyên liệu",
+     "pillar": "Công nghệ",
+     "text": "Tính nhu cầu nguyên liệu theo số suất thực tế."
+    },
+    {
+     "title": "Cần nguồn cung ổn định",
+     "pillar": "Tư vấn",
+     "text": "Hai nhà nhập khẩu, quy cách lớn cho bếp, lịch giao định kỳ."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Food cost tăng, giá bán khó tăng",
+     "context": "44,8% quán có nguyên liệu ≥30% giá bán",
+     "pillar": "Sản phẩm",
+     "text": "Quy cách bếp (lon/hũ lớn) giá theo thùng: dầu ô liu Monini, cà chua, xốt, cốt dừa — tính sẵn giá vốn mỗi suất."
+    },
+    {
+     "title": "Nguyên liệu nhập khẩu hay đứt",
+     "context": "Món đã chốt mà thiếu nguyên liệu",
+     "pillar": "Sản phẩm",
+     "text": "Hai nhà nhập khẩu, lịch giao định kỳ và mã thay thế tương đương khi thiếu."
+    },
+    {
+     "title": "Lo an toàn thực phẩm đồ hộp",
+     "context": "Bê bối đồ hộp 2025 làm khách lo",
+     "pillar": "Sản phẩm",
+     "text": "Đồ hộp thương hiệu quốc tế, nguồn gốc rõ, hóa đơn & hồ sơ lô hàng cho từng đơn."
+    },
+    {
+     "title": "Món không đều tay",
+     "context": "Mỗi ca nấu một kiểu",
+     "pillar": "Sản phẩm",
+     "text": "Công thức chuẩn định lượng gắn đúng mã nguyên liệu, đặt đủ theo số suất."
+    },
+    {
+     "title": "Nhập dư, hao hụt",
+     "context": "Dùng không hết, hư hỏng",
+     "pillar": "Công nghệ",
+     "text": "Agent tính lượng cần theo số suất dự kiến, chia đơn theo tuần."
+    }
+   ],
+   "tool": {
+    "name": "Menu Studio & Recipe Costing",
+    "description": "Giá vốn từng món, định lượng, nhu cầu nguyên liệu"
+   },
+   "tool_detail": "Food Cost — định lượng, nhu cầu nguyên liệu & giá vốn"
+  },
+  {
+   "segment": "khach-san",
+   "name": "Khách sạn · Resort",
+   "ecatalogue_brand": "Grand Hospitality",
+   "audience": "Khách sạn · Resort",
+   "tagline": "Buffet sáng phong phú, room service & minibar trọn gói.",
+   "image_url": "https://images.unsplash.com/photo-1621293954908-907159247fc8?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Buffet sáng đơn điệu",
+     "pillar": "Công nghệ",
+     "text": "Lập trạm buffet: thịt nguội, bánh, súp, nước ép."
+    },
+    {
+     "title": "Hao hụt quầy buffet",
+     "pillar": "Đào tạo",
+     "text": "Định lượng theo số khách và tỷ lệ dùng từng trạm."
+    },
+    {
+     "title": "Cần chứng từ kiểm toán",
+     "pillar": "Sản phẩm",
+     "text": "Hàng chính ngạch, hóa đơn VAT."
+    },
+    {
+     "title": "Minibar & room service",
+     "pillar": "Sản phẩm",
+     "text": "Nước ép hộp nhỏ, bơ đậu phộng, pizza đông lạnh."
+    },
+    {
+     "title": "Quá nhiều nhà cung cấp lẻ",
+     "pillar": "Tư vấn",
+     "text": "Một đầu mối cho nhiều thương hiệu."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Food cost vượt chuẩn",
+     "context": "Chuẩn ~35% food, ~25% beverage",
+     "pillar": "Sản phẩm",
+     "text": "Quy cách banquet theo thùng, giá cố định theo kỳ để giữ food cost."
+    },
+    {
+     "title": "Tiệc tăng khách sát giờ",
+     "context": "Từ 300 lên 380 khách, còn 2 ngày",
+     "pillar": "Sản phẩm",
+     "text": "Giao gấp mã có tồn, Agent tính thêm lượng theo số khách tăng."
+    },
+    {
+     "title": "Kiểm toán nguồn gốc, ATTP",
+     "context": "Bếp tiệc là điểm rủi ro ATTP",
+     "pillar": "Sản phẩm",
+     "text": "Hồ sơ lô hàng, hóa đơn, hạn dùng lưu theo đơn — sẵn cho kiểm tra."
+    },
+    {
+     "title": "Buffet sáng cần hàng quốc tế",
+     "context": "Khách nước ngoài quen vị",
+     "pillar": "Sản phẩm",
+     "text": "Bơ đậu phộng, mứt, nước ép, xốt Hellmann’s, thịt nguội cho buffet."
+    },
+    {
+     "title": "Giá nhà cung cấp lệch",
+     "context": "Mỗi lần nhập một giá",
+     "pillar": "Công nghệ",
+     "text": "Bảng so sánh giá nhập theo kỳ (price variance) trong dashboard."
+    }
+   ],
+   "tool": {
+    "name": "Buffet & Room Service Planner",
+    "description": "Nguyên liệu theo số khách và trạm buffet"
+   },
+   "tool_detail": "Food Cost — định lượng, nhu cầu nguyên liệu & giá vốn"
+  },
+  {
+   "segment": "cafe",
+   "name": "Quán café · Trà",
+   "ecatalogue_brand": "Café Craft",
+   "audience": "Quán café · Trà",
+   "tagline": "Topping ổn định quanh năm, đồ uống signature, món ăn nhẹ có lãi.",
+   "image_url": "https://images.unsplash.com/photo-1718791985055-e1b06ef5961d?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Chi phí mỗi ly chưa rõ",
+     "pillar": "Công nghệ",
+     "text": "Tính giá vốn mỗi ly khi nhập giá nguyên liệu."
+    },
+    {
+     "title": "Trái cây tươi biến động",
+     "pillar": "Sản phẩm",
+     "text": "Trái cây ngâm và nước ép ổn định quanh năm."
+    },
+    {
+     "title": "Cần đồ uống signature",
+     "pillar": "Công nghệ",
+     "text": "Công thức trà vải, mocktail gắn nguyên liệu thật."
+    },
+    {
+     "title": "Menu đồ ăn nhẹ còn thiếu",
+     "pillar": "Sản phẩm",
+     "text": "Pizza, bánh mì cá ngừ, pancake — không cần bếp lớn."
+    },
+    {
+     "title": "Đào tạo nhân viên pha chế",
+     "pillar": "Đào tạo",
+     "text": "Recipe card chuẩn và đào tạo quầy bar."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Giá nguyên liệu pha chế tăng 20–30%",
+     "context": "Ly 30.000 đ khó giữ lãi",
+     "pillar": "Sản phẩm",
+     "text": "Nguyên liệu pha chế, trái cây ngâm, nước cốt dừa quy cách lớn — tính giá vốn mỗi ly."
+    },
+    {
+     "title": "Vị đồ uống không ổn định",
+     "context": "Trái cây tươi đổi vị theo mùa",
+     "pillar": "Sản phẩm",
+     "text": "Trái cây ngâm & nước ép hộp ổn định quanh năm thay một phần trái tươi."
+    },
+    {
+     "title": "Cần món bán kèm có lãi",
+     "context": "Khách ngồi lâu, gọi một ly",
+     "pillar": "Sản phẩm",
+     "text": "Bánh mì kẹp, toast bơ đậu phộng, pizza đông lạnh — món nhẹ ăn kèm."
+    },
+    {
+     "title": "Hóa đơn điện tử, chứng từ",
+     "context": "Café nhỏ cũng phải kê khai từ 2026",
+     "pillar": "Sản phẩm",
+     "text": "Hóa đơn VAT từng đơn, lưu và tải lại trong tài khoản."
+    },
+    {
+     "title": "Ra món mới chậm",
+     "context": "Thiếu ý tưởng theo mùa",
+     "pillar": "Công nghệ",
+     "text": "Công thức đồ uống gắn mã thật, Agent gợi ý theo mùa."
+    }
+   ],
+   "tool": {
+    "name": "Beverage Recipe & Costing",
+    "description": "Giá vốn mỗi ly và món nhẹ"
+   },
+   "tool_detail": "Food Cost — định lượng, nhu cầu nguyên liệu & giá vốn"
+  },
+  {
+   "segment": "bep-an",
+   "name": "Bếp ăn công nghiệp",
+   "ecatalogue_brand": "Suất Chuẩn",
+   "audience": "Bếp ăn công nghiệp · Suất ăn",
+   "tagline": "Định lượng chuẩn cho hàng trăm suất, tối ưu chi phí mỗi suất.",
+   "image_url": "https://images.unsplash.com/photo-1790156590687-67df79df68fa?w=1400&q=70&auto=format&fit=crop",
+   "pains": [
+    {
+     "title": "Áp lực chi phí mỗi suất",
+     "pillar": "Công nghệ",
+     "text": "Tính nguyên liệu nhập khẩu theo số suất và thực đơn tuần."
+    },
+    {
+     "title": "Định lượng cho hàng trăm suất",
+     "pillar": "Đào tạo",
+     "text": "Recipe card theo mẻ, đổi khẩu phần tự động."
+    },
+    {
+     "title": "Thời gian sơ chế lớn",
+     "pillar": "Sản phẩm",
+     "text": "Quy cách lớn chế biến sẵn: bắp 2,95 kg, Tulip 850 g."
+    },
+    {
+     "title": "Truy xuất nguồn gốc",
+     "pillar": "Sản phẩm",
+     "text": "Hàng chính ngạch, hạn dùng rõ, hóa đơn VAT."
+    },
+    {
+     "title": "Cần giao định kỳ ổn định",
+     "pillar": "Tư vấn",
+     "text": "Lịch giao theo tuần/tháng."
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Suất ăn giá thấp, nguyên liệu phải rẻ",
+     "context": "Áp lực 15–30 nghìn đồng/suất",
+     "pillar": "Sản phẩm",
+     "text": "Nguyên liệu quy cách lớn, giá theo thùng ổn định: cá ngừ hộp, rau củ hộp, dầu ăn, cốt dừa."
+    },
+    {
+     "title": "Truy xuất nguồn gốc bắt buộc",
+     "context": "Bộ Y tế yêu cầu hợp đồng, lưu mẫu, truy xuất",
+     "pillar": "Sản phẩm",
+     "text": "Hợp đồng cung ứng, hóa đơn, hồ sơ lô hàng tra được trong 24 giờ."
+    },
+    {
+     "title": "Thực đơn lặp lại",
+     "context": "Công nhân chán món",
+     "pillar": "Sản phẩm",
+     "text": "Món mới từ thịt hộp, cá ngừ, mì Ý — định lượng sẵn theo suất."
+    },
+    {
+     "title": "Lượng suất biến động",
+     "context": "Ca kíp thay đổi theo đơn hàng nhà máy",
+     "pillar": "Công nghệ",
+     "text": "Agent tính lượng nhập theo số suất từng tuần."
+    },
+    {
+     "title": "Hàng phải luôn đủ",
+     "context": "Đứt hàng là dừng bếp",
+     "pillar": "Sản phẩm",
+     "text": "Lịch giao định kỳ, tồn an toàn tại kho PKG & ĐT."
+    }
+   ],
+   "tool": {
+    "name": "Kế hoạch suất ăn",
+    "description": "Định lượng suất ăn và thực đơn tuần"
+   },
+   "tool_detail": "Food Cost — định lượng, nhu cầu nguyên liệu & giá vốn"
+  }
+ ]
+}
