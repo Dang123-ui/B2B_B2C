@@ -1,6 +1,12 @@
-// Cấu hình website công khai. SITE_URL bắt buộc đúng tên miền thật khi triển khai (canonical, sitemap).
-export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:8080").replace(/\/$/, "");
+// Cấu hình website công khai. Tự nhận tên miền Vercel (VERCEL_PROJECT_PRODUCTION_URL / VERCEL_URL)
+// khi chưa khai báo SITE_URL để og:image / canonical / sitemap luôn dùng HTTPS công khai.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+export const SITE_URL = (
+  process.env.SITE_URL ||
+  (vercelHost ? `https://${vercelHost}` : "http://localhost:8080")
+).replace(/\/$/, "");
 export const SITE_NAME = process.env.SITE_NAME ?? "FOOD2BIZ";
+export const DEFAULT_OG_IMAGE = "/images/og-food2biz.jpg";
 export const SITE_DESCRIPTION =
   "Thực phẩm nhập khẩu chính ngạch cho siêu thị mini, tạp hóa, nhà hàng, café, khách sạn, bếp ăn và đại lý — danh mục, giải pháp theo mô hình kinh doanh, công thức định lượng và kiến thức vận hành.";
 

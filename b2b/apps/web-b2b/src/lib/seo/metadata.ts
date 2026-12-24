@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Seo } from "@fudii/api-client";
-import { SITE_NAME } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/site";
 
 interface PageMeta {
   title: string;
@@ -15,7 +15,7 @@ interface PageMeta {
 const clip = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 
-/** Metadata đồng nhất cho mọi trang công khai: title/description duy nhất, canonical, Open Graph. */
+/** Metadata đồng nhất cho mọi trang công khai: title/description duy nhất, canonical, Open Graph, Twitter Card. */
 export function pageMetadata({
   title,
   description,
@@ -27,7 +27,8 @@ export function pageMetadata({
 }: PageMeta): Metadata {
   const finalTitle = seo?.seo_title || title;
   const finalDescription = clip(seo?.meta_description || description, 160);
-  const ogImage = seo?.social_image_url || image || undefined;
+  const ogImage = seo?.social_image_url || image || DEFAULT_OG_IMAGE;
+  const isDefaultOg = ogImage === DEFAULT_OG_IMAGE;
   return {
     title: finalTitle,
     description: finalDescription,
@@ -40,7 +41,19 @@ export function pageMetadata({
       title: finalTitle,
       description: finalDescription,
       url: path,
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images: [
+        {
+          url: ogImage,
+          alt: finalTitle,
+          ...(isDefaultOg ? { width: 1200, height: 630, type: "image/jpeg" } : {}),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: finalTitle,
+      description: finalDescription,
+      images: [ogImage],
     },
   };
 }

@@ -25,13 +25,13 @@ import {
 import { getLandingConfig } from "@/lib/data/landing-config";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { faqPageLd } from "@/lib/seo/structured-data";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: `${SITE_NAME} — Sàn B2B thực phẩm cho cửa hàng, quán ăn, nhà hàng, khách sạn, đại lý`,
   description: SITE_DESCRIPTION,
   path: "/",
-  image: "/images/v39/img35/hero.jpg",
+  image: DEFAULT_OG_IMAGE,
 });
 
 const TIER1_TYPES = new Set(["h25"]);
