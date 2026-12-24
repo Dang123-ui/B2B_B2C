@@ -1,0 +1,934 @@
+/*
+From Uiverse.io by sahilxkhadka
+https://uiverse.io/sahilxkhadka/rotten-sloth-50
+MIT License, Copyright (c) sahilxkhadka (Sahil Khadka)
+
+From Uiverse.io by mrhyddenn
+https://uiverse.io/mrhyddenn/massive-earwig-94
+MIT License, Copyright (c) mrhyddenn
+
+From Uiverse.io by Javierrocadev
+https://uiverse.io/Javierrocadev/terrible-stingray-70
+MIT License, Copyright (c) Javierrocadev (Javier Roca)
+
+From Uiverse.io by dylanharriscameron
+https://uiverse.io/dylanharriscameron/stupid-mole-90
+MIT License, Copyright (c) dylanharriscameron (Dylan)
+*/
+
+/* ==========================================================================
+   FOOD2BIZ Unified Apple Liquid Glass Morphing Product Card (.f2b-pc)
+   Scoped strictly under `.f2b-pc` — zero leakage to hero/header/footer/other UI.
+   Compact height (268px) — zero wasted vertical space.
+   8-Layer Z-Index Architecture:
+     1. External-only 3D shadow (.f2b-pc-shadow — interior punched 100% transparent)
+     2. Liquid Glass crystal-clear water-drop surface + SVG feDisplacementMap refraction (.f2b-pc-glass)
+     3. Adaptive product color aura (default) -> luminous product gradient (hover) (.f2b-pc-adaptive-bg)
+     4. Curved thick specular mirror highlights & animated red border (.f2b-pc-svg-frame)
+     5. Stacked metallic Top rank & product info (.f2b-pc-content)
+     6. Product cutout, 90x90 hover circle & stretched detail link (.f2b-pc-media / .f2b-pc-card-link)
+     7. Two slide-up CTA buttons (.f2b-pc-actions)
+     8. Diagonal "GIÁ TỐT TUẦN NÀY" ribbon (.f2b-pc-ribbon)
+   ========================================================================== */
+
+.f2b-pc {
+  --pc-dur: 500ms;
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --product-color: rgb(244, 226, 51);
+  --product-glow: rgba(244, 226, 51, 0.34);
+  --product-glow-soft: rgba(244, 226, 51, 0.14);
+  --product-gradient: linear-gradient(155deg, #f8ec8f 0%, #fbf3be 52%, #fdf9e2 100%);
+  --product-hover-ink: #112a27;
+  --product-hover-muted: #243b38;
+  --product-hover-eyebrow: #8a5e08;
+  --product-cta-primary-bg: #1c312d;
+  --product-cta-primary-fg: #ffffff;
+  --product-cta-ghost-bg: rgba(252, 249, 242, 0.94);
+  --product-cta-ghost-fg: #112a27;
+  --product-cta-ghost-border: rgba(17, 42, 39, 0.14);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 268px;
+  isolation: isolate;
+  overflow: visible;
+  list-style: none;
+  border-radius: 26px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Shared SVG Morphing Path definitions (identical command topology: M Q L Q L Q L Q Z, viewBox 300x268) */
+.f2b-pc-morph-path {
+  d: path(
+    "M 4,42 Q 4,8 38,16 L 266,70 Q 296,78 296,108 L 296,238 Q 296,264 270,264 L 30,264 Q 4,264 4,238 Z"
+  );
+  transition: d var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-morph-clip-path {
+  d: path(
+    "M 0.0133,0.1567 Q 0.0133,0.0299 0.1267,0.0597 L 0.8867,0.2612 Q 0.9867,0.291 0.9867,0.403 L 0.9867,0.8881 Q 0.9867,0.9851 0.9,0.9851 L 0.1,0.9851 Q 0.0133,0.9851 0.0133,0.8881 Z"
+  );
+  transition: d var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc:hover .f2b-pc-morph-path,
+.f2b-pc:focus-within .f2b-pc-morph-path,
+.f2b-pc[data-expanded="true"] .f2b-pc-morph-path {
+  d: path(
+    "M 4,30 Q 4,4 30,4 L 270,4 Q 296,4 296,30 L 296,238 Q 296,264 270,264 L 30,264 Q 4,264 4,238 Z"
+  );
+}
+
+.f2b-pc:hover .f2b-pc-morph-clip-path,
+.f2b-pc:focus-within .f2b-pc-morph-clip-path,
+.f2b-pc[data-expanded="true"] .f2b-pc-morph-clip-path {
+  d: path(
+    "M 0.0133,0.1119 Q 0.0133,0.0149 0.1,0.0149 L 0.9,0.0149 Q 0.9867,0.0149 0.9867,0.1119 L 0.9867,0.8881 Q 0.9867,0.9851 0.9,0.9851 L 0.1,0.9851 Q 0.0133,0.9851 0.0133,0.8881 Z"
+  );
+}
+
+/* Hidden SVG filter & clipPath definitions (0px layout footprint) */
+.f2b-pc-clip-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ---------- Layer 1: External-Only 3D Shadow (interior punched 100% transparent!) ---------- */
+.f2b-pc-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-shadow-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- Layer 2 + 3 Clipped Surface Wrapper (strictly clips EVERYTHING inside the slanted/morphed shape!) ---------- */
+.f2b-pc-surface-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ---------- Layer 2: Apple Liquid Glass Crystal-Clear Water-Drop Surface (NO rectangular box-shadow!) ---------- */
+.f2b-pc-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /* Crystal-clear water-drop surface — refracts real backdrop cleanly, ZERO rectangular edge bleed */
+  background: linear-gradient(
+    146deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(246, 240, 236, 0.14) 72%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  /* Clean CSS fallback for browsers without SVG backdrop refraction */
+  backdrop-filter: blur(4px) saturate(165%) brightness(1.04);
+  -webkit-backdrop-filter: blur(4px) saturate(165%) brightness(1.04);
+  transition: opacity var(--pc-dur) var(--pc-ease);
+}
+
+/* Glossy curved water-drop specular dome sheen */
+.f2b-pc-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(66% 24% at 24% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.54) 0%,
+      rgba(255, 255, 255, 0.14) 16%,
+      rgba(255, 255, 255, 0) 34%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(255, 255, 255, 0.32) 90%,
+      rgba(255, 255, 255, 0.68) 100%
+    );
+  pointer-events: none;
+}
+
+/* Bottom liquid caustic focus */
+.f2b-pc-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    74% 18% at 50% 98%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.18) 46%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  pointer-events: none;
+}
+
+.f2b-pc:hover .f2b-pc-glass,
+.f2b-pc:focus-within .f2b-pc-glass,
+.f2b-pc[data-expanded="true"] .f2b-pc-glass {
+  opacity: 0.72;
+}
+
+/* ---------- Layer 3: Adaptive Product Color Background ---------- */
+.f2b-pc-adaptive-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Default state: ONLY localized color glow near the top-right floating product */
+.f2b-pc-local-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    136px circle at 80% 26%,
+    var(--product-glow) 0%,
+    var(--product-glow-soft) 44%,
+    transparent 74%
+  );
+  opacity: 1;
+  transition: opacity var(--pc-dur) var(--pc-ease);
+}
+
+/* Hover state: Full luminous adaptive gradient matching the product's dominant color */
+.f2b-pc-hover-gradient {
+  position: absolute;
+  inset: 0;
+  background: var(--product-gradient);
+  opacity: 0;
+  transition: opacity var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-hover-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.06) 36%,
+    rgba(255, 255, 255, 0) 68%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+}
+
+.f2b-pc:hover .f2b-pc-local-aura,
+.f2b-pc:focus-within .f2b-pc-local-aura,
+.f2b-pc[data-expanded="true"] .f2b-pc-local-aura {
+  opacity: 0;
+}
+
+.f2b-pc:hover .f2b-pc-hover-gradient,
+.f2b-pc:focus-within .f2b-pc-hover-gradient,
+.f2b-pc[data-expanded="true"] .f2b-pc-hover-gradient {
+  opacity: 1;
+}
+
+/* ---------- Layer 4: Thick Curved Liquid Glass Specular Rim & Animated Red Border ---------- */
+.f2b-pc-svg-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 3D poured crystal specular bevel lighting (rendered strictly inside exact morphing shape!) */
+.f2b-pc-glass-3d-bevel {
+  pointer-events: none;
+  opacity: 0.92;
+  transition: d var(--pc-dur) var(--pc-ease);
+}
+
+/* Crisp outer mirror specular edge */
+.f2b-pc-glass-rim {
+  fill: none;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.92));
+  transition: d var(--pc-dur) var(--pc-ease);
+}
+
+/* Deal Variant — Animated Red Border hugging exact morphing SVG curve (5s/loop) */
+.f2b-pc-deal-base-stroke {
+  fill: none;
+  stroke: rgba(220, 38, 38, 0.68);
+  stroke-width: 1.5;
+}
+
+.f2b-pc-deal-glow-stroke {
+  fill: none;
+  stroke: rgba(239, 68, 68, 0.6);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-dasharray: 22 78;
+  stroke-dashoffset: 0;
+  filter: blur(3.5px);
+  animation: f2b-pc-red-orbit 5s linear infinite;
+}
+
+.f2b-pc-deal-runner-stroke {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 22 78;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.78));
+  animation: f2b-pc-red-orbit 5s linear infinite;
+}
+
+@keyframes f2b-pc-red-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---------- Layer 5: Stacked Top nhập hàng Metallic Cluster & Product Information ---------- */
+.f2b-pc-content {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Stacked vertical rank cluster — physically translates from LEFT (default) to RIGHT (hover) */
+.f2b-pc-rank {
+  position: absolute;
+  left: 18px;
+  top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0px;
+  transform: translate3d(0, 0, 0);
+  transition:
+    left var(--pc-dur) var(--pc-ease),
+    top var(--pc-dur) var(--pc-ease),
+    transform var(--pc-dur) var(--pc-ease);
+}
+
+/* Deal card: sit cleanly right below the corner-wrapped massive-earwig-94 ribbon with zero overlap */
+.f2b-pc--deal .f2b-pc-rank {
+  top: 72px;
+  left: 20px;
+}
+
+/* On hover: physically glide across to the RIGHT side opposite the 90x90 circle */
+.f2b-pc:hover .f2b-pc-rank,
+.f2b-pc:focus-within .f2b-pc-rank,
+.f2b-pc[data-expanded="true"] .f2b-pc-rank {
+  left: 52%;
+  top: 16px;
+  transform: translate3d(0, 0, 0);
+}
+
+.f2b-pc-rank-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8f650e;
+  white-space: nowrap;
+  transition: color var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-rank-crown {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  color: #b7851c;
+}
+
+.f2b-pc-rank-num {
+  display: block;
+  font-family: var(--font-bricolage), var(--font-be-vietnam), sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  background: linear-gradient(
+    135deg,
+    #875b0a 0%,
+    #c89426 28%,
+    #f0cc66 52%,
+    #b67d14 76%,
+    #6f4804 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 2px rgba(17, 42, 39, 0.14));
+}
+
+.f2b-pc-rank-sub {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 118px;
+  transition: color var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc:hover .f2b-pc-rank-kicker,
+.f2b-pc:focus-within .f2b-pc-rank-kicker,
+.f2b-pc[data-expanded="true"] .f2b-pc-rank-kicker {
+  color: var(--product-hover-eyebrow);
+}
+
+.f2b-pc:hover .f2b-pc-rank-sub,
+.f2b-pc:focus-within .f2b-pc-rank-sub,
+.f2b-pc[data-expanded="true"] .f2b-pc-rank-sub {
+  color: var(--product-hover-muted);
+}
+
+/* Info Block: compactly positioned with ZERO dead whitespace; slides UP on hover for 2 CTA buttons */
+.f2b-pc-info {
+  position: absolute;
+  left: 18px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc:hover .f2b-pc-info,
+.f2b-pc:focus-within .f2b-pc-info,
+.f2b-pc[data-expanded="true"] .f2b-pc-info {
+  transform: translate3d(0, -40px, 0);
+}
+
+.f2b-pc-brand {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #966a14;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-title {
+  margin: 1px 0 2px;
+  font-family: var(--font-bricolage), var(--font-be-vietnam), sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #112a27;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f2b-pc-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.28;
+  color: #2c403e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc-meta-ico {
+  width: 11.5px;
+  height: 11.5px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.f2b-pc:hover .f2b-pc-brand,
+.f2b-pc:focus-within .f2b-pc-brand,
+.f2b-pc[data-expanded="true"] .f2b-pc-brand {
+  color: var(--product-hover-eyebrow);
+}
+
+.f2b-pc:hover .f2b-pc-title,
+.f2b-pc:focus-within .f2b-pc-title,
+.f2b-pc[data-expanded="true"] .f2b-pc-title {
+  color: var(--product-hover-ink);
+}
+
+.f2b-pc:hover .f2b-pc-meta-row,
+.f2b-pc:focus-within .f2b-pc-meta-row,
+.f2b-pc[data-expanded="true"] .f2b-pc-meta-row {
+  color: var(--product-hover-muted);
+}
+
+/* ---------- Layer 6: Product Image, 90x90 Hover Circle & Stretched Product Detail Link ---------- */
+.f2b-pc-media {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.f2b-pc-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: 26px;
+  text-decoration: none;
+}
+
+.f2b-pc-card-link:focus-visible {
+  outline: 2px solid #0a4bd6;
+  outline-offset: 3px;
+}
+
+/* Exact Uiverse terrible-stingray-70 circle: 90x90px, 50%, #1468BF, 4px solid #fefefe */
+.f2b-pc-circle {
+  position: absolute;
+  left: 18px;
+  top: 12px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #1468bf;
+  border: 4px solid #fefefe;
+  box-shadow: 0 10px 22px -8px rgba(10, 26, 64, 0.36);
+  opacity: 0;
+  transform: scale(0.42);
+  transition:
+    opacity var(--pc-dur) var(--pc-ease),
+    transform var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc--deal .f2b-pc-circle {
+  left: 22px;
+  top: 12px;
+}
+
+.f2b-pc:hover .f2b-pc-circle,
+.f2b-pc:focus-within .f2b-pc-circle,
+.f2b-pc[data-expanded="true"] .f2b-pc-circle {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Floating Transparent Cutout Product Image:
+   Default: Large (118x118), tilted (+10deg), protruding ABOVE steep top-right slant.
+   Hover: Straightens (0deg), shrinks cleanly (62x62) & centers 100% INSIDE the 90x90 circle! */
+.f2b-pc-img-wrap {
+  position: absolute;
+  left: calc(100% - 124px);
+  top: -16px;
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  transform: rotate(10deg);
+  filter: drop-shadow(0 14px 18px rgba(14, 26, 51, 0.24));
+  transition:
+    left var(--pc-dur) var(--pc-ease),
+    top var(--pc-dur) var(--pc-ease),
+    width var(--pc-dur) var(--pc-ease),
+    height var(--pc-dur) var(--pc-ease),
+    transform var(--pc-dur) var(--pc-ease),
+    filter var(--pc-dur) var(--pc-ease);
+}
+
+/* Exact center math:
+   Standard circle (18, 12) 90x90 -> center (63, 57). 62x62 wrap at (32, 26) -> center (63, 57)!
+   Deal circle (22, 12) 90x90 -> center (67, 57). 62x62 wrap at (36, 26) -> center (67, 57)! */
+.f2b-pc:hover .f2b-pc-img-wrap,
+.f2b-pc:focus-within .f2b-pc-img-wrap,
+.f2b-pc[data-expanded="true"] .f2b-pc-img-wrap {
+  left: 32px;
+  top: 26px;
+  width: 62px;
+  height: 62px;
+  transform: rotate(0deg);
+  filter: drop-shadow(0 4px 8px rgba(10, 26, 64, 0.28));
+}
+
+.f2b-pc--deal:hover .f2b-pc-img-wrap,
+.f2b-pc--deal:focus-within .f2b-pc-img-wrap,
+.f2b-pc--deal[data-expanded="true"] .f2b-pc-img-wrap {
+  left: 36px;
+  top: 26px;
+  width: 62px;
+  height: 62px;
+  transform: rotate(0deg);
+}
+
+.f2b-pc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.f2b-pc-img-fallback {
+  display: grid;
+  place-items: center;
+  width: 82%;
+  height: 82%;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(14, 26, 51, 0.1);
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0a35a6;
+  text-align: center;
+  padding: 6px;
+}
+
+/* ---------- Layer 7: Two Slide-Up CTA Buttons (Hidden by Default) ---------- */
+.f2b-pc-actions {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 11px;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  pointer-events: none;
+  transition:
+    opacity var(--pc-dur) var(--pc-ease),
+    transform var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc:hover .f2b-pc-actions,
+.f2b-pc:focus-within .f2b-pc-actions,
+.f2b-pc[data-expanded="true"] .f2b-pc-actions {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.f2b-pc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.f2b-pc-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.f2b-pc-btn:focus-visible {
+  outline: 2px solid #f7a800;
+  outline-offset: 2px;
+}
+
+.f2b-pc-btn--ghost {
+  background: var(--product-cta-ghost-bg);
+  color: var(--product-cta-ghost-fg);
+  border: 1.5px solid var(--product-cta-ghost-border);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.68),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.1),
+    0 4px 10px -4px rgba(17, 24, 39, 0.2);
+}
+
+.f2b-pc-btn--primary {
+  background: var(--product-cta-primary-bg);
+  color: var(--product-cta-primary-fg);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.52),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24),
+    0 6px 16px -4px rgba(17, 24, 39, 0.36);
+}
+
+.f2b-pc-btn--added {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* ---------- Layer 8: Corner-Wrapped Diagonal Ribbon (massive-earwig-94 exact geometry, Always Topmost) ---------- */
+.f2b-pc-ribbon {
+  position: absolute;
+  top: 1px;
+  left: -3px;
+  z-index: 8;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: top var(--pc-dur) var(--pc-ease);
+}
+
+.f2b-pc:hover .f2b-pc-ribbon,
+.f2b-pc:focus-within .f2b-pc-ribbon,
+.f2b-pc[data-expanded="true"] .f2b-pc-ribbon {
+  top: -4px;
+}
+
+.f2b-pc-ribbon::before {
+  content: "";
+  position: absolute;
+  width: 150%;
+  height: 23px;
+  background-image: linear-gradient(45deg, #dc2626 0%, #f43f5e 51%, #b91c1c 100%);
+  transform: rotate(-45deg) translateY(-11.5px);
+  box-shadow: 0 5px 10px rgba(153, 27, 27, 0.28);
+}
+
+/* Folded corner wrap tabs behind top-left & left-bottom ribbon tips (massive-earwig-94 exact math: 104 - 7 = 97) */
+.f2b-pc-ribbon::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  box-shadow: 97px -97px #7f1d1d;
+  background-image: linear-gradient(45deg, #991b1b 0%, #dc2626 51%, #7f1d1d 100%);
+}
+
+.f2b-pc-ribbon-text {
+  position: relative;
+  z-index: 1;
+  width: 150%;
+  text-align: center;
+  transform: rotate(-45deg) translateY(-11.5px);
+  font-size: 7.6px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+/* ---------- Responsive Mobile Adaptation (compact 2-col grid at 390px) ---------- */
+@media (max-width: 639px) {
+  .f2b-pc {
+    height: 262px;
+  }
+
+  .f2b-pc-rank {
+    left: 12px;
+    top: 20px;
+  }
+
+  .f2b-pc--deal .f2b-pc-rank {
+    top: 46px;
+  }
+
+  .f2b-pc:hover .f2b-pc-rank,
+  .f2b-pc:focus-within .f2b-pc-rank,
+  .f2b-pc[data-expanded="true"] .f2b-pc-rank {
+    left: 52%;
+    top: 14px;
+  }
+
+  .f2b-pc-rank-num {
+    font-size: 24px;
+  }
+
+  .f2b-pc-rank-kicker {
+    font-size: 8px;
+  }
+
+  .f2b-pc-rank-sub {
+    font-size: 9.5px;
+    max-width: 78px;
+  }
+
+  .f2b-pc-img-wrap {
+    left: calc(100% - 92px);
+    top: -12px;
+    width: 88px;
+    height: 88px;
+  }
+
+  .f2b-pc-circle {
+    left: 10px;
+    top: 10px;
+    width: 70px;
+    height: 70px;
+    border-width: 3px;
+  }
+
+  .f2b-pc--deal .f2b-pc-circle {
+    left: 14px;
+    top: 10px;
+  }
+
+  .f2b-pc:hover .f2b-pc-img-wrap,
+  .f2b-pc:focus-within .f2b-pc-img-wrap,
+  .f2b-pc[data-expanded="true"] .f2b-pc-img-wrap {
+    left: 20px;
+    top: 20px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .f2b-pc--deal:hover .f2b-pc-img-wrap,
+  .f2b-pc--deal:focus-within .f2b-pc-img-wrap,
+  .f2b-pc--deal[data-expanded="true"] .f2b-pc-img-wrap {
+    left: 24px;
+    top: 20px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .f2b-pc-info {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .f2b-pc:hover .f2b-pc-info,
+  .f2b-pc:focus-within .f2b-pc-info,
+  .f2b-pc[data-expanded="true"] .f2b-pc-info {
+    transform: translate3d(0, -38px, 0);
+  }
+
+  .f2b-pc-title {
+    font-size: 13.5px;
+  }
+
+  .f2b-pc-meta-row {
+    font-size: 10px;
+  }
+
+  .f2b-pc-actions {
+    left: 10px;
+    right: 10px;
+    bottom: 9px;
+    gap: 5px;
+  }
+
+  .f2b-pc-btn {
+    height: 32px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
+  .f2b-pc-ribbon {
+    top: 2px;
+    left: -4px;
+    width: 102px;
+    height: 102px;
+  }
+
+  .f2b-pc-ribbon::before {
+    height: 22px;
+    transform: rotate(-45deg) translateY(-11px);
+  }
+
+  .f2b-pc-ribbon::after {
+    width: 7px;
+    height: 7px;
+    box-shadow: 95px -95px #7f1d1d;
+  }
+
+  .f2b-pc-ribbon-text {
+    transform: rotate(-45deg) translateY(-11px);
+    font-size: 7.4px;
+  }
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .f2b-pc,
+  .f2b-pc-morph-path,
+  .f2b-pc-morph-clip-path,
+  .f2b-pc-shadow,
+  .f2b-pc-glass,
+  .f2b-pc-local-aura,
+  .f2b-pc-hover-gradient,
+  .f2b-pc-glass-outer-bevel,
+  .f2b-pc-glass-rim,
+  .f2b-pc-glass-inner-caustic,
+  .f2b-pc-rank,
+  .f2b-pc-rank-kicker,
+  .f2b-pc-rank-sub,
+  .f2b-pc-info,
+  .f2b-pc-brand,
+  .f2b-pc-title,
+  .f2b-pc-meta-row,
+  .f2b-pc-circle,
+  .f2b-pc-img-wrap,
+  .f2b-pc-actions,
+  .f2b-pc-btn {
+    transition-duration: 0.01ms !important;
+  }
+
+  .f2b-pc-deal-glow-stroke,
+  .f2b-pc-deal-runner-stroke {
+    animation: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

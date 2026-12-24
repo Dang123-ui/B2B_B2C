@@ -2,7 +2,8 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  output: "standalone", // image Docker gọn: chỉ server.js + phần phụ thuộc cần thiết
+  // Dùng output standalone cho Docker; trên Vercel để mặc định để Edge/CDN tối ưu trực tiếp.
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   outputFileTracingRoot: path.join(__dirname, "../.."),
   transpilePackages: ["@fudii/ui", "@fudii/api-client", "@fudii/auth-client"],
   poweredByHeader: false,
@@ -19,8 +20,9 @@ const config: NextConfig = {
   },
   async rewrites() {
     // `next dev` không qua NGINX: chuyển /api sang backend (mặc định Docker ở cổng 8000).
-    const api = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
-    return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
+    // Trên Vercel review Frontend thuần (chưa khai báo API_INTERNAL_URL) thì bỏ rewrite localhost.
+    const api = process.env.API_INTERNAL_URL ?? (process.env.VERCEL ? "" : "http://localhost:8000");
+    return api ? [{ source: "/api/:path*", destination: `${api}/api/:path*` }] : [];
   },
   async headers() {
     return [

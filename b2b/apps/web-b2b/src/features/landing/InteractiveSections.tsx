@@ -1,16 +1,61 @@
 "use client";
-// Các khối tương tác v17 (`ch10` & `cta12` & `ScrollReveal`):
-// - `Ch10Section`: thẻ AI vs Chuyên gia Sales có hiệu ứng spotlight theo con trỏ chuột (`--mx`, `--my`)
-//   và hiển thị trực tiếp thông tin 2 công ty nhập khẩu thật từ API (`companies`), không bịa số lượng chuyên gia giả.
-// - `Cta12Section`: hộp tư vấn nền navy lưới kỹ thuật, floating labels (`v17-f12`), checkbox PDPA, validate thật.
+// Các khối tương tác chuẩn 100% FOOD2BIZ v39 (`s21`, `cta12`, `ScrollReveal` + Slide-over Drawer BIZZI & Chuyên viên):
+// - `S21Section`: đúng 3 thẻ v39 (`Hỏi BIZZI` mở ngăn kéo BIZZI có typing dots & tìm nhanh,
+//   `Gặp chuyên viên kinh doanh` mở ngăn kéo chọn khu vực Bắc/Trung/Nam + hotline thật,
+//   `Tạo tài khoản nhận báo giá` → `/dang-ky` nơi người dùng chọn 1 trong 11 mô hình để vào Dashboard sau khi duyệt).
+// - `Cta12Section`: hộp liên hệ `#lien-he` với 2 nhà cung cấp thật (luôn hiện kể cả offline),
+//   nút `Trình diễn nhanh · Điền mẫu`, floating labels `f12`, hộp PDF Chính sách PDPA,
+//   checkbox `ck20` có dấu tích xanh, nút gửi ánh kim `v39-sheen`.
 import type { Company } from "@fudii/api-client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { z } from "zod";
-import type { Ch10BlockSchema, Cta12BlockSchema } from "./landing-schema";
+import type { Cta12BlockSchema, S21BlockSchema } from "./landing-schema";
 
-type Ch10Content = z.infer<typeof Ch10BlockSchema>["content"];
+type S21Content = z.infer<typeof S21BlockSchema>["content"];
 type Cta12Content = z.infer<typeof Cta12BlockSchema>["content"];
+
+const FALLBACK_SUPPLIERS = [
+  {
+    code: "PKG",
+    name: "Phát Kiến Gia",
+    hotline: "0344 340 044",
+    website: "https://phatkiengia.com",
+    address: "86/5 Thích Quảng Đức, Phường Đức Nhuận, TP. HCM",
+  },
+  {
+    code: "DT",
+    name: "Đồng Thắng",
+    hotline: "0353 325 353",
+    website: "https://dongthangco.com",
+    address: "438 Nơ Trang Long, Phường Bình Lợi Trung, TP. HCM",
+  },
+];
+
+const REGIONS = [
+  {
+    id: "nam",
+    name: "TP. HCM & Miền Nam",
+    note: "Phụ trách trực tiếp từ kho TP. HCM — giao nhanh nội thành & các tỉnh lân cận.",
+    hotline: "0344 340 044",
+    company: "Phát Kiến Gia",
+  },
+  {
+    id: "trung",
+    name: "Miền Trung & Tây Nguyên",
+    note: "Hỗ trợ chọn danh mục theo mùa du lịch, nhà hàng, khách sạn & cửa hàng đặc sản.",
+    hotline: "0353 325 353",
+    company: "Đồng Thắng",
+  },
+  {
+    id: "bac",
+    name: "Hà Nội & Miền Bắc",
+    note: "Tư vấn danh mục siêu thị mini, đại lý phân phối và hệ thống HORECA phía Bắc.",
+    hotline: "0344 340 044",
+    company: "Phát Kiến Gia · Đồng Thắng",
+  },
+];
 
 export function ScrollReveal({
   children,
@@ -54,199 +99,347 @@ export function ScrollReveal({
   );
 }
 
-function SpotlightCard({
-  children,
-  className,
-  isDark = false,
-}: {
-  children: ReactNode;
-  className: string;
-  isDark?: boolean;
-}) {
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
+function S21Icon({ kind }: { kind: S21Content["cards"][number]["kind"] }) {
+  if (kind === "bizzi") {
+    return (
+      <svg
+        className="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z" />
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+      </svg>
+    );
+  }
+  if (kind === "human") {
+    return (
+      <svg
+        className="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+      </svg>
+    );
+  }
   return (
-    <div onMouseMove={handleMove} className={`v17-o10 ${isDark ? "is-dark" : ""} ${className}`}>
-      {children}
-    </div>
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
   );
 }
 
-/** 10. `ch10` — Tư vấn AI vs Chuyên gia Sales (kết nối dữ liệu thật `companies`) */
-export function Ch10Section({
-  content,
-  companies,
-}: {
-  content: Ch10Content;
-  companies: Company[];
-}) {
+/** 8. `s21` — Đồng hành cùng anh/chị: Hỏi BIZZI · Gặp chuyên viên · Tạo tài khoản nhận báo giá */
+export function S21Section({ content, companies }: { content: S21Content; companies: Company[] }) {
+  const router = useRouter();
+  const [drawer, setDrawer] = useState<"bizzi" | "human" | null>(null);
+  const [bizziInput, setBizziInput] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState(REGIONS[0].id);
+
+  useEffect(() => {
+    const openHuman = () => setDrawer("human");
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(null);
+    };
+    window.addEventListener("f2b:open-human", openHuman);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("f2b:open-human", openHuman);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const handleBizziSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = bizziInput.trim();
+    setDrawer(null);
+    router.push(q ? `/san-pham?q=${encodeURIComponent(q)}` : "/san-pham");
+  };
+
+  const suppliers = companies.length > 0 ? companies : FALLBACK_SUPPLIERS;
+  const activeRegion = REGIONS.find((r) => r.id === selectedRegion) ?? REGIONS[0];
+
   return (
-    <section
-      id="tu-van"
-      data-cms-section="ch10"
-      aria-labelledby="ch10-heading"
-      className="bg-[#FAF8F5] py-16"
-    >
+    <section id="tu-van" data-cms-section="s21" aria-labelledby="s21h" className="bg-white py-11">
       <div className="v17-wrap">
-        <div className="mb-8">
+        <div className="mb-6">
           <span className="v17-eyebrow">{content.eyebrow}</span>
           <h2
-            id="ch10-heading"
-            className="mt-2 text-[clamp(28px,3.2vw,42px)] font-extrabold leading-tight tracking-tight text-[#0B1B33]"
+            id="s21h"
+            className="v39-fd mt-2 text-[clamp(26px,3vw,38px)] font-extrabold leading-tight tracking-[-0.025em] text-[#0E1A33]"
           >
-            {content.titlePrefix}{" "}
-            <em className="v17-serif-em text-[#0A4BD6]">{content.titleAccent}</em>
+            {content.title}
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Left: AI Card */}
-          <SpotlightCard
-            isDark
-            className="flex flex-col gap-3 rounded-[24px] bg-gradient-to-br from-[#0A1F4D] to-[#0E2F78] p-7 text-[#C9D6F2] shadow-lg sm:p-9"
-          >
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-white">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-6 w-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
+        <div className="grid gap-3.5 md:grid-cols-3">
+          {content.cards.map((card) => {
+            if (card.kind === "bizzi") {
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new CustomEvent("f2b:open-bizzi"));
+                    }
+                  }}
+                  className="group flex cursor-pointer flex-col gap-2 rounded-[18px] border border-[#E3E8F2] bg-white p-[22px] text-left text-[#0E1A33] transition hover:-translate-y-0.5 hover:border-[#0A35A6] hover:shadow-md"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"
-                  />
-                </svg>
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#DCE6FB]">
-                <i className="v17-dot-live inline-block" />
-                {content.aiCard.badge}
-              </span>
-            </div>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#EEF3FF] text-[#0A35A6]">
+                    <S21Icon kind="bizzi" />
+                  </span>
+                  <b className="v39-fd mt-1 text-lg font-extrabold">{card.title}</b>
+                  <span className="text-[14.5px] leading-relaxed text-[#4A5672]">
+                    {card.description}
+                  </span>
+                  <em className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold not-italic text-[#0A35A6]">
+                    {card.ctaLabel} →
+                  </em>
+                </button>
+              );
+            }
 
-            <h3 className="relative z-10 mt-2 text-[clamp(24px,2.4vw,32px)] font-bold leading-tight text-white">
-              {content.aiCard.title}
-            </h3>
-            <p className="relative z-10 max-w-md text-sm leading-relaxed text-[#C9D6F2]">
-              {content.aiCard.description}
-            </p>
-
-            <div
-              aria-hidden="true"
-              className="relative z-10 my-2 flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.06] p-4"
-            >
-              {content.aiCard.sampleBubbles.map((b, i) => (
-                <span
-                  key={b.text}
-                  style={{ animationDelay: `${0.2 + i * 0.5}s` }}
-                  className={`v17-o10-bub max-w-[88%] px-3.5 py-2 text-xs leading-relaxed ${
-                    b.kind === "me"
-                      ? "self-end rounded-xl rounded-br-sm bg-white font-semibold text-[#0A1F4D]"
-                      : b.kind === "plan"
-                        ? "self-start rounded-xl rounded-bl-sm bg-[#FDF1E1] font-bold text-[#7A4A06]"
-                        : "self-start rounded-xl rounded-bl-sm bg-white/10 text-[#E6EDFB]"
-                  }`}
+            if (card.kind === "human") {
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => setDrawer("human")}
+                  className="group flex cursor-pointer flex-col gap-2 rounded-[18px] border border-[#E3E8F2] bg-white p-[22px] text-left text-[#0E1A33] transition hover:-translate-y-0.5 hover:border-[#0A35A6] hover:shadow-md"
                 >
-                  {b.text}
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#EEF3FF] text-[#0A35A6]">
+                    <S21Icon kind="human" />
+                  </span>
+                  <b className="v39-fd mt-1 text-lg font-extrabold">{card.title}</b>
+                  <span className="text-[14.5px] leading-relaxed text-[#4A5672]">
+                    {card.description}
+                  </span>
+                  <em className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold not-italic text-[#0A35A6]">
+                    {card.ctaLabel} →
+                  </em>
+                </button>
+              );
+            }
+
+            return (
+              <Link
+                key={card.id}
+                href={card.href}
+                className="group flex flex-col gap-2 rounded-[18px] border border-[#E3E8F2] bg-white p-[22px] text-left text-[#0E1A33] transition hover:-translate-y-0.5 hover:border-[#0A35A6] hover:shadow-md"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#EEF3FF] text-[#0A35A6]">
+                  <S21Icon kind="account" />
                 </span>
-              ))}
-            </div>
-
-            <Link
-              href={content.aiCard.ctaHref}
-              className="relative z-10 mt-auto inline-flex min-h-[44px] items-center gap-2 pt-2 text-sm font-bold text-white hover:underline"
-            >
-              {content.aiCard.ctaLabel} →
-            </Link>
-          </SpotlightCard>
-
-          {/* Right: Human Sales Card backed by real companies */}
-          <SpotlightCard className="flex flex-col gap-3 rounded-[24px] border border-[#DCE4F2] bg-white p-7 text-[#2E3A55] shadow-sm sm:p-9">
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EAF0FD] text-[#0A4BD6]">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-6 w-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2m14-10a4 4 0 11-8 0 4 4 0 018 0zm5 10v-2a4 4 0 00-3-3.87"
-                  />
-                </svg>
-              </span>
-              <span className="inline-flex items-center rounded-full bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#2E3A55]">
-                {content.humanCard.badge}
-              </span>
-            </div>
-
-            <h3 className="relative z-10 mt-2 text-[clamp(24px,2.4vw,32px)] font-bold leading-tight text-[#0B1B33]">
-              {content.humanCard.title}
-            </h3>
-            <p className="relative z-10 max-w-md text-sm leading-relaxed text-[#2E3A55]">
-              {content.humanCard.description}
-            </p>
-
-            {/* 3-Region Bars */}
-            <div className="relative z-10 my-2 grid gap-3 sm:grid-cols-3">
-              {content.humanCard.regions.map((rg) => (
-                <div key={rg.name} className="rounded-xl border border-[#ECE7DE] bg-[#FAF8F5] p-3">
-                  <b className="block text-sm font-bold text-[#0B1B33]">{rg.name}</b>
-                  <span className="my-2 block h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4F2]">
-                    <i
-                      className="block h-full rounded-full bg-[#0A4BD6]"
-                      style={{ width: `${Math.round(rg.ratio * 100)}%` }}
-                    />
-                  </span>
-                  <small className="block text-[11px] leading-snug text-[#5E6B85]">
-                    {rg.detail}
-                  </small>
-                </div>
-              ))}
-            </div>
-
-            {/* Real Importer Direct Badges */}
-            {companies.length > 0 && (
-              <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1">
-                {companies.map((c) => (
-                  <span
-                    key={c.code}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE4F2] bg-[#F4F6F9] px-3 py-1 text-xs font-semibold text-[#0B1B33]"
-                  >
-                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0A35A6] text-[10px] font-extrabold text-white">
-                      {c.code.slice(0, 3)}
-                    </span>
-                    <span>{c.name}</span>
-                    {c.hotline && <span className="font-mono text-[#0A4BD6]">· {c.hotline}</span>}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <Link
-              href={content.humanCard.ctaHref}
-              className="relative z-10 mt-auto inline-flex min-h-[44px] items-center gap-2 pt-2 text-sm font-bold text-[#0A4BD6] hover:underline"
-            >
-              {content.humanCard.ctaLabel} →
-            </Link>
-          </SpotlightCard>
+                <b className="v39-fd mt-1 text-lg font-extrabold">{card.title}</b>
+                <span className="text-[14.5px] leading-relaxed text-[#4A5672]">
+                  {card.description}
+                </span>
+                <em className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold not-italic text-[#0A35A6]">
+                  {card.ctaLabel} →
+                </em>
+              </Link>
+            );
+          })}
         </div>
       </div>
+
+      {/* Slide-Over Drawer for BIZZI or Chuyên viên */}
+      {drawer && (
+        <div className="fixed inset-0 z-[85] flex justify-end">
+          <button
+            type="button"
+            aria-label="Đóng bảng hỗ trợ"
+            onClick={() => setDrawer(null)}
+            className="absolute inset-0 bg-[#0E1A33]/45 backdrop-blur-[2px]"
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={drawer === "bizzi" ? "Trợ lý BIZZI" : "Gặp chuyên viên kinh doanh"}
+            className="relative z-10 flex h-full w-[min(440px,94vw)] flex-col bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#E3E8F2] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF3FF] text-[#0A35A6]">
+                  <S21Icon kind={drawer} />
+                </span>
+                <div>
+                  <b className="v39-fd block text-base font-extrabold text-[#0E1A33]">
+                    {drawer === "bizzi" ? "BIZZI · Trợ lý tìm hàng" : "Chuyên viên kinh doanh"}
+                  </b>
+                  <small className="flex items-center gap-1.5 text-xs font-semibold text-[#1F9D55]">
+                    <span className="h-2 w-2 rounded-full bg-[#1F9D55]" />
+                    {drawer === "bizzi" ? "Sẵn sàng gợi ý danh mục" : "Hỗ trợ trong giờ hành chính"}
+                  </small>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawer(null)}
+                aria-label="Đóng"
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-[#F1F4FA] text-base text-[#0E1A33]"
+              >
+                ✕
+              </button>
+            </div>
+
+            {drawer === "bizzi" ? (
+              <div className="flex flex-1 flex-col overflow-y-auto p-5">
+                <div className="rounded-[4px_18px_18px_18px] bg-[#EEF3FF] p-4 text-sm leading-relaxed text-[#0E1A33]">
+                  Xin chào anh/chị! Nhập tên món ăn, thương hiệu (Tulip, SPAM, Monini, Malee…) hoặc
+                  chọn gợi ý bên dưới để tra cứu nhanh 130 mã thực phẩm trên FOOD2BIZ.
+                  <span className="v39-ty27 mt-2 flex gap-1" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </div>
+
+                <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#8A93A3]">
+                  Hỏi nhanh một chạm
+                </p>
+                <div className="grid gap-2">
+                  {content.bizziQuickPrompts.map((prompt) => (
+                    <Link
+                      key={prompt}
+                      href={`/san-pham?q=${encodeURIComponent(prompt.split(" ").slice(0, 4).join(" "))}`}
+                      onClick={() => setDrawer(null)}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#0A35A6]/25 bg-white px-3.5 py-2.5 text-left text-xs font-bold text-[#0A35A6] transition hover:border-[#0A35A6] hover:bg-[#EEF3FF]"
+                    >
+                      <span>{prompt}</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ))}
+                </div>
+
+                <form onSubmit={handleBizziSubmit} className="mt-auto flex gap-2 pt-5">
+                  <input
+                    type="text"
+                    value={bizziInput}
+                    onChange={(e) => setBizziInput(e.target.value)}
+                    placeholder="Nhập tên sản phẩm hoặc thương hiệu..."
+                    className="h-12 flex-1 rounded-full border border-[#DDE3EE] px-4 text-sm text-[#0E1A33] focus:border-[#0A35A6] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Tìm cùng BIZZI"
+                    className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0A35A6] text-white hover:bg-[#082B8A]"
+                  >
+                    →
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+                <p className="text-sm text-[#4A5672]">
+                  Chọn khu vực kinh doanh của anh/chị để kết nối đúng chuyên viên phụ trách:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {REGIONS.map((rg) => (
+                    <button
+                      key={rg.id}
+                      type="button"
+                      onClick={() => setSelectedRegion(rg.id)}
+                      className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                        selectedRegion === rg.id
+                          ? "border-[#0A35A6] bg-[#0A35A6] text-white"
+                          : "border-[#DCE4F2] bg-white text-[#0E1A33] hover:border-[#0A35A6]"
+                      }`}
+                    >
+                      {rg.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-[#DCE4F2] bg-[#F6F8FC] p-4">
+                  <b className="v39-fd block text-base font-extrabold text-[#0E1A33]">
+                    {activeRegion.name}
+                  </b>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4A5672]">{activeRegion.note}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <a
+                      href={`tel:${activeRegion.hotline.replace(/\s+/g, "")}`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0A35A6] px-4 py-2 text-xs font-bold text-white"
+                    >
+                      Gọi {activeRegion.hotline}
+                    </a>
+                    <a
+                      href={`https://zalo.me/${activeRegion.hotline.replace(/[^\d]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#0068FF] bg-white px-4 py-2 text-xs font-bold text-[#0068FF]"
+                    >
+                      Nhắn Zalo
+                    </a>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 border-t border-[#E3E8F2] pt-4">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#8A93A3]">
+                    Liên hệ trực tiếp nhà cung cấp
+                  </p>
+                  {suppliers.map((c) => (
+                    <div
+                      key={c.code}
+                      className="flex items-center justify-between rounded-xl border border-[#E3E8F2] p-3 text-xs"
+                    >
+                      <div>
+                        <b className="block text-sm text-[#0E1A33]">{c.name}</b>
+                        {c.hotline && <span className="font-mono text-[#0A35A6]">{c.hotline}</span>}
+                      </div>
+                      {c.hotline && (
+                        <a
+                          href={`tel:${c.hotline.replace(/\s+/g, "")}`}
+                          className="rounded-full bg-[#EEF3FF] px-3 py-1.5 font-bold text-[#0A35A6]"
+                        >
+                          Gọi ngay
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <Link
+                  href="/#lien-he"
+                  onClick={() => setDrawer(null)}
+                  className="mt-auto rounded-full bg-[#F7A800] py-3 text-center text-sm font-extrabold text-[#0E1A33]"
+                >
+                  Để lại thông tin để chuyên viên gọi lại →
+                </Link>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
     </section>
   );
 }
 
-/** 14. `cta12` — Form đăng ký tư vấn & liên hệ trực tiếp */
+/** 13. `cta12` — Form liên hệ tư vấn chuẩn 100% FOOD2BIZ v39 */
 export function Cta12Section({
   content,
   companies,
@@ -256,75 +449,77 @@ export function Cta12Section({
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phoneOrNeed, setPhoneOrNeed] = useState("");
-  const [pdpAccepted, setPdpAccepted] = useState(false);
-  const [marketingAccepted, setMarketingAccepted] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [pdpConsent, setPdpConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !phoneOrNeed.trim()) {
-      setError("Vui lòng nhập họ tên và số điện thoại hoặc nhu cầu tư vấn.");
-      return;
-    }
-    if (!pdpAccepted) {
-      setError("Vui lòng đánh dấu đồng ý điều khoản cung cấp thông tin tư vấn.");
-      return;
-    }
+  const suppliers = companies.length > 0 ? companies : FALLBACK_SUPPLIERS;
+
+  const handleQuickFill = () => {
+    setName("Trần Minh An");
+    setEmail("an.minimart@gmail.com");
+    setPhone("0908127127 · cần tư vấn kệ nhập khẩu");
+    setPdpConsent(true);
     setError(null);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      setError("Vui lòng nhập đầy đủ họ tên, email công việc và số điện thoại/nhu cầu.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Email công việc chưa đúng định dạng.");
+      return;
+    }
+    if (!pdpConsent) {
+      setError("Vui lòng đánh dấu đồng ý Chính Sách Bảo Vệ Dữ Liệu Cá Nhân để gửi thông tin.");
+      return;
+    }
     setSubmitted(true);
   };
 
   return (
     <section
-      id="dat-hang"
+      id="lien-he"
       data-cms-section="cta12"
-      aria-labelledby="cta12-heading"
-      className="bg-[#FAF8F5] py-14"
+      aria-labelledby="h-cta"
+      className="bg-white pb-20 pt-10"
     >
       <div className="v17-wrap">
-        <div className="v17-cta12-box grid items-center gap-8 rounded-[28px] p-7 text-[#C9D6F2] sm:p-10 lg:grid-cols-[1fr_440px] lg:gap-12 lg:p-14">
-          <div className="relative z-10">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-[0.12em] text-[#9DBBFF]">
-              {content.eyebrow}
-            </span>
-            <h2
-              id="cta12-heading"
-              className="mt-2.5 text-[clamp(26px,3.2vw,42px)] font-extrabold leading-[1.12] tracking-tight text-white"
-            >
-              {content.titlePrefix}{" "}
-              <em className="v17-serif-em text-[#9DBBFF]">{content.titleAccent}</em>
-            </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#C9D6F2]">
-              {content.subtitle}
-            </p>
+        <div className="v17-cta12-box rounded-[28px] p-6 text-white sm:p-10 lg:p-14">
+          <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
+            {/* Left: Direct Supplier List */}
+            <div>
+              <span className="inline-block text-xs font-extrabold uppercase tracking-[0.12em] text-[#9DBBFF]">
+                {content.eyebrow}
+              </span>
+              <h2
+                id="h-cta"
+                className="v39-fd mt-2 text-[clamp(28px,3.2vw,44px)] font-extrabold leading-[1.12] tracking-[-0.025em] text-white"
+              >
+                {content.titlePrefix}{" "}
+                <em className="not-italic text-[#F7A800]">{content.titleAccent}</em>
+              </h2>
+              <p className="mt-3 max-w-[46ch] text-sm text-[#C9D6F2]">{content.subtitle}</p>
 
-            <ul className="mt-6 space-y-2">
-              {companies.map((c) => {
-                const phoneDigits = c.hotline?.replace(/[^\d]/g, "") ?? "";
-                return (
+              <ul className="mt-5 flex flex-col gap-2">
+                {suppliers.map((c) => (
                   <li
                     key={c.code}
-                    className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[#9DBBFF]/20 py-3 text-sm"
+                    className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-[#9DBBFF]/20 py-3 text-[14.5px]"
                   >
-                    <b className="min-w-[160px] flex-1 text-white">{c.name}</b>
+                    <b className="min-w-[160px] flex-1 font-bold text-white">{c.name}</b>
                     {c.hotline && (
                       <a
-                        href={`tel:${phoneDigits}`}
-                        className="font-mono font-semibold text-[#C9D6F2] underline decoration-[#9DBBFF]/40 underline-offset-4 hover:text-white"
+                        href={`tel:${c.hotline.replace(/\s+/g, "")}`}
+                        className="border-b border-[#9DBBFF]/35 font-mono text-[#C9D6F2] transition hover:border-white hover:text-white"
                       >
                         {c.hotline}
-                      </a>
-                    )}
-                    {phoneDigits && (
-                      <a
-                        href={`https://zalo.me/${phoneDigits}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-[#7FB0FF] underline decoration-[#7FB0FF]/40 underline-offset-4 hover:text-white"
-                      >
-                        Zalo
                       </a>
                     )}
                     {c.website && (
@@ -332,100 +527,156 @@ export function Cta12Section({
                         href={c.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#FFC43D] underline decoration-[#FFC43D]/40 underline-offset-4 hover:text-white"
+                        className="border-b border-[#9DBBFF]/35 text-[#C9D6F2] transition hover:border-white hover:text-white"
                       >
                         {c.website.replace(/^https?:\/\//, "")}
                       </a>
                     )}
                   </li>
-                );
-              })}
-            </ul>
-          </div>
+                ))}
+              </ul>
+            </div>
 
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="relative z-10 flex flex-col gap-3 rounded-2xl border border-[#9DBBFF]/20 bg-white/[0.07] p-6 backdrop-blur-md"
-          >
-            <label className="v17-f12">
-              <input
-                name="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                autoComplete="name"
-                placeholder=" "
-              />
-              <span>{content.nameLabel}</span>
-            </label>
-
-            <label className="v17-f12">
-              <input
-                name="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                placeholder=" "
-              />
-              <span>{content.emailLabel}</span>
-            </label>
-
-            <label className="v17-f12">
-              <input
-                name="phone"
-                value={phoneOrNeed}
-                onChange={(e) => setPhoneOrNeed(e.target.value)}
-                required
-                placeholder=" "
-              />
-              <span>{content.phoneLabel}</span>
-            </label>
-
-            <label className="mt-1 flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#DCE6F5]">
-              <input
-                type="checkbox"
-                checked={pdpAccepted}
-                onChange={(e) => setPdpAccepted(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#22C55E]"
-              />
-              <span>{content.pdpConsentText}</span>
-            </label>
-
-            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#DCE6F5]">
-              <input
-                type="checkbox"
-                checked={marketingAccepted}
-                onChange={(e) => setMarketingAccepted(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#22C55E]"
-              />
-              <span>{content.marketingConsentText}</span>
-            </label>
-
-            {error && (
-              <p role="alert" className="text-xs font-semibold text-[#FECDCA]">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white text-sm font-extrabold text-[#0A1F4D] shadow-md transition hover:bg-[#FFC43D]"
+            {/* Right: Floating-label Form with Quick Fill */}
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="flex flex-col gap-3 rounded-2xl border border-[#9DBBFF]/20 bg-white/[0.06] p-5 backdrop-blur-md sm:p-6"
             >
-              {content.submitLabel} →
-            </button>
-
-            {submitted && (
-              <div
-                role="status"
-                className="v17-cta12-ok rounded-xl border border-[#86EFAC]/40 bg-[#22C55E]/15 p-3.5 text-xs leading-relaxed text-[#DCFCE7]"
-              >
-                <p className="font-bold">{content.successTitle}</p>
-                <p className="mt-1">{content.successDetail}</p>
+              <div className="flex items-center justify-between gap-2 text-xs text-[#C9D6F2]">
+                <span>Trình diễn nhanh</span>
+                <button
+                  type="button"
+                  onClick={handleQuickFill}
+                  className="cursor-pointer rounded-full border border-white/25 bg-white/10 px-3 py-1 font-bold text-white transition hover:bg-white/20"
+                >
+                  Điền mẫu
+                </button>
               </div>
-            )}
-          </form>
+
+              <label className="v17-f12">
+                <input
+                  name="n"
+                  required
+                  autoComplete="name"
+                  placeholder=" "
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                <span>{content.nameLabel}</span>
+              </label>
+
+              <label className="v17-f12">
+                <input
+                  name="em"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder=" "
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <span>{content.emailLabel}</span>
+              </label>
+
+              <label className="v17-f12">
+                <input
+                  name="ph"
+                  required
+                  placeholder=" "
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+                <span>{content.phoneLabel}</span>
+              </label>
+
+              <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#F7A800]/20 font-mono text-[11px] font-extrabold text-[#F7A800]">
+                  PDF
+                </span>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-white">{content.pdpTitle}</b>
+                  <small className="text-[#C9D6F2]">{content.pdpSubtitle}</small>
+                </div>
+                <Link
+                  href="/lien-he"
+                  className="shrink-0 rounded-lg border border-white/25 px-2.5 py-1 font-bold text-white hover:bg-white/10"
+                >
+                  Xem
+                </Link>
+              </div>
+
+              <label className="relative flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#E6EDFB]">
+                <input
+                  type="checkbox"
+                  checked={pdpConsent}
+                  onChange={(e) => setPdpConsent(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border border-white/70 transition peer-checked:border-[#22C55E] peer-checked:bg-[#22C55E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#7FB0FF]">
+                  <svg
+                    className={`h-3.5 w-3.5 text-white transition ${pdpConsent ? "opacity-100" : "opacity-0"}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </span>
+                <span>{content.pdpConsentText}</span>
+              </label>
+
+              <label className="relative flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#C9D6F2]">
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(e) => setMarketingConsent(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border border-white/55 transition peer-checked:border-[#22C55E] peer-checked:bg-[#22C55E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#7FB0FF]">
+                  <svg
+                    className={`h-3.5 w-3.5 text-white transition ${marketingConsent ? "opacity-100" : "opacity-0"}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </span>
+                <span>{content.marketingConsentText}</span>
+              </label>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-red-500/20 px-3 py-2 text-xs font-semibold text-red-100"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="v39-sheen mt-1 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold text-[#0A1F4D] transition hover:bg-[#F7A800] hover:text-[#0E1A33]"
+              >
+                {content.submitLabel} →
+              </button>
+
+              {submitted && (
+                <div
+                  role="status"
+                  className="v17-cta12-ok rounded-xl border border-emerald-400/40 bg-emerald-500/15 p-3.5 text-xs text-emerald-50"
+                >
+                  <b className="block text-sm text-white">{content.successTitle}</b>
+                  <p className="mt-1 leading-relaxed">{content.successDescription}</p>
+                </div>
+              )}
+            </form>
+          </div>
         </div>
       </div>
     </section>

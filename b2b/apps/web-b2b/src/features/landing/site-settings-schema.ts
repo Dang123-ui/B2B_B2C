@@ -1,4 +1,5 @@
-// Schema CMS-Ready cho Website Settings tập trung (Header, Footer, Mega-Menu, Branding, SEO, Floating Contact Widget).
+// Schema CMS-Ready cho Website Settings tập trung (Header v39, Footer v39, Mega-Menu,
+// Branding, SEO, Floating Contact Widget Phone/Zalo & điểm vào Dashboard 11 mô hình).
 // - Không nhúng raw HTML/JS từ CMS.
 // - Validate URL an toàn (chặn javascript:, data:, vbscript:).
 // - Giữ nguyên điểm vào đăng nhập (/dang-nhap), đăng ký (/dang-ky), tài khoản (/tai-khoan).
@@ -52,7 +53,7 @@ export const MegaSolutionItemSchema = z.object({
   label: z.string().min(1),
   summary: z.string().min(1),
   href: safeHrefSchema,
-  group: z.enum(["retail", "horeca"]),
+  group: z.enum(["retail", "horeca", "partner"]),
   imageUrl: safeImageUrlSchema,
   enabled: z.boolean().default(true),
   order: z.number().int().nonnegative().default(0),
@@ -63,7 +64,6 @@ export const ContactChannelSchema = z.object({
   type: z.enum(["phone", "zalo"]),
   label: z.string().min(1).max(80),
   subtitle: z.string().max(120).optional(),
-  /** Với phone: số điện thoại (vd. "0344 340 044"). Với zalo: số điện thoại hoặc link https://zalo.me/... */
   value: z
     .string()
     .min(3)
@@ -84,16 +84,28 @@ export const ContactWidgetConfigSchema = z.object({
   enabled: z.boolean().default(true),
   position: z.enum(["bottom-right", "bottom-left"]).default("bottom-right"),
   buttonLabel: z.string().min(1).max(40).default("Liên hệ"),
-  panelTitle: z.string().min(1).max(80).default("Liên hệ nhanh"),
+  panelTitle: z.string().min(1).max(80).default("Hotline hỗ trợ"),
   panelSubtitle: z
     .string()
     .max(160)
-    .default("Chọn gọi điện trực tiếp hoặc mở Zalo để trao đổi cùng chuyên viên."),
+    .default("1 đầu mối liên hệ duy nhất (gọi điện hoặc nhắn Zalo)."),
   channels: z.array(ContactChannelSchema),
 });
 
+export const AiWidgetConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  name: z.string().min(1).max(40).default("BIZZI AI"),
+  tagline: z.string().min(1).max(120).default("Trợ lý tìm nguồn hàng & quy cách B2B"),
+  placeholder: z
+    .string()
+    .min(1)
+    .max(160)
+    .default("Hỏi BIZZI: thịt hộp, dầu ô-liu, nước ép, quy cách thùng…"),
+  quickPrompts: z.array(z.string().min(1).max(160)).max(6),
+});
+
 export const SiteSettingsSchema = z.object({
-  schemaVersion: z.string().default("site-settings-1.1"),
+  schemaVersion: z.string().default("site-settings-2.1"),
   branding: z.object({
     siteName: z.string().min(1).max(60),
     logoMark: z.string().min(1).max(8),
@@ -130,12 +142,25 @@ export const SiteSettingsSchema = z.object({
     legalNotice: z.string().min(1),
   }),
   contactWidget: ContactWidgetConfigSchema,
+  aiWidget: AiWidgetConfigSchema.default({
+    enabled: true,
+    name: "BIZZI AI",
+    tagline: "Trợ lý tìm nguồn hàng & quy cách B2B",
+    placeholder: "Hỏi BIZZI: thịt hộp, dầu ô-liu, nước ép, quy cách thùng…",
+    quickPrompts: [
+      "Tìm mã thịt hộp & đồ hộp bán chạy cho siêu thị mini",
+      "Gợi ý danh mục dầu ô-liu & gia vị cho nhà hàng Âu",
+      "Nước ép & nguyên liệu pha chế cho quán café",
+      "Cách chọn sản phẩm chính ngạch có đủ hồ sơ công bố",
+    ],
+  }),
 });
 
 export type SiteSettingsConfig = z.infer<typeof SiteSettingsSchema>;
 export type MegaSolutionItem = z.infer<typeof MegaSolutionItemSchema>;
 export type ContactChannel = z.infer<typeof ContactChannelSchema>;
 export type ContactWidgetConfig = z.infer<typeof ContactWidgetConfigSchema>;
+export type AiWidgetConfig = z.infer<typeof AiWidgetConfigSchema>;
 
 /** Chuẩn hóa href điều hướng an toàn cho kênh Phone (`tel:...`) và Zalo (`https://zalo.me/...`). */
 export function resolveContactHref(channel: Pick<ContactChannel, "type" | "value">): string {
@@ -152,17 +177,17 @@ export function resolveContactHref(channel: Pick<ContactChannel, "type" | "value
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
-  schemaVersion: "site-settings-1.1",
+  schemaVersion: "site-settings-2.0",
   branding: {
     siteName: SITE_NAME,
     logoMark: "F2B",
-    logoUrl: "/images/v17/logo-food2biz.webp",
-    footerLogoUrl: "/images/v17/logo-food2biz-w.webp",
-    tagline: "THỰC PHẨM NHẬP KHẨU B2B",
+    logoUrl: "/images/v39/img/logo-food2biz.webp",
+    footerLogoUrl: "/images/v39/img/logo-food2biz-w.webp",
+    tagline: "SÀN B2B THỰC PHẨM",
     faviconPath: "/favicon.ico",
   },
   seo: {
-    defaultTitle: `${SITE_NAME} — Thực phẩm nhập khẩu chính ngạch cho kinh doanh F&B`,
+    defaultTitle: `${SITE_NAME} — Sàn B2B thực phẩm cho cửa hàng, quán ăn, nhà hàng, khách sạn, đại lý`,
     defaultDescription: SITE_DESCRIPTION,
   },
   header: {
@@ -170,11 +195,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
     searchSuggestions: ["Tulip", "Monini", "Malee", "Biondi", "Jif"],
     accountLabel: "Tài khoản",
     loginHref: "/dang-nhap",
-    registerLabel: "Đăng ký đối tác",
+    registerLabel: "Đăng ký",
     registerHref: "/dang-ky",
     accountHref: "/tai-khoan",
-    primaryCtaLabel: "Nhận tư vấn",
-    primaryCtaHref: "/#dat-hang",
+    primaryCtaLabel: "Báo giá",
+    primaryCtaHref: "/bao-gia",
     megaSolutions: [
       {
         code: "tap-hoa",
@@ -182,63 +207,57 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
         summary: "Vốn gọn · dễ bán · đủ hóa đơn VAT",
         href: "/giai-phap/tap-hoa",
         group: "retail",
-        imageUrl:
-          "https://images.unsplash.com/photo-1759860002165-f059bfcee759?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/taphoa-hero.jpg",
         enabled: true,
         order: 0,
       },
       {
         code: "sieu-thi-mini",
         label: "Siêu thị mini",
-        summary: "Mã quay vòng ổn định · chuẩn dữ liệu POS",
+        summary: "Danh mục và kệ hàng cho cửa hàng tiện lợi",
         href: "/giai-phap/sieu-thi-mini",
         group: "retail",
-        imageUrl:
-          "https://images.unsplash.com/photo-1760776140488-32fcfab4066a?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-stm.jpg",
         enabled: true,
         order: 1,
       },
       {
         code: "me-be",
-        label: "Mẹ & Bé",
+        label: "Mẹ thông thái",
         summary: "Dầu ô liu, nước ép, bơ đậu phộng cho gia đình",
         href: "/giai-phap/me-be",
         group: "retail",
-        imageUrl:
-          "https://images.unsplash.com/photo-1753354868403-bb9e04e74668?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-mebe.jpg",
         enabled: true,
         order: 2,
       },
       {
         code: "nhap-khau",
-        label: "Cửa hàng nhập khẩu",
+        label: "Siêu thị tư nhân & Cửa hàng nhập khẩu",
         summary: "Hàng Âu – Mỹ · quà biếu · đủ hồ sơ công bố",
         href: "/giai-phap/nhap-khau",
         group: "retail",
-        imageUrl:
-          "https://images.unsplash.com/photo-1545601445-4d6a0a0565f0?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-nk.jpg",
         enabled: true,
         order: 3,
       },
       {
         code: "nha-hang",
         label: "Nhà hàng · Quán ăn",
-        summary: "Quy cách lớn · tính giá vốn từng món",
+        summary: "Quy cách lớn · định lượng từng món",
         href: "/giai-phap/nha-hang",
         group: "horeca",
-        imageUrl:
-          "https://images.unsplash.com/photo-1785068540682-6917367db28e?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/horeca.jpg",
         enabled: true,
         order: 4,
       },
       {
         code: "cafe",
         label: "Quán café · Trà",
-        summary: "Nguyên liệu pha chế · định lượng từng ly",
+        summary: "Nguyên liệu pha chế · món theo mùa",
         href: "/giai-phap/cafe",
         group: "horeca",
-        imageUrl:
-          "https://images.unsplash.com/photo-1595475038705-1af15f928681?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-cafe.jpg",
         enabled: true,
         order: 5,
       },
@@ -248,189 +267,212 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
         summary: "Nguyên liệu buffet · truy xuất nguồn gốc",
         href: "/giai-phap/khach-san",
         group: "horeca",
-        imageUrl:
-          "https://images.unsplash.com/photo-1722477936580-84aa10762b0b?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-ks.jpg",
         enabled: true,
         order: 6,
       },
       {
         code: "bep-an",
         label: "Bếp ăn công nghiệp",
-        summary: "Định lượng theo suất · cung ứng định kỳ",
+        summary: "Định lượng theo suất · nhập theo tuần",
         href: "/giai-phap/bep-an",
         group: "horeca",
-        imageUrl:
-          "https://images.unsplash.com/photo-1790156590687-67df79df68fa?w=720&q=72&auto=format&fit=crop",
+        imageUrl: "/images/v39/img24/hero-bep.jpg",
         enabled: true,
         order: 7,
       },
       {
         code: "dai-ly",
         label: "Đại lý · Nhà phân phối",
-        summary: "Độ phủ điểm bán · hỗ trợ chứng từ",
+        summary: "Nhập theo sell-out · độ phủ điểm bán",
         href: "/giai-phap/dai-ly",
-        group: "horeca",
-        imageUrl:
-          "https://images.unsplash.com/photo-1553413077-190dd305871c?w=720&q=72&auto=format&fit=crop",
+        group: "partner",
+        imageUrl: "/images/v39/img24/hero-dl.jpg",
         enabled: true,
         order: 8,
       },
+      {
+        code: "chuyen-gia-khu-vuc",
+        label: "Chuyên gia Phát triển Khu vực",
+        summary: "Phát triển điểm bán khu vực · Đồng hành cùng FOOD2BIZ",
+        href: "/dang-ky?loai=chuyen-gia-khu-vuc",
+        group: "partner",
+        imageUrl: "/images/v39/img24/hero-cg.jpg",
+        enabled: true,
+        order: 9,
+      },
+      {
+        code: "nha-may",
+        label: "Nhà máy · Nhãn hàng",
+        summary: "Đưa sản phẩm lên FOOD2BIZ · mở rộng kênh phân phối",
+        href: "/dang-ky?loai=nha-may",
+        group: "partner",
+        imageUrl: "/images/v39/img24/hero-nm.jpg",
+        enabled: true,
+        order: 10,
+      },
     ],
     mobileNavLinks: [
-      { id: "m-prod", label: "Sản phẩm nhập khẩu", href: "/san-pham", enabled: true, order: 0 },
-      { id: "m-cat", label: "13 Ngành hàng", href: "/danh-muc", enabled: true, order: 1 },
-      { id: "m-sol", label: "Giải pháp theo mô hình", href: "/giai-phap", enabled: true, order: 2 },
+      { id: "m-sp", label: "Sản phẩm (130 mã)", href: "/san-pham", enabled: true, order: 0 },
+      { id: "m-dm", label: "13 Ngành hàng", href: "/danh-muc", enabled: true, order: 1 },
+      { id: "m-gp", label: "Giải pháp theo ngành", href: "/giai-phap", enabled: true, order: 2 },
       {
-        id: "m-ecat",
+        id: "m-ec",
         label: "eCatalogue theo mô hình",
         href: "/ecatalogue",
         enabled: true,
         order: 3,
       },
+      { id: "m-ct", label: "Công thức tham khảo", href: "/cong-thuc", enabled: true, order: 4 },
       {
-        id: "m-rec",
-        label: "Công thức chuẩn định lượng",
-        href: "/cong-thuc",
+        id: "m-gat",
+        label: "Góc Ẩm Thực & Bản tin",
+        href: "/goc-am-thuc",
         enabled: true,
-        order: 4,
+        order: 5,
       },
-      { id: "m-art", label: "Góc Ẩm Thực", href: "/goc-am-thuc", enabled: true, order: 5 },
       {
-        id: "m-contact",
-        label: "Liên hệ 2 nhà nhập khẩu",
-        href: "/lien-he",
+        id: "m-tk",
+        label: "Tài khoản",
+        href: "/tai-khoan",
         enabled: true,
         order: 6,
       },
-      { id: "m-login", label: "Đăng nhập đối tác", href: "/dang-nhap", enabled: true, order: 7 },
-      { id: "m-reg", label: "Đăng ký tài khoản B2B", href: "/dang-ky", enabled: true, order: 8 },
+      { id: "m-lh", label: "Liên hệ tư vấn", href: "/lien-he", enabled: true, order: 7 },
     ],
   },
   footer: {
     summaryPrefix:
-      "Nền tảng thông tin thực phẩm nhập khẩu chính ngạch dành cho điểm bán lẻ, bếp chuyên nghiệp và đối tác phân phối từ",
-    partnerCardTitle: "Hợp tác phân phối · Chuyên gia Phát triển Khu vực",
-    partnerCardBody:
-      "Thông tin hợp tác đại lý, nhà phân phối và nhà máy cung ứng thực phẩm nhập khẩu.",
-    partnerCardCtaLabel: "Xem chương trình hợp tác",
-    partnerCardCtaHref: "/lien-he",
+      "Sàn B2B thực phẩm cho cửa hàng, quán ăn, nhà hàng, khách sạn và đại lý. Nhà cung cấp đầu tiên:",
+    partnerCardTitle: "Trở thành đối tác phân phối · Chuyên gia Phát triển Khu vực",
+    partnerCardBody: "Chính sách đại lý, Chuyên gia Phát triển Khu vực và bộ công cụ bán hàng.",
+    partnerCardCtaLabel: "Xem chương trình đối tác",
+    partnerCardCtaHref: "/dang-ky",
     catalogLinks: [
-      { id: "f-prod", label: "Danh mục sản phẩm", href: "/san-pham", enabled: true, order: 0 },
-      { id: "f-cat", label: "13 Ngành hàng nhập khẩu", href: "/danh-muc", enabled: true, order: 1 },
+      { id: "f-sp", label: "Danh mục sản phẩm", href: "/san-pham", enabled: true, order: 0 },
       {
-        id: "f-ecat",
-        label: "eCatalogue theo mô hình",
-        href: "/ecatalogue",
+        id: "f-rank",
+        label: "Xếp hạng theo dữ liệu nhập hàng",
+        href: "/san-pham",
+        enabled: true,
+        order: 1,
+      },
+      {
+        id: "f-mgh",
+        label: "Mở gian hàng trên FOOD2BIZ",
+        href: "/#lien-he",
         enabled: true,
         order: 2,
       },
       {
-        id: "f-rec",
-        label: "Công thức chuẩn định lượng",
-        href: "/cong-thuc",
+        id: "f-ec",
+        label: "eCatalogue theo mô hình",
+        href: "/ecatalogue",
         enabled: true,
         order: 3,
       },
-      { id: "f-art", label: "Góc Ẩm Thực", href: "/goc-am-thuc", enabled: true, order: 4 },
       {
-        id: "f-contact",
-        label: "Thông tin liên hệ & hỗ trợ",
-        href: "/lien-he",
+        id: "f-ct",
+        label: "Công thức tham khảo",
+        href: "/cong-thuc",
         enabled: true,
-        order: 5,
+        order: 4,
       },
+      { id: "f-bg", label: "Yêu cầu báo giá", href: "/#lien-he", enabled: true, order: 5 },
+      { id: "f-lh", label: "Chính sách & liên hệ B2B", href: "/lien-he", enabled: true, order: 6 },
     ],
     solutionLinks: [
       {
-        id: "fs-th",
+        id: "s-th",
         label: "Cửa hàng tạp hóa",
         href: "/giai-phap/tap-hoa",
         enabled: true,
         order: 0,
       },
       {
-        id: "fs-mm",
-        label: "Siêu thị mini",
-        href: "/giai-phap/sieu-thi-mini",
+        id: "s-dl",
+        label: "Đại lý · Nhà phân phối",
+        href: "/giai-phap/dai-ly",
         enabled: true,
         order: 1,
       },
       {
-        id: "fs-nk",
-        label: "Cửa hàng nhập khẩu",
+        id: "s-nk",
+        label: "Siêu thị tư nhân & Nhập khẩu",
         href: "/giai-phap/nhap-khau",
         enabled: true,
         order: 2,
       },
-      { id: "fs-mb", label: "Shop Mẹ & Bé", href: "/giai-phap/me-be", enabled: true, order: 3 },
       {
-        id: "fs-nh",
+        id: "s-stm",
+        label: "Siêu thị mini",
+        href: "/giai-phap/sieu-thi-mini",
+        enabled: true,
+        order: 3,
+      },
+      { id: "s-mb", label: "Mẹ thông thái", href: "/giai-phap/me-be", enabled: true, order: 4 },
+      {
+        id: "s-nh",
         label: "Nhà hàng · Quán ăn",
         href: "/giai-phap/nha-hang",
         enabled: true,
-        order: 4,
+        order: 5,
       },
-      { id: "fs-cf", label: "Quán café · Trà", href: "/giai-phap/cafe", enabled: true, order: 5 },
       {
-        id: "fs-ks",
+        id: "s-ks",
         label: "Khách sạn · Resort",
         href: "/giai-phap/khach-san",
         enabled: true,
         order: 6,
       },
+      { id: "s-cf", label: "Quán café · Trà", href: "/giai-phap/cafe", enabled: true, order: 7 },
       {
-        id: "fs-dl",
-        label: "Đại lý · Nhà phân phối",
-        href: "/giai-phap/dai-ly",
+        id: "s-ba",
+        label: "Bếp ăn công nghiệp",
+        href: "/giai-phap/bep-an",
         enabled: true,
-        order: 7,
+        order: 8,
       },
     ],
-    legalNotice: "Thông tin sản phẩm nhập khẩu chính ngạch — không công khai giá bán trực tuyến.",
+    legalNotice: "Thông tin công khai theo quy định — chính sách riêng hiện trong tài khoản B2B.",
   },
   contactWidget: {
     enabled: true,
     position: "bottom-right",
     buttonLabel: "Liên hệ",
-    panelTitle: "Liên hệ nhanh",
-    panelSubtitle: "Gọi điện hoặc mở Zalo trực tiếp với đội ngũ nhập khẩu chính ngạch.",
+    panelTitle: "Liên hệ Đồng Thắng",
+    panelSubtitle: "Hotline & Zalo: 0353 325 353",
     channels: [
       {
-        id: "phone-pkg",
+        id: "dt-phone",
         type: "phone",
-        label: "Gọi Phát Kiến Gia",
-        subtitle: "0344 340 044 · Hotline giờ làm việc",
-        value: "0344340044",
+        label: "Gọi Đồng Thắng",
+        subtitle: "0353 325 353 · Tư vấn & báo giá",
+        value: "0353 325 353",
         enabled: true,
         order: 0,
       },
       {
-        id: "zalo-pkg",
+        id: "dt-zalo",
         type: "zalo",
-        label: "Nhắn Zalo Phát Kiến Gia",
-        subtitle: "Mở Zalo 0344 340 044",
-        value: "https://zalo.me/0344340044",
+        label: "Zalo Đồng Thắng",
+        subtitle: "Nhắn Zalo 0353 325 353",
+        value: "0353 325 353",
         enabled: true,
         order: 1,
       },
-      {
-        id: "phone-dt",
-        type: "phone",
-        label: "Gọi Đồng Thắng",
-        subtitle: "0353 325 353 · Hotline giờ làm việc",
-        value: "0353325353",
-        enabled: true,
-        order: 2,
-      },
-      {
-        id: "zalo-dt",
-        type: "zalo",
-        label: "Nhắn Zalo Đồng Thắng",
-        subtitle: "Mở Zalo 0353 325 353",
-        value: "https://zalo.me/0353325353",
-        enabled: true,
-        order: 3,
-      },
+    ],
+  },
+  aiWidget: {
+    enabled: true,
+    name: "BIZZI AI",
+    tagline: "Trợ lý tìm nguồn hàng & quy cách B2B",
+    placeholder: "Hỏi BIZZI: thịt hộp, dầu ô-liu, nước ép, quy cách thùng…",
+    quickPrompts: [
+      "Tìm mã thịt hộp & đồ hộp bán chạy cho siêu thị mini",
+      "Gợi ý danh mục dầu ô-liu & gia vị cho nhà hàng Âu",
+      "Nước ép & nguyên liệu pha chế cho quán café",
+      "Cách chọn sản phẩm chính ngạch có đủ hồ sơ công bố",
     ],
   },
 };

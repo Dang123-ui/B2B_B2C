@@ -39,9 +39,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     queryPublicProducts(
       { q, brand, origin, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
       "critical",
-    ),
-    getPublicCategories(),
-    getPublicBrands(),
+    ).catch(() => ({ items: [], total: 0 })),
+    getPublicCategories().catch(() => []),
+    getPublicBrands().catch(() => []),
   ]);
   const pages = Math.ceil(result.total / PAGE_SIZE);
   const buildHref = (p: number) => {

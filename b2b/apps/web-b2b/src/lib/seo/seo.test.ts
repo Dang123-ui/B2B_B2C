@@ -10,6 +10,7 @@ import { pageMetadata } from "./metadata";
 import {
   articleLd,
   breadcrumbLd,
+  faqPageLd,
   organizationLd,
   productLd,
   productListLd,
@@ -56,6 +57,12 @@ describe("SEO metadata & structured data", () => {
       productListLd("Sản phẩm", FIXTURE_PRODUCTS),
       recipeLd(FIXTURE_RECIPE_DETAIL),
       articleLd(FIXTURE_ARTICLE_DETAIL),
+      faqPageLd([
+        {
+          question: "FOOD2BIZ là gì?",
+          answer: "FOOD2BIZ là sàn B2B thực phẩm kết nối nhiều nhà cung cấp chính ngạch.",
+        },
+      ]),
     ];
     for (const ld of payloads) {
       const json = JSON.stringify(ld);

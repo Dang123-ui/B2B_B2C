@@ -16,7 +16,7 @@ const PATH: Record<IndexEntry["type"], string> = {
 
 /** Sitemap từ dữ liệu thật: chỉ trang đã xuất bản và không đánh dấu noindex. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = await getPublicIndexEntries();
+  const entries = await getPublicIndexEntries().catch(() => []);
   const sections = ["", ...Object.values(PATH), "/lien-he"].map((p) => ({
     url: `${SITE_URL}${p || "/"}`,
   }));

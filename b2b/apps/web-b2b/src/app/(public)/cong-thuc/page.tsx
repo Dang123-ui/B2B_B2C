@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function RecipesPage() {
-  const recipes = await getPublicRecipes();
+  const recipes = await getPublicRecipes().catch(() => []);
   return (
     <>
       <Breadcrumbs items={[{ name: "Công thức", path: "/cong-thuc" }]} />

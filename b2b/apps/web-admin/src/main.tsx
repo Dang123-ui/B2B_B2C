@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { AccountsPage } from "./routes/AccountsPage";
+import { CmsStudioPage } from "./routes/CmsStudioPage";
 import { IntegrationsPage } from "./routes/IntegrationsPage";
 import { LoginPage } from "./routes/LoginPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: "tai-khoan", element: <AccountsPage /> },
       { path: "san-pham", element: <ProductsPage /> },
       { path: "tich-hop", element: <IntegrationsPage /> },
+      { path: "cms", element: <CmsStudioPage /> },
       { path: "website-seo", element: <WebsiteSeoPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],

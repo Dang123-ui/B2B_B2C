@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function EcataloguesPage() {
-  const items = await getPublicEcatalogues();
+  const items = await getPublicEcatalogues().catch(() => []);
   return (
     <>
       <Breadcrumbs items={[{ name: "eCatalogue", path: "/ecatalogue" }]} />

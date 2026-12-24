@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 /** /llms.txt (đề xuất llmstxt.org): tóm tắt website cho AI agent. Không phải yếu tố xếp hạng. */
 export async function GET() {
   const [solutions, categories, recipes, companies] = await Promise.all([
-    getPublicSolutions(),
-    getPublicCategories(),
-    getPublicRecipes(),
-    getPublicCompanies(),
+    getPublicSolutions().catch(() => []),
+    getPublicCategories().catch(() => []),
+    getPublicRecipes().catch(() => []),
+    getPublicCompanies().catch(() => []),
   ]);
   const link = (title: string, path: string, note?: string | null) =>
     `- [${title}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
@@ -23,7 +23,7 @@ export async function GET() {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "Mua hàng trên website bán hàng chính thức của đơn vị phân phối khi có liên kết. FUDII hiện không công bố giá sỉ hoặc đồng bộ đơn hàng.",
+    `Mua hàng trên website bán hàng chính thức của đơn vị phân phối khi có liên kết. ${SITE_NAME} hiện không công bố giá bán công khai hoặc đồng bộ đơn hàng.`,
     "",
     "## Giải pháp theo mô hình kinh doanh",
     ...solutions.map((s) => link(s.name, `/giai-phap/${s.segment}`, s.tagline)),

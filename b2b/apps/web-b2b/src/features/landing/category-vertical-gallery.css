@@ -1,0 +1,554 @@
+/* FOOD2BIZ — 13-Category CMS Vertical Gallery (Full-Width Editorial, Sharp Corners, 3 Cards/Viewport) */
+
+.f2b-vg-section {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  color: #0e1a33;
+  isolation: isolate;
+}
+
+/* Sticky runway on desktop/tablet — height set inline from item count (zero scroll hijacking) */
+.f2b-vg-sticky {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  min-height: 640px;
+  max-height: 980px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.f2b-vg-section.is-static .f2b-vg-sticky {
+  position: relative;
+  top: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 56px 0;
+  overflow: visible;
+}
+
+.f2b-vg-inner {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 2.4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 10px;
+}
+
+/* Compact Editorial Header Row */
+.f2b-vg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-shrink: 0;
+}
+
+.f2b-vg-heading {
+  margin: 2px 0 0;
+  max-width: 760px;
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #0e1a33;
+}
+
+.f2b-vg-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.f2b-vg-viewall {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(10, 53, 166, 0.24);
+  background: #ffffff;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0a35a6;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+  white-space: nowrap;
+}
+
+.f2b-vg-viewall:hover {
+  background: #0a35a6;
+  border-color: #0a35a6;
+  color: #ffffff;
+}
+
+/* Clean Minimal Top Category Strip (replaces bulky left sidebar — single compact horizontal index) */
+.f2b-vg-cat-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.f2b-vg-cat-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.f2b-vg-cat-tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(14, 26, 51, 0.12);
+  background: #ffffff;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #46536b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.f2b-vg-cat-tab:hover {
+  border-color: rgba(10, 53, 166, 0.45);
+  color: #0e1a33;
+}
+
+.f2b-vg-cat-tab.is-active {
+  background: #0e1a33;
+  border-color: #0e1a33;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.f2b-vg-cat-tab-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+/* ── Full-Width Pure White Vertical Gallery Stage (Zero Box, Zero Rounded Corners) ── */
+.f2b-vg-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 490px;
+  overflow: hidden;
+  background: #ffffff;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.f2b-vg-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.f2b-vg-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Sharp-cornered editorial vertical card + outer index marker `(2)` / `(3)` */
+.f2b-vg-card-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  will-change: transform, width, height, opacity;
+}
+
+.f2b-vg-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(10, 18, 36, 0.14);
+  cursor: pointer;
+}
+
+.f2b-vg-card.is-center {
+  box-shadow: 0 22px 52px rgba(8, 15, 32, 0.24);
+  cursor: default;
+}
+
+/* Framer-style editorial outer number tag `(1)`, `(2)`, `(3)` alternating left/right bottom edge */
+.f2b-vg-outer-num {
+  position: absolute;
+  bottom: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.f2b-vg-outer-num.is-left {
+  right: calc(100% + 14px);
+}
+
+.f2b-vg-outer-num.is-right {
+  left: calc(100% + 14px);
+}
+
+/* Studio lighting gradient inside card */
+.f2b-vg-card-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 34%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 66% 74% at 68% 52%,
+      var(--vg-spotlight, rgba(255, 230, 170, 0.36)) 0%,
+      transparent 72%
+    );
+}
+
+.f2b-vg-card-floor {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32%;
+  z-index: 3;
+  background: linear-gradient(0deg, rgba(6, 10, 20, 0.38) 0%, rgba(6, 10, 20, 0) 100%);
+}
+
+/* Card inner split layout: left copy column + right 5-product studio composition */
+.f2b-vg-card-content {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(220px, 42%) minmax(0, 58%);
+  align-items: center;
+  padding: 0 clamp(22px, 3.2vw, 48px);
+  gap: 16px;
+}
+
+.f2b-vg-card-copy {
+  position: relative;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.f2b-vg-card-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vg-accent, #fcd34d);
+}
+
+.f2b-vg-card-title {
+  margin: 4px 0 0;
+  font-size: clamp(19px, 2.3vw, 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.24);
+}
+
+/* Expanded-only editorial block (brands + lead SKU + CTA) */
+.f2b-vg-card-details {
+  overflow: hidden;
+  will-change: opacity, transform;
+}
+
+.f2b-vg-brand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.f2b-vg-brand-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.015em;
+}
+
+.f2b-vg-lead-sku {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.f2b-vg-cta {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  background: #f7a800;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0e1a33;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.f2b-vg-cta:hover {
+  background: #ffc133;
+  transform: translateY(-1px);
+}
+
+/* ── Right 5-Product Advertising Studio Composition ─────────────────────────── */
+.f2b-vg-visual {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.f2b-vg-plinth-shadow {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  width: 78%;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(4, 8, 18, 0.6) 0%, rgba(4, 8, 18, 0) 72%);
+  will-change: transform, opacity;
+  z-index: 5;
+}
+
+.f2b-vg-sku {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.f2b-vg-sku.is-hero {
+  z-index: 30;
+  width: clamp(120px, 14.5vw, 210px);
+  height: clamp(120px, 14.5vw, 210px);
+}
+
+.f2b-vg-sku.is-mid {
+  z-index: 22;
+  width: clamp(98px, 11.5vw, 166px);
+  height: clamp(98px, 11.5vw, 166px);
+}
+
+.f2b-vg-sku.is-outer {
+  z-index: 14;
+  width: clamp(82px, 9.6vw, 140px);
+  height: clamp(82px, 9.6vw, 140px);
+}
+
+.f2b-vg-sku img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 22px rgba(6, 10, 20, 0.42));
+}
+
+.f2b-vg-sku.is-hero img {
+  filter: drop-shadow(0 24px 30px rgba(6, 10, 20, 0.54));
+}
+
+/* Subtle up/down step arrows on far right edge */
+.f2b-vg-stage-nav {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.f2b-vg-nav-arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(14, 26, 51, 0.16);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0e1a33;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+.f2b-vg-nav-arrow:hover:not(:disabled) {
+  background: #0e1a33;
+  color: #ffffff;
+}
+
+.f2b-vg-nav-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Reduced-motion static showcase */
+.f2b-vg-static-showcase {
+  position: relative;
+  min-height: 410px;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(10, 18, 36, 0.2);
+  color: #ffffff;
+}
+
+/* ── Tablet & Mobile Responsive ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .f2b-vg-sticky {
+    top: 58px;
+    height: calc(100vh - 58px);
+    min-height: 580px;
+    max-height: none;
+    padding: 10px 0 12px;
+  }
+
+  .f2b-vg-inner {
+    gap: 8px;
+  }
+
+  .f2b-vg-heading {
+    font-size: 20px;
+  }
+
+  .f2b-vg-viewall {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .f2b-vg-stage {
+    min-height: 430px;
+  }
+
+  .f2b-vg-outer-num {
+    display: none;
+  }
+
+  .f2b-vg-card-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-content: space-between;
+    padding: 14px 16px 12px;
+    gap: 4px;
+  }
+
+  .f2b-vg-card-title {
+    font-size: 18px;
+  }
+
+  .f2b-vg-brand-chips {
+    margin-top: 6px;
+    gap: 4px;
+  }
+
+  .f2b-vg-brand-chip {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+
+  .f2b-vg-lead-sku {
+    display: none;
+  }
+
+  .f2b-vg-cta {
+    margin-top: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .f2b-vg-visual {
+    min-height: 138px;
+  }
+
+  .f2b-vg-sku.is-hero {
+    width: 102px;
+    height: 102px;
+  }
+
+  .f2b-vg-sku.is-mid {
+    width: 76px;
+    height: 76px;
+  }
+
+  .f2b-vg-sku.is-outer {
+    width: 62px;
+    height: 62px;
+  }
+
+  .f2b-vg-stage-nav {
+    display: none;
+  }
+}

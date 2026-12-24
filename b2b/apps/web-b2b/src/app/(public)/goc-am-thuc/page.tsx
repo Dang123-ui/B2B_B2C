@@ -12,7 +12,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function KnowledgePage() {
-  const [hubs, articles] = await Promise.all([getPublicHubs(), getPublicArticles()]);
+  const [hubs, articles] = await Promise.all([
+    getPublicHubs().catch(() => []),
+    getPublicArticles().catch(() => []),
+  ]);
   const bySlug = new Map(articles.map((a) => [a.slug, a]));
   return (
     <>

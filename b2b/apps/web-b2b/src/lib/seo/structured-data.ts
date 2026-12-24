@@ -3,6 +3,7 @@
 import type {
   Article as ArticleLd,
   BreadcrumbList,
+  FAQPage,
   ItemList,
   Organization,
   Product as ProductLd,
@@ -122,5 +123,20 @@ export function articleLd(a: Article): WithContext<ArticleLd> {
     publisher: { "@id": ORG_ID },
     mainEntityOfPage: absolute(`/goc-am-thuc/${a.slug}`),
     inLanguage: "vi-VN",
+  };
+}
+
+export function faqPageLd(items: { question: string; answer: string }[]): WithContext<FAQPage> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
   };
 }

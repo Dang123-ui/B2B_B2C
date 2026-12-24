@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BizziAiWidget } from "@/components/BizziAiWidget";
 import { ContactWidget } from "@/components/ContactWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const [companies, categories, ecatalogues, settings] = await Promise.all([
-    getPublicCompanies(),
+    getPublicCompanies().catch(() => []),
     getPublicCategories().catch(() => []),
     getPublicEcatalogues().catch(() => []),
     getSiteSettings(),
@@ -32,7 +33,10 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         {children}
       </main>
       <SiteFooter companies={companies} settings={settings} />
-      <ContactWidget config={settings.contactWidget} companies={companies} />
+      <div className="fixed bottom-5 right-5 z-[75] flex flex-col items-center gap-3">
+        <ContactWidget config={settings.contactWidget} companies={companies} embedded />
+        <BizziAiWidget config={settings.aiWidget} embedded />
+      </div>
       <JsonLd data={[organizationLd(companies), websiteLd()]} />
       <AgentTools
         names={[

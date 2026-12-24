@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/JsonLd";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import type { LandingPageConfig } from "@/features/landing/landing-schema";
 import { LandingSkeleton } from "@/features/landing/LandingSections";
@@ -16,17 +17,24 @@ import {
   getPublicEcatalogues,
   queryPublicProducts,
 } from "@/lib/data";
+import {
+  getPublicPartnerLogos,
+  getPublicSiteStats,
+  type PublicSiteStats,
+} from "@/lib/data/cms-public";
 import { getLandingConfig } from "@/lib/data/landing-config";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { faqPageLd } from "@/lib/seo/structured-data";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: `${SITE_NAME} — Thực phẩm nhập khẩu chính ngạch cho kinh doanh F&B`,
+  title: `${SITE_NAME} — Sàn B2B thực phẩm cho cửa hàng, quán ăn, nhà hàng, khách sạn, đại lý`,
   description: SITE_DESCRIPTION,
   path: "/",
+  image: "/images/v39/img35/hero.jpg",
 });
 
-const TIER1_TYPES = new Set(["bn17", "us20"]);
+const TIER1_TYPES = new Set(["h25"]);
 
 const EMPTY_DATA: LandingBusinessData = {
   products: [],
@@ -38,14 +46,28 @@ const EMPTY_DATA: LandingBusinessData = {
   companies: [],
 };
 
-/**
- * Tier 2/3 Streamed Band: tải song song toàn bộ dữ liệu thực thể thật từ API 0.2.0
- * và render các section CMS còn lại (`pp20s`, `dl20`, `br20`, `c19`, `m19`, `b19`,
- * `for16`, `ch10`, `n19`, `k19s`, `e19`, `cta12`, `pa18`, `f19`) trong 1 PersonaProvider chung.
- */
-async function LandingDynamicSections({ config }: { config: LandingPageConfig }) {
-  const [productsRes, brands, categories, ecatalogues, articles, companies] = await Promise.all([
-    queryPublicProducts({ limit: 40, offset: 0 }).catch(() => ({
+async function LandingDynamicSections({
+  config,
+  siteStats,
+}: {
+  config: LandingPageConfig;
+  siteStats: PublicSiteStats | null;
+}) {
+  const [
+    productsRes1,
+    productsRes2,
+    brands,
+    categories,
+    ecatalogues,
+    articles,
+    companies,
+    partnerLogos,
+  ] = await Promise.all([
+    queryPublicProducts({ limit: 100, offset: 0 }).catch(() => ({
+      items: [],
+      total: 0,
+    })),
+    queryPublicProducts({ limit: 100, offset: 100 }).catch(() => ({
       items: [],
       total: 0,
     })),
@@ -54,7 +76,13 @@ async function LandingDynamicSections({ config }: { config: LandingPageConfig })
     getPublicEcatalogues().catch(() => []),
     getPublicArticles().catch(() => []),
     getPublicCompanies().catch(() => []),
+    getPublicPartnerLogos().catch(() => null),
   ]);
+
+  const productsRes = {
+    items: [...productsRes1.items, ...productsRes2.items],
+    total: Math.max(productsRes1.total, productsRes1.items.length + productsRes2.items.length),
+  };
 
   const data: LandingBusinessData = {
     products: productsRes.items,
@@ -64,6 +92,8 @@ async function LandingDynamicSections({ config }: { config: LandingPageConfig })
     ecatalogues,
     articles,
     companies,
+    siteStats,
+    partnerLogos,
   };
 
   return (
@@ -75,29 +105,41 @@ async function LandingDynamicSections({ config }: { config: LandingPageConfig })
   );
 }
 
-/**
- * Trang chủ B2B — Phục dựng đủ 16/16 section FOOD2BIZ v17 theo kiến trúc CMS-Ready & Streaming SSR:
- * - Tier 1 (`bn17` 6-slide Hero + `us20` USP bar) flush tức thì không bị chặn bởi catalog API (LCP nhanh).
- * - Tier 2/3 stream độc lập qua `<Suspense>` + `<SectionErrorBoundary>` với dữ liệu thật từ API 0.2.0.
- * - Tôn trọng 100% thứ tự & ẩn/hiện section từ `getLandingConfig()`, 0 giá công khai / 0 giỏ hàng.
- */
 export default async function HomePage() {
-  const config = await getLandingConfig();
+  const [config, siteStats] = await Promise.all([
+    getLandingConfig(),
+    getPublicSiteStats().catch(() => null),
+  ]);
+  const tier1Data: LandingBusinessData = {
+    ...EMPTY_DATA,
+    siteStats,
+  };
   const tier1Blocks = [...config.sections]
     .filter((s) => s.enabled && TIER1_TYPES.has(s.type))
     .sort((a, b) => a.order - b.order);
 
-  return (
-    <div className="v17-landing-root">
-      {tier1Blocks.map((block) => renderLandingSection(block, EMPTY_DATA))}
+  const faqItems = config.sections.flatMap((s) =>
+    s.enabled && s.type === "f19"
+      ? [...s.content.items]
+          .filter((item) => item.enabled)
+          .sort((a, b) => a.order - b.order)
+          .map((item) => ({ question: item.question, answer: item.answer }))
+      : [],
+  );
 
-      <SectionErrorBoundary title="Nội dung danh mục và giải pháp FUDII">
+  return (
+    <div className="v39-landing-root">
+      {tier1Blocks.map((block) => renderLandingSection(block, tier1Data))}
+
+      <SectionErrorBoundary title="Nội dung danh mục và giải pháp FOOD2BIZ">
         <Suspense
           fallback={<LandingSkeleton label="Đang tải danh mục và giải pháp theo mô hình" />}
         >
-          <LandingDynamicSections config={config} />
+          <LandingDynamicSections config={config} siteStats={siteStats} />
         </Suspense>
       </SectionErrorBoundary>
+
+      {faqItems.length > 0 && <JsonLd data={faqPageLd(faqItems)} />}
     </div>
   );
 }

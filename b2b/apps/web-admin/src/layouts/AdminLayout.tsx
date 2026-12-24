@@ -45,7 +45,11 @@ const NAV: { group: string; items: Item[] }[] = [
   { group: "Marketing", items: [{ label: "Khuyến mãi" }, { label: "Chiến dịch & tự động" }] },
   {
     group: "Kênh bán",
-    items: [{ label: "Kênh bán & sàn TMĐT" }, { label: "Website & SEO", to: "/website-seo" }],
+    items: [
+      { label: "Kênh bán & sàn TMĐT" },
+      { label: "Quản trị CMS", to: "/cms" },
+      { label: "Website & SEO", to: "/website-seo" },
+    ],
   },
   {
     group: "Tài chính & báo cáo",
@@ -104,6 +108,7 @@ const ICON: Record<string, string> = {
   "Khuyến mãi": "🏷️",
   "Chiến dịch & tự động": "📣",
   "Kênh bán & sàn TMĐT": "🔌",
+  "Quản trị CMS": "🧩",
   "Website & SEO": "🌐",
   "Sổ quỹ & công nợ": "💰",
   "Hóa đơn điện tử": "🧾",

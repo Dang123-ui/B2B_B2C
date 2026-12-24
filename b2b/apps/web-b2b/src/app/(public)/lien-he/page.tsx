@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ContactPage() {
-  const companies = await getPublicCompanies();
+  const companies = await getPublicCompanies().catch(() => []);
   return (
     <>
       <Breadcrumbs items={[{ name: "Liên hệ", path: "/lien-he" }]} />

@@ -2,6 +2,9 @@
   "name": "@fudii/web-b2b",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -13,13 +16,17 @@
     "@fudii/api-client": "workspace:*",
     "@fudii/auth-client": "workspace:*",
     "@fudii/ui": "workspace:*",
+    "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "7.0.10",
     "@tanstack/react-query": "5.108.4",
+    "gsap": "^3.15.1",
+    "lottie-web": "^5.13.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",
     "schema-dts": "2.1.0",
+    "three": "^0.188.0",
     "use-webmcp-tool": "0.4.0",
     "zod": "4.6.7"
   },
@@ -27,6 +34,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "^0.188.0",
     "tailwindcss": "4.3.5",
     "vitest": "5.1.2"
   }
