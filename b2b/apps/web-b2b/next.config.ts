@@ -13,9 +13,15 @@ const config: NextConfig = {
   },
   async redirects() {
     // URL cũ của bản thiết kế FOOD2BIZ (vd. /san-pham/abc.html) → URL mới không đuôi .html
+    // Giữ nguyên các tệp HTML tĩnh flipbook trong /v39-ecat/*.html để iframe tải trực tiếp từ Edge CDN.
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      { source: "/:path*.html", destination: "/:path*", permanent: true },
+      { source: "/giai-phap/:path*.html", destination: "/giai-phap/:path*", permanent: true },
+      { source: "/san-pham/:path*.html", destination: "/san-pham/:path*", permanent: true },
+      { source: "/danh-muc/:path*.html", destination: "/danh-muc/:path*", permanent: true },
+      { source: "/ecatalogue/:path*.html", destination: "/ecatalogue/:path*", permanent: true },
+      { source: "/cong-thuc/:path*.html", destination: "/cong-thuc/:path*", permanent: true },
+      { source: "/goc-am-thuc/:path*.html", destination: "/goc-am-thuc/:path*", permanent: true },
     ];
   },
   async rewrites() {
