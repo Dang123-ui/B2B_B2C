@@ -19,12 +19,18 @@ celery_app.conf.update(
             "schedule": 2.0,
             "options": {"expires": 4},
         },
-        "media": {
-            "task": "app.worker.tasks.media_batch",
-            "schedule": 3.0,
-            "options": {"expires": 6},
-        },
-        "media-cleanup": {"task": "app.worker.tasks.clean_uploads", "schedule": 3600.0},
         "worker-heartbeat": {"task": "app.worker.tasks.heartbeat", "schedule": 30.0},
     },
 )
+
+if settings.minio_endpoint:
+    celery_app.conf.beat_schedule.update(
+        {
+            "media": {
+                "task": "app.worker.tasks.media_batch",
+                "schedule": 3.0,
+                "options": {"expires": 6},
+            },
+            "media-cleanup": {"task": "app.worker.tasks.clean_uploads", "schedule": 3600.0},
+        }
+    )
