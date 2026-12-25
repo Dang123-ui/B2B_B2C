@@ -164,8 +164,18 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
     }
   };
 
-  // Interactive hover X-ray reveal: hovering occluded text softly fades the overlapping person layer
+  const primaryRevealTimerRef = useRef<number | null>(null);
+  const descRevealTimerRef = useRef<number | null>(null);
+  const primaryRevealedRef = useRef(false);
+  const descRevealedRef = useRef(false);
+
+  // Interactive hover/tap X-ray reveal: hovering (desktop) or tapping (mobile) occluded text softly fades the overlapping person layer
   const handleRevealPrimary = (revealed: boolean) => {
+    primaryRevealedRef.current = revealed;
+    if (primaryRevealTimerRef.current !== null) {
+      window.clearTimeout(primaryRevealTimerRef.current);
+      primaryRevealTimerRef.current = null;
+    }
     if (!rightPersonLayerRef.current) return;
     gsap.to(rightPersonLayerRef.current, {
       opacity: revealed ? 0.18 : 1,
@@ -175,7 +185,23 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
     });
   };
 
+  const handleTogglePrimaryTap = () => {
+    if (typeof window === "undefined") return;
+    const isTouch = window.matchMedia?.("(hover: none), (pointer: coarse)").matches;
+    if (!isTouch) return;
+    const next = !primaryRevealedRef.current;
+    handleRevealPrimary(next);
+    if (next) {
+      primaryRevealTimerRef.current = window.setTimeout(() => handleRevealPrimary(false), 2800);
+    }
+  };
+
   const handleRevealDescription = (revealed: boolean) => {
+    descRevealedRef.current = revealed;
+    if (descRevealTimerRef.current !== null) {
+      window.clearTimeout(descRevealTimerRef.current);
+      descRevealTimerRef.current = null;
+    }
     const targets = [leftPersonLayerRef.current, handshakeLayerRef.current].filter(
       (el): el is HTMLDivElement => Boolean(el),
     );
@@ -187,6 +213,28 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       overwrite: "auto",
     });
   };
+
+  const handleToggleDescriptionTap = () => {
+    if (typeof window === "undefined") return;
+    const isTouch = window.matchMedia?.("(hover: none), (pointer: coarse)").matches;
+    if (!isTouch) return;
+    const next = !descRevealedRef.current;
+    handleRevealDescription(next);
+    if (next) {
+      descRevealTimerRef.current = window.setTimeout(() => handleRevealDescription(false), 2800);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (primaryRevealTimerRef.current !== null) {
+        window.clearTimeout(primaryRevealTimerRef.current);
+      }
+      if (descRevealTimerRef.current !== null) {
+        window.clearTimeout(descRevealTimerRef.current);
+      }
+    };
+  }, []);
 
   // Sync unified 1600x900 cover geometry + desktop right-shift for Primary & Secondary Headline
   // so "p" in "hợp." sits naturally behind the real diagonal sleeve edge of 04-person-right.webp.
@@ -417,105 +465,143 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
           );
         }
 
-        // 2. Interactive 3D Mouse Camera + Differential Z Parallax (Desktop & Tablet pointer)
-        let cleanupPointer: (() => void) | null = null;
-        if (vw >= 768) {
-          const factor = isDesktop ? 1 : 0.45;
+        // 2. Interactive 3D Camera + Differential Z Parallax
+        //    - Desktop / fine pointer: responds directly to pointer movement
+        //    - Mobile / touch (no mouse cursor): smooth autonomous cinematic 3D camera drift (Lissajous orbit)
+        const isTouchOrMobile =
+          vw < 768 || window.matchMedia("(hover: none), (pointer: coarse)").matches;
+        const factor = isDesktop ? 1 : isTablet ? 0.65 : 0.88;
 
-          const camRotXList = cameraNodes.map((n) =>
-            gsap.quickTo(n, "rotationX", { duration: 0.78, ease: "power3.out" }),
-          );
-          const camRotYList = cameraNodes.map((n) =>
-            gsap.quickTo(n, "rotationY", { duration: 0.78, ease: "power3.out" }),
-          );
+        const camRotXList = cameraNodes.map((n) =>
+          gsap.quickTo(n, "rotationX", { duration: 0.78, ease: "power3.out" }),
+        );
+        const camRotYList = cameraNodes.map((n) =>
+          gsap.quickTo(n, "rotationY", { duration: 0.78, ease: "power3.out" }),
+        );
 
-          const baseX = baseMotionRef.current
-            ? gsap.quickTo(baseMotionRef.current, "x", { duration: 0.86, ease: "power3.out" })
-            : null;
-          const baseY = baseMotionRef.current
-            ? gsap.quickTo(baseMotionRef.current, "y", { duration: 0.86, ease: "power3.out" })
-            : null;
-          const blX = buildingLeftMotionRef.current
-            ? gsap.quickTo(buildingLeftMotionRef.current, "x", {
-                duration: 0.8,
-                ease: "power3.out",
-              })
-            : null;
-          const blY = buildingLeftMotionRef.current
-            ? gsap.quickTo(buildingLeftMotionRef.current, "y", {
-                duration: 0.8,
-                ease: "power3.out",
-              })
-            : null;
-          const bbX = buildingBottomMotionRef.current
-            ? gsap.quickTo(buildingBottomMotionRef.current, "x", {
-                duration: 0.78,
-                ease: "power3.out",
-              })
-            : null;
-          const bbY = buildingBottomMotionRef.current
-            ? gsap.quickTo(buildingBottomMotionRef.current, "y", {
-                duration: 0.78,
-                ease: "power3.out",
-              })
-            : null;
+        const baseX = baseMotionRef.current
+          ? gsap.quickTo(baseMotionRef.current, "x", { duration: 0.86, ease: "power3.out" })
+          : null;
+        const baseY = baseMotionRef.current
+          ? gsap.quickTo(baseMotionRef.current, "y", { duration: 0.86, ease: "power3.out" })
+          : null;
+        const blX = buildingLeftMotionRef.current
+          ? gsap.quickTo(buildingLeftMotionRef.current, "x", {
+              duration: 0.8,
+              ease: "power3.out",
+            })
+          : null;
+        const blY = buildingLeftMotionRef.current
+          ? gsap.quickTo(buildingLeftMotionRef.current, "y", {
+              duration: 0.8,
+              ease: "power3.out",
+            })
+          : null;
+        const bbX = buildingBottomMotionRef.current
+          ? gsap.quickTo(buildingBottomMotionRef.current, "x", {
+              duration: 0.78,
+              ease: "power3.out",
+            })
+          : null;
+        const bbY = buildingBottomMotionRef.current
+          ? gsap.quickTo(buildingBottomMotionRef.current, "y", {
+              duration: 0.78,
+              ease: "power3.out",
+            })
+          : null;
 
-          // Lockstep human parallax across 03-person-left + 04-person-right + 05-handshake -> 0 wrist disconnect
-          const humanXList = humanMotionNodes.map((n) =>
-            gsap.quickTo(n, "x", { duration: 0.72, ease: "power3.out" }),
-          );
-          const humanYList = humanMotionNodes.map((n) =>
-            gsap.quickTo(n, "y", { duration: 0.72, ease: "power3.out" }),
-          );
+        // Lockstep human parallax across 03-person-left + 04-person-right + 05-handshake -> 0 wrist disconnect
+        const humanXList = humanMotionNodes.map((n) =>
+          gsap.quickTo(n, "x", { duration: 0.72, ease: "power3.out" }),
+        );
+        const humanYList = humanMotionNodes.map((n) =>
+          gsap.quickTo(n, "y", { duration: 0.72, ease: "power3.out" }),
+        );
 
-          const h1PrimaryX = primaryLineRef.current
-            ? gsap.quickTo(primaryLineRef.current, "x", { duration: 0.76, ease: "power3.out" })
-            : null;
-          const h1PrimaryY = primaryLineRef.current
-            ? gsap.quickTo(primaryLineRef.current, "y", { duration: 0.76, ease: "power3.out" })
-            : null;
-          const h1SecX = secondaryLineRef.current
-            ? gsap.quickTo(secondaryLineRef.current, "x", { duration: 0.74, ease: "power3.out" })
-            : null;
-          const h1SecY = secondaryLineRef.current
-            ? gsap.quickTo(secondaryLineRef.current, "y", { duration: 0.74, ease: "power3.out" })
-            : null;
-          const descX = descRef.current
-            ? gsap.quickTo(descRef.current, "x", { duration: 0.8, ease: "power3.out" })
-            : null;
-          const descY = descRef.current
-            ? gsap.quickTo(descRef.current, "y", { duration: 0.8, ease: "power3.out" })
-            : null;
+        const h1PrimaryX = primaryLineRef.current
+          ? gsap.quickTo(primaryLineRef.current, "x", { duration: 0.76, ease: "power3.out" })
+          : null;
+        const h1PrimaryY = primaryLineRef.current
+          ? gsap.quickTo(primaryLineRef.current, "y", { duration: 0.76, ease: "power3.out" })
+          : null;
+        const h1SecX = secondaryLineRef.current
+          ? gsap.quickTo(secondaryLineRef.current, "x", { duration: 0.74, ease: "power3.out" })
+          : null;
+        const h1SecY = secondaryLineRef.current
+          ? gsap.quickTo(secondaryLineRef.current, "y", { duration: 0.74, ease: "power3.out" })
+          : null;
+        const descX = descRef.current
+          ? gsap.quickTo(descRef.current, "x", { duration: 0.8, ease: "power3.out" })
+          : null;
+        const descY = descRef.current
+          ? gsap.quickTo(descRef.current, "y", { duration: 0.8, ease: "power3.out" })
+          : null;
 
-          const applyPointer = (nx: number, ny: number) => {
-            const rotY = nx * 2.5 * factor;
-            const rotX = -ny * 1.7 * factor;
-            for (const fn of camRotYList) fn(rotY);
-            for (const fn of camRotXList) fn(rotX);
+        const applyPointer = (nx: number, ny: number) => {
+          const rotY = nx * 2.5 * factor;
+          const rotX = -ny * 1.7 * factor;
+          for (const fn of camRotYList) fn(rotY);
+          for (const fn of camRotXList) fn(rotX);
 
-            baseX?.(-nx * 3 * factor);
-            baseY?.(-ny * 2 * factor);
+          baseX?.(-nx * 3.5 * factor);
+          baseY?.(-ny * 2.5 * factor);
 
-            blX?.(-nx * 8 * factor);
-            blY?.(-ny * 6 * factor);
+          blX?.(-nx * 9 * factor);
+          blY?.(-ny * 6.5 * factor);
 
-            bbX?.(-nx * 12 * factor);
-            bbY?.(-ny * 9 * factor);
+          bbX?.(-nx * 13 * factor);
+          bbY?.(-ny * 9.5 * factor);
 
-            const hDx = nx * 16 * factor;
-            const hDy = ny * 11 * factor;
-            for (const fn of humanXList) fn(hDx);
-            for (const fn of humanYList) fn(hDy);
+          const hDx = nx * 16 * factor;
+          const hDy = ny * 11 * factor;
+          for (const fn of humanXList) fn(hDx);
+          for (const fn of humanYList) fn(hDy);
 
-            h1PrimaryX?.(nx * 4.5 * factor);
-            h1PrimaryY?.(ny * 3 * factor);
-            h1SecX?.(nx * 6.5 * factor);
-            h1SecY?.(ny * 4 * factor);
+          h1PrimaryX?.(nx * 4.5 * factor);
+          h1PrimaryY?.(ny * 3 * factor);
+          h1SecX?.(nx * 6.5 * factor);
+          h1SecY?.(ny * 4 * factor);
 
-            descX?.(nx * 2.5 * factor);
-            descY?.(ny * 1.8 * factor);
+          descX?.(nx * 2.5 * factor);
+          descY?.(ny * 1.8 * factor);
+        };
+
+        let cleanupMotion: (() => void) | null = null;
+        if (isTouchOrMobile) {
+          // Autonomous floating 3D camera drift on mobile/touch (pauses when hero scrolls offscreen!)
+          let inView = true;
+          let elapsed = 0;
+          const startAt = performance.now();
+
+          const io =
+            typeof IntersectionObserver !== "undefined"
+              ? new IntersectionObserver(
+                  (entries) => {
+                    inView = Boolean(entries[0]?.isIntersecting);
+                  },
+                  { threshold: 0.05 },
+                )
+              : null;
+          io?.observe(section);
+
+          const onTick = () => {
+            if (!inView) return;
+            elapsed = (performance.now() - startAt) / 1000;
+            // Smoothly ramp in as the entrance finishes (~1.2s -> 2.6s)
+            const ramp = Math.min(1, Math.max(0, (elapsed - 1.1) / 1.4));
+            if (ramp <= 0) return;
+            const t = elapsed - 1.1;
+            const nx = Math.sin(t * 0.78) * 0.92 * ramp;
+            const ny = Math.cos(t * 0.52) * 0.78 * ramp;
+            applyPointer(nx, ny);
           };
 
+          gsap.ticker.add(onTick);
+          cleanupMotion = () => {
+            gsap.ticker.remove(onTick);
+            io?.disconnect();
+          };
+        } else {
           const onPointerMove = (e: PointerEvent) => {
             if (e.pointerType === "touch") return;
             const r = section.getBoundingClientRect();
@@ -531,7 +617,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
 
           section.addEventListener("pointermove", onPointerMove, { passive: true });
           section.addEventListener("pointerleave", onPointerLeave, { passive: true });
-          cleanupPointer = () => {
+          cleanupMotion = () => {
             section.removeEventListener("pointermove", onPointerMove);
             section.removeEventListener("pointerleave", onPointerLeave);
           };
@@ -595,7 +681,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
 
         return () => {
           window.clearTimeout(refreshTimer);
-          cleanupPointer?.();
+          cleanupMotion?.();
           tl.kill();
           scrollTl.kill();
         };
@@ -896,9 +982,10 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
             id="h25t"
             className="v39-fd m-0 mb-[18px] text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-white"
           >
-            {/* z:15 (desktop) — Primary Headline: sits BELOW 04-person-right (z:18); on mobile stays crisp at z:25 */}
+            {/* z:15 — Primary Headline: sits BELOW 04-person-right (z:18) on both Desktop & Mobile; hover/tap smoothly reveals full text */}
             <span
-              className="v39-h25-headline-shift relative z-[25] inline-block cursor-default md:z-[15]"
+              className="v39-h25-headline-shift relative z-[15] inline-block cursor-pointer md:cursor-default"
+              onClick={handleTogglePrimaryTap}
               onMouseEnter={() => handleRevealPrimary(true)}
               onMouseLeave={() => handleRevealPrimary(false)}
               onFocus={() => handleRevealPrimary(true)}
@@ -925,13 +1012,14 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
             </span>
           </h1>
 
-          {/* z:10 (desktop) — Description: EXACT baseline position (DO NOT MOVE), sits BELOW 03-person-left (z:12); on mobile stays readable at z:25 */}
+          {/* z:10 — Description: EXACT baseline position, sits BELOW 03-person-left (z:12) on both Desktop & Mobile; hover/tap reveals full paragraph crisply */}
           <p
             ref={descRef}
             data-hero-description="true"
+            onClick={handleToggleDescriptionTap}
             onMouseEnter={() => handleRevealDescription(true)}
             onMouseLeave={() => handleRevealDescription(false)}
-            className="relative z-[25] m-0 mb-[30px] max-w-[500px] cursor-default text-[clamp(16px,1.35vw,19px)] leading-[1.55] text-[#E3E9F7] transition-all duration-300 hover:text-white hover:[text-shadow:0_2px_18px_rgba(8,22,64,0.95)] md:z-[10]"
+            className="relative z-[10] m-0 mb-[30px] max-w-[500px] cursor-pointer text-[clamp(16px,1.35vw,19px)] leading-[1.55] text-[#E3E9F7] transition-all duration-300 hover:text-white hover:[text-shadow:0_2px_18px_rgba(8,22,64,0.95)] md:cursor-default"
           >
             {content.description}
           </p>
