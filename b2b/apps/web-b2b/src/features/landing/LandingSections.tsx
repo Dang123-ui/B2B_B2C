@@ -343,14 +343,16 @@ export function Cl37Section({
         </h2>
         <p className="m-0 text-base leading-[1.6] text-[#C7D2FE]">{content.subtitle}</p>
 
-        <div className="mt-7 flex flex-wrap justify-center gap-x-10 gap-y-5 sm:gap-x-16">
+        <div className="mx-auto mt-7 grid max-w-[780px] grid-cols-3 items-start gap-2.5 sm:gap-10">
           {content.stats.map((st) => (
-            <div key={st.label} className="text-center">
+            <div key={st.label} className="min-w-0 text-center">
               <CountUpNumber
                 value={resolveStatValue(st)}
-                className="v39-fd block text-[clamp(30px,4vw,46px)] font-extrabold leading-none text-white"
+                className="v39-fd block whitespace-nowrap text-[clamp(24px,6.5vw,46px)] font-extrabold leading-none text-white"
               />
-              <span className="mt-1.5 block text-[13px] text-[#A5B4FC]">{st.label}</span>
+              <span className="mt-1.5 block text-[11px] leading-[1.35] text-[#A5B4FC] sm:text-[13px]">
+                {st.label}
+              </span>
             </div>
           ))}
         </div>

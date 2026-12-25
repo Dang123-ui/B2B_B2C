@@ -319,7 +319,7 @@ export function S21Section({ content, companies }: { content: S21Content; compan
                   </span>
                 </div>
 
-                <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#8A93A3]">
+                <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#556074]">
                   Hỏi nhanh một chạm
                 </p>
                 <div className="grid gap-2">
@@ -399,7 +399,7 @@ export function S21Section({ content, companies }: { content: S21Content; compan
                 </div>
 
                 <div className="space-y-2.5 border-t border-[#E3E8F2] pt-4">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#8A93A3]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#556074]">
                     Liên hệ trực tiếp nhà cung cấp
                   </p>
                   {suppliers.map((c) => (

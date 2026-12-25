@@ -87,6 +87,9 @@ function parseRankDisplay(rankLabel?: string | null, rankIndex?: number) {
   };
 }
 
+// Shared timestamp so a user's manual tap on touch devices isn't overridden immediately by scroll auto-morph
+let lastManualTouchAt = 0;
+
 export function ProductCard({
   p,
   priority = false,
@@ -134,11 +137,59 @@ export function ProductCard({
     };
   }, [initialRgb, resolvedImage]);
 
+  // Coordinate single active expanded card across touch devices (so tapping card B collapses card A)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onActiveChange = (e: Event) => {
+      const activeUid = (e as CustomEvent<{ uid: string | null }>).detail?.uid;
+      if (activeUid !== uid) {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener("f2b:pc-active", onActiveChange);
+    return () => window.removeEventListener("f2b:pc-active", onActiveChange);
+  }, [uid]);
+
+  // Touch / Mobile Hover Solution:
+  // On coarse-pointer / hover-less devices (phones & tablets), automatically morph the card centered
+  // in the viewport so users experience the full Liquid Glass -> Product Color morphing animation
+  // and 2 CTA pills smoothly while scrolling, without needing a mouse cursor.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const el = rootRef.current;
+    if (!el) return;
+    const isTouch = window.matchMedia?.("(hover: none), (pointer: coarse)").matches;
+    const prefersReduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!isTouch || prefersReduce || typeof IntersectionObserver === "undefined") return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          if (Date.now() - lastManualTouchAt > 1200) {
+            window.dispatchEvent(new CustomEvent("f2b:pc-active", { detail: { uid } }));
+            setExpanded(true);
+          }
+        } else if (!entry.isIntersecting) {
+          setExpanded((prev) => (prev ? false : prev));
+        }
+      },
+      {
+        rootMargin: "-30% 0px -30% 0px",
+        threshold: [0, 0.55, 0.75],
+      },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [uid]);
+
   // Collapse touch-expanded card when tapping outside or pressing Escape
   useEffect(() => {
     if (!expanded) return;
     const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        lastManualTouchAt = Date.now();
         setExpanded(false);
       }
     };
@@ -155,10 +206,11 @@ export function ProductCard({
 
   const handleCardLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (typeof window === "undefined") return;
-    const isTouchDevice =
-      window.matchMedia?.("(hover: none)").matches && window.innerWidth < 768;
+    const isTouchDevice = window.matchMedia?.("(hover: none), (pointer: coarse)").matches;
     if (isTouchDevice && !expanded) {
       e.preventDefault();
+      lastManualTouchAt = Date.now();
+      window.dispatchEvent(new CustomEvent("f2b:pc-active", { detail: { uid } }));
       setExpanded(true);
     }
   };

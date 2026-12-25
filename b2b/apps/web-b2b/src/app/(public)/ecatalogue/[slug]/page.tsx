@@ -4,21 +4,26 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PaginationNav } from "@/components/PaginationNav";
 import { ProductGrid } from "@/features/catalog/ProductCard";
-import { getPublicEcatalogue, queryPublicProducts, resolveOrNotFound } from "@/lib/data";
+import { FlipbookEngine } from "@/features/ecatalogue/FlipbookEngine";
+import {
+  getPublicEcatalogue,
+  getPublicEcatalogues,
+  queryPublicProducts,
+  resolveOrNotFound,
+} from "@/lib/data";
+import { getPublicEcatalogueManifest } from "@/lib/data/cms-public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { productListLd } from "@/lib/seo/structured-data";
 import { AgentTools } from "@/lib/webmcp/AgentTools";
 
 const PAGE_SIZE = 24;
 
-const V39_FLIPBOOK_SLUGS = new Set(["global-selection", "hang-quen", "ke-vang", "nang-niu"]);
-
-const ECAT_TABS = [
-  { slug: "global-selection", label: "Global Selection · Nhập khẩu" },
-  { slug: "ke-vang", label: "Kệ Vàng · Mini Mart" },
-  { slug: "hang-quen", label: "Hàng Quen · Tạp hóa" },
-  { slug: "nang-niu", label: "Nâng Niu · Mẹ thông thái" },
-] as const;
+const V39_PRESERVED_FLIPBOOK_SLUGS = new Set([
+  "global-selection",
+  "hang-quen",
+  "ke-vang",
+  "nang-niu",
+]);
 
 type Params = Promise<{ slug: string }>;
 type Search = Promise<{ trang?: string }>;
@@ -31,12 +36,16 @@ export async function generateMetadata({
   searchParams: Search;
 }): Promise<Metadata> {
   const [{ slug }, { trang }] = await Promise.all([params, searchParams]);
-  const e = await resolveOrNotFound(getPublicEcatalogue(slug));
+  const [e, manifest] = await Promise.all([
+    resolveOrNotFound(getPublicEcatalogue(slug)),
+    getPublicEcatalogueManifest(slug),
+  ]);
   const page = Math.max(1, Number(trang) || 1);
   return pageMetadata({
     title: `eCatalogue ${e.name}${e.segment_label ? ` — ${e.segment_label}` : ""}${page > 1 ? ` (trang ${page})` : ""}`,
     description: e.tagline ?? `Danh mục ${e.name}.`,
     path: page > 1 ? `/ecatalogue/${e.slug}?trang=${page}` : `/ecatalogue/${e.slug}`,
+    image: manifest?.thumbnailUrl,
   });
 }
 
@@ -51,14 +60,25 @@ export default async function EcataloguePage({
   const page = Math.max(1, Number(trang) || 1);
   // Tier 0: giải quyết eCatalogue trước để bảo đảm HTTP 404 thật cho slug sai.
   const e = await resolveOrNotFound(getPublicEcatalogue(slug));
-  const products = await queryPublicProducts(
-    { ecatalogue: e.slug, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
-    "secondary",
-  );
+  const [products, allEcatalogues, manifest] = await Promise.all([
+    queryPublicProducts(
+      { ecatalogue: e.slug, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      "secondary",
+    ),
+    getPublicEcatalogues().catch(() => []),
+    getPublicEcatalogueManifest(e.slug),
+  ]);
   const totalPages = Math.ceil(products.total / PAGE_SIZE);
   const buildHref = (p: number) =>
     p > 1 ? `/ecatalogue/${e.slug}?trang=${p}` : `/ecatalogue/${e.slug}`;
-  const hasFlipbook = V39_FLIPBOOK_SLUGS.has(e.slug);
+
+  const legacyFlipbookUrl = V39_PRESERVED_FLIPBOOK_SLUGS.has(e.slug)
+    ? `/v39-ecat/${e.slug}.html`
+    : null;
+  const hasFlipbook = Boolean(
+    (manifest && (manifest.pages.length > 0 || manifest.pdfUrl)) || legacyFlipbookUrl,
+  );
+  const fullscreenHref = manifest?.pdfUrl || legacyFlipbookUrl;
 
   return (
     <div className="v39-full-bleed">
@@ -67,16 +87,16 @@ export default async function EcataloguePage({
           aria-label={`Trình xem lật trang eCatalogue ${e.name}`}
           className="relative w-full bg-[#091d17] pt-[72px]"
         >
-          {/* Thanh chuyển nhanh 4 cuốn eCatalogue + mở toàn màn hình */}
+          {/* Thanh chuyển nhanh động giữa toàn bộ eCatalogue đang xuất bản (không hardcode số lượng) */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#081640] px-4 py-2 text-xs text-white/90">
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href="/ecatalogue"
                 className="mr-1 inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 font-semibold text-white/85 transition hover:border-white/50 hover:text-white"
               >
-                ← Tất cả 4 cuốn
+                ← Tất cả eCatalogue ({allEcatalogues.length || 1})
               </Link>
-              {ECAT_TABS.map((tab) => {
+              {allEcatalogues.map((tab) => {
                 const active = tab.slug === e.slug;
                 return (
                   <Link
@@ -88,7 +108,7 @@ export default async function EcataloguePage({
                         : "bg-white/10 text-white/85 hover:bg-white/20 hover:text-white"
                     }`}
                   >
-                    {tab.label}
+                    {tab.name}
                   </Link>
                 );
               })}
@@ -100,22 +120,25 @@ export default async function EcataloguePage({
               >
                 Xem lưới {products.total} mã ↓
               </a>
-              <a
-                href={`/v39-ecat/${e.slug}.html`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-[#1452F0] px-3 py-1 font-semibold text-white transition hover:bg-[#0A35A6]"
-              >
-                Mở toàn màn hình ↗
-              </a>
+              {fullscreenHref && (
+                <a
+                  href={fullscreenHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-[#1452F0] px-3 py-1 font-semibold text-white transition hover:bg-[#0A35A6]"
+                >
+                  Mở toàn màn hình ↗
+                </a>
+              )}
             </div>
           </div>
 
-          <iframe
-            src={`/v39-ecat/${e.slug}.html`}
-            title={`eCatalogue ${e.name} — ${e.segment_label ?? "FOOD2BIZ"}`}
-            className="block h-[calc(100vh-116px)] min-h-[640px] w-full border-0"
-            allow="autoplay; fullscreen"
+          <FlipbookEngine
+            slug={e.slug}
+            title={e.name}
+            subtitle={e.segment_label}
+            manifest={manifest}
+            legacyFlipbookUrl={legacyFlipbookUrl}
           />
         </section>
       )}

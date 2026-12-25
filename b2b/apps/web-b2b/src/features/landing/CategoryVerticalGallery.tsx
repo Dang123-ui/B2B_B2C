@@ -193,21 +193,21 @@ export function CategoryVerticalGallery({
     const applyLayoutFrame = (pos: number, px: number, py: number) => {
       const stageW = stageEl.clientWidth || 1200;
       const stageH = stageEl.clientHeight || 660;
-      const isMobile = stageW < 640;
+      const isMobile = stageW < 768;
 
       // Calibrated directly to Framer CMS Vertical Gallery (3 cards clearly visible per viewport!):
-      //  - Center expanded card: ~54% of stage height, ~84% of stage width (sharp rectangle)
-      //  - Above & below collapsed cards: ~26% of stage height, ~54% of stage width
-      const gap = isMobile ? 12 : 16;
+      //  - Desktop: Center ~54% height / ~84% width; above & below ~27% height / ~54% width
+      //  - Mobile: Sleek compact horizontal teaser strips (~82px) above & below + spacious editorial center (~360px)
+      const gap = isMobile ? 10 : 16;
       const expandedH = isMobile
-        ? Math.min(340, Math.max(270, stageH * 0.56))
+        ? Math.min(392, Math.max(336, stageH * 0.62))
         : Math.min(410, Math.max(300, stageH * 0.54));
       const collapsedH = isMobile
-        ? Math.min(130, Math.max(96, stageH * 0.24))
+        ? Math.min(90, Math.max(76, stageH * 0.16))
         : Math.min(195, Math.max(142, stageH * 0.27));
 
-      const expandedW = isMobile ? stageW * 0.96 : Math.min(1080, stageW * 0.84);
-      const collapsedW = isMobile ? stageW * 0.72 : Math.min(690, stageW * 0.54);
+      const expandedW = isMobile ? stageW * 0.94 : Math.min(1080, stageW * 0.84);
+      const collapsedW = isMobile ? stageW * 0.84 : Math.min(690, stageW * 0.54);
 
       const heights: number[] = new Array(count);
       const focuses: number[] = new Array(count);
@@ -262,8 +262,8 @@ export function CategoryVerticalGallery({
         if (detailsEl) {
           const detailP = easeOutCubic(clamp01((f - 0.42) / 0.48));
           detailsEl.style.opacity = `${detailP.toFixed(3)}`;
-          detailsEl.style.maxHeight = `${Math.round(detailP * 240)}px`;
-          detailsEl.style.transform = `translate3d(0, ${((1 - detailP) * 14).toFixed(1)}px, 0)`;
+          detailsEl.style.maxHeight = `${Math.round(detailP * (isMobile ? 150 : 240))}px`;
+          detailsEl.style.transform = `translate3d(0, ${((1 - detailP) * 12).toFixed(1)}px, 0)`;
           detailsEl.style.pointerEvents = detailP > 0.55 ? "auto" : "none";
         }
 
@@ -271,7 +271,7 @@ export function CategoryVerticalGallery({
         const shadowEl = slotEl.querySelector<HTMLElement>("[data-vg-shadow]");
         if (shadowEl) {
           const shScale = 0.52 + 0.54 * f;
-          shadowEl.style.opacity = `${(0.18 + 0.66 * f).toFixed(3)}`;
+          shadowEl.style.opacity = `${(isMobile ? 0.65 * f : 0.18 + 0.66 * f).toFixed(3)}`;
           shadowEl.style.transform = `translate3d(calc(-50% + ${(px * 6 * f).toFixed(1)}px), 0, 0) scaleX(${shScale.toFixed(3)})`;
         }
 
@@ -281,28 +281,47 @@ export function CategoryVerticalGallery({
         }
 
         // 5-Product depth-layered fan-out animation
+        // On mobile: collapsed hero rests cleanly on the right of the horizontal teaser strip,
+        // then glides down-center as the card expands so all 5 SKUs form a crisp ad-studio pyramid BELOW copy!
+        const mobileStageCenterY = h * 0.22;
+        const mobileCollapsedHeroX = Math.max(82, w * 0.34);
+        const mobileMidSpread = Math.min(66, w * 0.2);
+        const mobileOuterSpread = Math.min(114, w * 0.34);
+
         const skuNodes = slotEl.querySelectorAll<HTMLElement>("[data-vg-sku-slot]");
         skuNodes.forEach((node) => {
           const slotIdx = Number(node.dataset.vgSkuSlot ?? "0");
           const cfg = SKU_SLOTS[slotIdx] ?? SKU_SLOTS[0];
 
           if (slotIdx === 0) {
-            // Lead Hero product: crisply scaled inside collapsed card (zero clipping!), expands proudly at center
-            const heroScale = cfg.baseScale + (cfg.activeScale - cfg.baseScale) * easeOutCubic(f);
-            const collapsedX = isMobile ? 16 : 24;
-            const targetX = collapsedX * (1 - f) + px * cfg.parallax * f;
-            const targetY =
-              (isMobile ? cfg.yMobile : cfg.yDesktop) * f + py * cfg.parallax * 0.55 * f;
+            const easedF = easeOutCubic(f);
+            const heroScale = isMobile
+              ? 0.58 + (1.06 - 0.58) * easedF
+              : cfg.baseScale + (cfg.activeScale - cfg.baseScale) * easedF;
+            const targetX = isMobile
+              ? mobileCollapsedHeroX * (1 - easedF)
+              : 24 * (1 - f) + px * cfg.parallax * f;
+            const targetY = isMobile
+              ? mobileStageCenterY * easedF
+              : cfg.yDesktop * f + py * cfg.parallax * 0.55 * f;
             node.style.opacity = "1";
             node.style.transform = `translate3d(calc(-50% + ${targetX.toFixed(1)}px), calc(-50% + ${targetY.toFixed(1)}px), 0) scale(${heroScale.toFixed(3)})`;
           } else {
-            // 4 Supporting products: hidden completely in collapsed state, fan out from left & right at center!
             const p = easeOutCubic(clamp01((f - cfg.startDelay) / (1 - cfg.startDelay)));
-            const destX = isMobile ? cfg.xMobile : cfg.xDesktop;
-            const destY = isMobile ? cfg.yMobile : cfg.yDesktop;
-            const curX = destX * p + px * cfg.parallax * p;
-            const curY = 20 * (1 - p) + destY * p + py * cfg.parallax * 0.5 * p;
-            const curScale = cfg.baseScale + (cfg.activeScale - cfg.baseScale) * p;
+            const sign = slotIdx % 2 === 1 ? -1 : 1;
+            const destX = isMobile
+              ? sign * (slotIdx <= 2 ? mobileMidSpread : mobileOuterSpread)
+              : cfg.xDesktop;
+            const destY = isMobile
+              ? mobileStageCenterY + (slotIdx <= 2 ? 12 : 22)
+              : cfg.yDesktop;
+            const curX = destX * p + (isMobile ? 0 : px * cfg.parallax * p);
+            const curY = isMobile
+              ? mobileStageCenterY + 18 * (1 - p) + (slotIdx <= 2 ? 12 : 22) * p
+              : 20 * (1 - p) + destY * p + py * cfg.parallax * 0.5 * p;
+            const curScale = isMobile
+              ? (slotIdx <= 2 ? 0.5 + 0.44 * p : 0.42 + 0.42 * p)
+              : cfg.baseScale + (cfg.activeScale - cfg.baseScale) * p;
             const curRot = cfg.rot * p;
             const maxOpacity = slotIdx >= 3 ? 0.94 : 1;
 

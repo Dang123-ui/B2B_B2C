@@ -469,9 +469,9 @@
 /* ── Tablet & Mobile Responsive ─────────────────────────────────────────────── */
 @media (max-width: 767px) {
   .f2b-vg-sticky {
-    top: 58px;
-    height: calc(100vh - 58px);
-    min-height: 580px;
+    top: 60px;
+    height: calc(100dvh - 60px);
+    min-height: 540px;
     max-height: none;
     padding: 10px 0 12px;
   }
@@ -480,17 +480,22 @@
     gap: 8px;
   }
 
+  .f2b-vg-header {
+    gap: 8px;
+  }
+
   .f2b-vg-heading {
     font-size: 20px;
   }
 
   .f2b-vg-viewall {
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    white-space: nowrap;
   }
 
   .f2b-vg-stage {
-    min-height: 430px;
+    min-height: 450px;
   }
 
   .f2b-vg-outer-num {
@@ -498,25 +503,49 @@
   }
 
   .f2b-vg-card-content {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    align-content: space-between;
-    padding: 14px 16px 12px;
-    gap: 4px;
+    display: block;
+    position: relative;
+    padding: 0;
+  }
+
+  .f2b-vg-card-copy {
+    position: relative;
+    z-index: 4;
+    padding: 14px 96px 10px 16px;
+    transition: padding 240ms ease;
+  }
+
+  .f2b-vg-card.is-center .f2b-vg-card-copy {
+    padding: 16px 16px 8px 16px;
+  }
+
+  .f2b-vg-card-meta-row {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 3px;
   }
 
   .f2b-vg-card-title {
-    font-size: 18px;
+    font-size: 17px;
+    line-height: 1.15;
+    max-width: 100%;
+  }
+
+  .f2b-vg-card.is-center .f2b-vg-card-title {
+    font-size: 20px;
   }
 
   .f2b-vg-brand-chips {
-    margin-top: 6px;
+    margin-top: 7px;
     gap: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden;
   }
 
   .f2b-vg-brand-chip {
     padding: 2px 8px;
-    font-size: 10.5px;
+    font-size: 10px;
+    white-space: nowrap;
   }
 
   .f2b-vg-lead-sku {
@@ -524,23 +553,32 @@
   }
 
   .f2b-vg-cta {
-    margin-top: 8px;
+    margin-top: 9px;
     padding: 7px 14px;
     font-size: 12px;
   }
 
   .f2b-vg-visual {
-    min-height: 138px;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    min-height: 0;
+  }
+
+  .f2b-vg-plinth-shadow {
+    bottom: 14px;
+    width: 82%;
+    height: 24px;
   }
 
   .f2b-vg-sku.is-hero {
-    width: 102px;
-    height: 102px;
+    width: 108px;
+    height: 108px;
   }
 
   .f2b-vg-sku.is-mid {
-    width: 76px;
-    height: 76px;
+    width: 78px;
+    height: 78px;
   }
 
   .f2b-vg-sku.is-outer {

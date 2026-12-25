@@ -7,14 +7,21 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AiWidgetConfig } from "@/features/landing/site-settings-schema";
-import bizziAiLottieData from "./bizzi-ai-lottie.json";
 
-function BizziLottieIcon({ className = "h-[88px] w-[88px]" }: { className?: string }) {
+function BizziLottieIcon({
+  className = "h-[88px] w-[88px]",
+  immediate = false,
+}: {
+  className?: string;
+  immediate?: boolean;
+}) {
   const containerRef = useRef<HTMLSpanElement>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     let anim: { destroy: () => void } | null = null;
+    let started = false;
     const container = containerRef.current;
     if (!container) return;
 
@@ -22,44 +29,94 @@ function BizziLottieIcon({ className = "h-[88px] w-[88px]" }: { className?: stri
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-    import("lottie-web")
-      .then((mod) => {
-        if (cancelled || !container) return;
-        const lottie = mod.default;
-        container.innerHTML = "";
-        anim = lottie.loadAnimation({
-          container,
-          renderer: "svg",
-          loop: !prefersReducedMotion,
-          autoplay: !prefersReducedMotion,
-          animationData: structuredClone(bizziAiLottieData),
-          rendererSettings: {
-            preserveAspectRatio: "xMidYMid meet",
-          },
+    const startLottie = () => {
+      if (started || cancelled) return;
+      started = true;
+      Promise.all([import("lottie-web"), import("./bizzi-ai-lottie.json")])
+        .then(([mod, jsonMod]) => {
+          if (cancelled || !container) return;
+          const lottie = mod.default;
+          const data = jsonMod.default;
+          container.innerHTML = "";
+          anim = lottie.loadAnimation({
+            container,
+            renderer: "svg",
+            loop: !prefersReducedMotion,
+            autoplay: !prefersReducedMotion,
+            animationData: structuredClone(data),
+            rendererSettings: {
+              preserveAspectRatio: "xMidYMid meet",
+            },
+          });
+          // Tightly frame the visible robot (bbox ~349,196 312x415 inside 952x784 canvas) with ample motion margin
+          const svg = container.querySelector("svg");
+          if (svg) {
+            svg.setAttribute("viewBox", "265 125 480 545");
+          }
+          setLoaded(true);
+        })
+        .catch(() => {
+          // Non-blocking if Lottie runtime fails to load
         });
-        // Tightly frame the visible robot (bbox ~349,196 312x415 inside 952x784 canvas) with ample motion margin
-        const svg = container.querySelector("svg");
-        if (svg) {
-          svg.setAttribute("viewBox", "265 125 480 545");
-        }
-      })
-      .catch(() => {
-        // Non-blocking if Lottie runtime fails to load
-      });
+    };
+
+    if (immediate) {
+      startLottie();
+      return () => {
+        cancelled = true;
+        anim?.destroy();
+      };
+    }
+
+    // Hoãn tải lottie-web (298 kB) cho tới sau khi main thread rảnh hoặc có tương tác đầu tiên để tránh chặn TBT/LCP
+    const onInteract = () => startLottie();
+    window.addEventListener("pointermove", onInteract, { once: true, passive: true });
+    window.addEventListener("scroll", onInteract, { once: true, passive: true });
+    window.addEventListener("keydown", onInteract, { once: true });
+
+    const idleId =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(() => startLottie(), { timeout: 3_500 })
+        : null;
+    const fallbackTimer =
+      idleId === null ? window.setTimeout(() => startLottie(), 2_500) : null;
 
     return () => {
       cancelled = true;
+      window.removeEventListener("pointermove", onInteract);
+      window.removeEventListener("scroll", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
       anim?.destroy();
     };
-  }, []);
+  }, [immediate]);
 
   return (
     <span
-      ref={containerRef}
       data-lottie-widget="bizzi-ai"
       aria-hidden="true"
-      className={`pointer-events-none inline-flex items-center justify-center overflow-visible [&>svg]:h-full [&>svg]:w-full ${className}`}
-    />
+      className={`pointer-events-none relative inline-flex items-center justify-center overflow-visible ${className}`}
+    >
+      {!loaded && (
+        <svg viewBox="0 0 64 64" className="h-[70%] w-[70%]" fill="none" aria-hidden="true">
+          <circle cx="32" cy="34" r="22" fill="#1452F0" />
+          <rect x="18" y="24" width="28" height="18" rx="9" fill="#081640" />
+          <circle cx="26" cy="33" r="3" fill="#68E1FF" />
+          <circle cx="38" cy="33" r="3" fill="#68E1FF" />
+          <path d="M32 6v6" stroke="#1452F0" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="32" cy="6" r="3" fill="#F7A800" />
+        </svg>
+      )}
+      <span
+        ref={containerRef}
+        className={`absolute inset-0 inline-flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </span>
   );
 }
 

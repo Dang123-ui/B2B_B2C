@@ -8,8 +8,18 @@ const config: NextConfig = {
   transpilePackages: ["@fudii/ui", "@fudii/api-client", "@fudii/auth-client"],
   poweredByHeader: false,
   images: {
-    // Ảnh minh họa công thức/bài viết trong bản thiết kế lấy từ Unsplash; ảnh sản phẩm nằm ở /public.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    // Ảnh minh họa công thức/bài viết trong bản thiết kế lấy từ Unsplash; ảnh động từ MinIO CDN qua MEDIA_PUBLIC_HOST.
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      ...(process.env.MEDIA_PUBLIC_HOST
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: process.env.MEDIA_PUBLIC_HOST.replace(/^https?:\/\//, "").split("/")[0]!,
+            },
+          ]
+        : []),
+    ],
   },
   async redirects() {
     // URL cũ của bản thiết kế FOOD2BIZ (vd. /san-pham/abc.html) → URL mới không đuôi .html

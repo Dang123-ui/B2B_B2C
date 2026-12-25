@@ -1,9 +1,10 @@
-// Tầng truy xuất dữ liệu tập trung cho Web B2B (B1a → bàn giao sạch cho B1b).
+// Tầng truy xuất dữ liệu tập trung cho Web B2B (Single Source of Truth = Backend API / PostgreSQL).
 // - Dùng React.cache() khử trùng lặp trong cùng 1 SSR request (generateMetadata + Page).
-// - Phân tầng timeout theo mức độ ưu tiên (critical / secondary / belowFold) để lỗi 1 vùng phụ không chặn stream.
-// - Khi deploy preview Frontend thuần trên Vercel (không có API_INTERNAL_URL) hoặc khi backend offline,
-//   tự động nối sang bộ dữ liệu seed FOOD2BIZ đầy đủ (130 SKU · 13 ngành hàng · 4 eCatalogue · 16 công thức · 9 bài viết)
-//   để mọi trang sản phẩm, danh mục, eCatalogue, giải pháp, công thức chạy demo mượt 100%.
+// - Gắn Next.js Cache Tags + ISR 5 phút (PUBLIC_CACHE) để `/api/revalidate` làm mới tức thì khi Admin Publish/Unpublish.
+// - Chính sách fallback có kiểm soát:
+//   + Khi triển khai production có `API_INTERNAL_URL` → KHÔNG âm thầm dùng dữ liệu hardcode thay Backend.
+//   + Chỉ fallback sang seed khi chạy preview Frontend-only (`VERCEL && !API_INTERNAL_URL`),
+//     hoặc bật rõ `ALLOW_OFFLINE_FALLBACK=1`, hoặc môi trường development local khi Backend đang tắt.
 import {
   ApiError,
   getArticle,
@@ -26,6 +27,7 @@ import {
 } from "@fudii/api-client";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import { PUBLIC_CACHE } from "@/lib/site";
 import {
   getFallbackArticle,
@@ -54,27 +56,45 @@ export const TIER_TIMEOUT_MS = {
 
 export type DataTier = keyof typeof TIER_TIMEOUT_MS;
 
-function publicFetchInit(tier: DataTier) {
+function publicFetchInit(tier: DataTier, tags: string[] = []) {
   const signal =
     typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
       ? AbortSignal.timeout(TIER_TIMEOUT_MS[tier])
       : undefined;
-  return { ...PUBLIC_CACHE, ...(signal ? { signal } : {}) };
+  return {
+    ...PUBLIC_CACHE,
+    next: { revalidate: PUBLIC_CACHE.next.revalidate, tags },
+    ...(signal ? { signal } : {}),
+  };
 }
 
-/** Trên Vercel chưa khai báo API_INTERNAL_URL thì dùng ngay bộ dữ liệu demo (0ms latency). */
-const IS_FRONTEND_ONLY_PREVIEW = Boolean(process.env.VERCEL && !process.env.API_INTERNAL_URL);
+/** Chỉ sử dụng preview fallback ngay lập tức khi deploy Vercel Frontend-only không có API_INTERNAL_URL. */
+function isFrontendOnlyPreview(): boolean {
+  return Boolean(process.env.VERCEL && !process.env.API_INTERNAL_URL);
+}
 
-async function withDemoFallback<T>(fetcher: () => Promise<T>, fallback: () => T): Promise<T> {
-  if (IS_FRONTEND_ONLY_PREVIEW) return fallback();
+/** Chỉ cho phép fallback khi Backend offline ở dev local hoặc bật cờ kiểm soát rõ ràng. */
+function isControlledOfflineFallbackAllowed(): boolean {
+  if (isFrontendOnlyPreview()) return true;
+  if (process.env.ALLOW_OFFLINE_FALLBACK === "1") return true;
+  // Khi production có API_INTERNAL_URL → fail-closed, không âm thầm dùng dữ liệu tĩnh thay API thật.
+  if (process.env.NODE_ENV === "production" && process.env.API_INTERNAL_URL) return false;
+  return process.env.NODE_ENV !== "production";
+}
+
+async function withControlledFallback<T>(fetcher: () => Promise<T>, fallback: () => T): Promise<T> {
+  if (isFrontendOnlyPreview()) return fallback();
   try {
     return await fetcher();
   } catch (err) {
-    // Giữ nguyên HTTP 4xx thật (vd. 404 slug không tồn tại) khi backend đang sống.
+    // Luôn bảo toàn HTTP 4xx thật từ Backend (vd. 404 slug không tồn tại, 403 chưa publish).
     if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
       throw err;
     }
-    return fallback();
+    if (isControlledOfflineFallbackAllowed()) {
+      return fallback();
+    }
+    throw err;
   }
 }
 
@@ -89,23 +109,40 @@ export async function resolveOrNotFound<T>(promise: Promise<T>): Promise<T> {
 }
 
 export const getPublicCompanies = cache(() =>
-  withDemoFallback(() => getCompanies(publicFetchInit("critical")), getFallbackCompanies),
+  withControlledFallback(
+    () => getCompanies(publicFetchInit("critical", [CACHE_TAGS.companies])),
+    getFallbackCompanies,
+  ),
 );
 export const getPublicCategories = cache(() =>
-  withDemoFallback(() => getCategories(publicFetchInit("secondary")), getFallbackCategories),
+  withControlledFallback(
+    () => getCategories(publicFetchInit("secondary", [CACHE_TAGS.categories])),
+    getFallbackCategories,
+  ),
 );
 export const getPublicCategory = cache((slug: string) =>
-  withDemoFallback(
-    () => getCategory(slug, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getCategory(
+        slug,
+        publicFetchInit("critical", [CACHE_TAGS.categories, `catalog:category:${slug}`]),
+      ),
     () => getFallbackCategory(slug),
   ),
 );
 export const getPublicBrands = cache(() =>
-  withDemoFallback(() => getBrands(publicFetchInit("secondary")), getFallbackBrands),
+  withControlledFallback(
+    () => getBrands(publicFetchInit("secondary", [CACHE_TAGS.brands])),
+    getFallbackBrands,
+  ),
 );
 export const getPublicProduct = cache((slug: string) =>
-  withDemoFallback(
-    () => getProduct(slug, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getProduct(
+        slug,
+        publicFetchInit("critical", [CACHE_TAGS.products, `catalog:product:${slug}`]),
+      ),
     () => getFallbackProduct(slug),
   ),
 );
@@ -121,8 +158,11 @@ export const getPublicProducts = cache(
     tier: DataTier = "secondary",
   ) => {
     const params: ProductQuery = { q, category, brand, origin, ecatalogue, limit, offset };
-    return withDemoFallback(
-      () => searchProducts(params, publicFetchInit(tier)),
+    const tags: string[] = [CACHE_TAGS.products];
+    if (category) tags.push(`catalog:category:${category}`);
+    if (ecatalogue) tags.push(`content:ecatalogue:${ecatalogue}`);
+    return withControlledFallback(
+      () => searchProducts(params, publicFetchInit(tier, tags)),
       () => queryFallbackProducts(params),
     );
   },
@@ -142,50 +182,83 @@ export function queryPublicProducts(params: ProductQuery = {}, tier: DataTier = 
 }
 
 export const getPublicSolutions = cache(() =>
-  withDemoFallback(() => getSolutions(publicFetchInit("secondary")), getFallbackSolutions),
+  withControlledFallback(
+    () => getSolutions(publicFetchInit("secondary", [CACHE_TAGS.solutions])),
+    getFallbackSolutions,
+  ),
 );
 export const getPublicSolution = cache((segment: string) =>
-  withDemoFallback(
-    () => getSolution(segment, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getSolution(
+        segment,
+        publicFetchInit("critical", [CACHE_TAGS.solutions, `content:solution:${segment}`]),
+      ),
     () => getFallbackSolution(segment),
   ),
 );
 export const getPublicEcatalogues = cache(() =>
-  withDemoFallback(() => getEcatalogues(publicFetchInit("belowFold")), getFallbackEcatalogues),
+  withControlledFallback(
+    () => getEcatalogues(publicFetchInit("belowFold", [CACHE_TAGS.ecatalogues])),
+    getFallbackEcatalogues,
+  ),
 );
 export const getPublicEcatalogue = cache((slug: string) =>
-  withDemoFallback(
-    () => getEcatalogue(slug, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getEcatalogue(
+        slug,
+        publicFetchInit("critical", [CACHE_TAGS.ecatalogues, `content:ecatalogue:${slug}`]),
+      ),
     () => getFallbackEcatalogue(slug),
   ),
 );
 export const getPublicRecipes = cache((product?: string) =>
-  withDemoFallback(
-    () => getRecipes(product ? { product } : {}, publicFetchInit("belowFold")),
+  withControlledFallback(
+    () =>
+      getRecipes(
+        product ? { product } : {},
+        publicFetchInit("belowFold", [CACHE_TAGS.recipes]),
+      ),
     () => getFallbackRecipes(product),
   ),
 );
 export const getPublicRecipe = cache((slug: string) =>
-  withDemoFallback(
-    () => getRecipe(slug, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getRecipe(
+        slug,
+        publicFetchInit("critical", [CACHE_TAGS.recipes, `content:recipe:${slug}`]),
+      ),
     () => getFallbackRecipe(slug),
   ),
 );
 export const getPublicHubs = cache(() =>
-  withDemoFallback(() => getHubs(publicFetchInit("belowFold")), getFallbackHubs),
+  withControlledFallback(
+    () => getHubs(publicFetchInit("belowFold", [CACHE_TAGS.hubs])),
+    getFallbackHubs,
+  ),
 );
 export const getPublicArticles = cache((hub?: string) =>
-  withDemoFallback(
-    () => getArticles(hub ? { hub } : {}, publicFetchInit("belowFold")),
+  withControlledFallback(
+    () =>
+      getArticles(hub ? { hub } : {}, publicFetchInit("belowFold", [CACHE_TAGS.articles])),
     () => getFallbackArticles(hub),
   ),
 );
 export const getPublicArticle = cache((slug: string) =>
-  withDemoFallback(
-    () => getArticle(slug, publicFetchInit("critical")),
+  withControlledFallback(
+    () =>
+      getArticle(
+        slug,
+        publicFetchInit("critical", [CACHE_TAGS.articles, `content:article:${slug}`]),
+      ),
     () => getFallbackArticle(slug),
   ),
 );
 export const getPublicIndexEntries = cache(() =>
-  withDemoFallback(() => getIndexEntries(publicFetchInit("critical")), getFallbackIndexEntries),
+  withControlledFallback(
+    () => getIndexEntries(publicFetchInit("critical", [CACHE_TAGS.indexEntries])),
+    getFallbackIndexEntries,
+  ),
 );

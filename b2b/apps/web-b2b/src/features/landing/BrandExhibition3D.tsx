@@ -379,9 +379,21 @@ export function BrandExhibition3D({
       const currentY = window.scrollY;
       const deltaY = Math.abs(currentY - lastObservedScrollY);
       lastObservedScrollY = currentY;
-      st.scrollProgress = progress;
+      const rect = sectionEl.getBoundingClientRect();
+      const headerAllowance = window.innerWidth < 768 ? 64 : 78;
 
-      // Only override auto-play when user actively scrolls the page
+      // Strictly lock at 0% until the 3D section fills the viewport from the top
+      if (rect.top > headerAllowance) {
+        st.scrollProgress = 0;
+        st.targetProgress = 0;
+        st.hasEnteredView = false;
+        return;
+      }
+
+      st.scrollProgress = progress;
+      st.hasEnteredView = true;
+
+      // Only override auto-play when user actively scrolls the page inside the full-viewport runway
       if (deltaY > 2) {
         st.lastScrollAt = performance.now();
         st.targetProgress = progress;
@@ -399,7 +411,7 @@ export function BrandExhibition3D({
 
         const trigger = ScrollTrigger.create({
           trigger: sectionEl,
-          start: "top top",
+          start: "top top+=72",
           end: "bottom bottom",
           scrub: true,
           onUpdate: (self) => applyScrollProgress(self.progress),
@@ -447,7 +459,7 @@ export function BrandExhibition3D({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [reducedMotion, fallbackMode, stepReel]);
 
-  // Main Three.js 3D Trade Center Exhibition Engine
+  // Main Three.js 3D Trade Center Exhibition Engine (lazy-initialized when scrolling within 900px so initial load TBT/LCP stays fast)
   useEffect(() => {
     if (fallbackMode || reducedMotion) return;
     const container = canvasWrapRef.current;
@@ -455,7 +467,9 @@ export function BrandExhibition3D({
     if (!container || !sectionEl) return;
 
     let disposed = false;
+    let started = false;
     let rafId = 0;
+    let proximityObserver: IntersectionObserver | null = null;
     let observer: IntersectionObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let renderer: THREE.WebGLRenderer | null = null;
@@ -464,7 +478,11 @@ export function BrandExhibition3D({
     const texturesToDispose: THREE.Texture[] = [];
     let removePointerEvents: (() => void) | null = null;
 
-    void (async () => {
+    const bootThreeEngine = async () => {
+      if (started || disposed) return;
+      started = true;
+      proximityObserver?.disconnect();
+      proximityObserver = null;
       try {
         if (isLowSpecCpu()) {
           if (!disposed) setFallbackMode(true);
@@ -1180,15 +1198,12 @@ export function BrandExhibition3D({
           (entries) => {
             const visible = Boolean(entries[0]?.isIntersecting);
             animRef.current.inViewport = visible;
-            if (visible && !animRef.current.hasEnteredView) {
-              animRef.current.hasEnteredView = true;
-            }
           },
-          { threshold: 0.08, rootMargin: "120px 0px" },
+          { threshold: 0.01, rootMargin: "120px 0px" },
         );
         observer.observe(sectionEl);
 
-        // ─── Main 60 FPS Cinema Render Loop (Auto-Play + Scroll Sync) ────────────
+        // ─── Main 60 FPS Cinema Render Loop (Full-Viewport Gate + Auto-Play + Scroll Sync) ──
         const lookVec = new T.Vector3();
         let lastTime = performance.now();
 
@@ -1202,10 +1217,35 @@ export function BrandExhibition3D({
           const st = animRef.current;
           if (!st.inViewport) return;
 
-          // Automatic cinema tour: advances smoothly 0 -> 1 (~9.5s full tour) whenever
-          // the section is in view and the user isn't actively scrolling back/forth!
+          // Gate: NEVER start the 3D tour while scrolling down from above until the section
+          // occupies the full viewport (rect.top reaches the sticky header threshold).
+          const rect = sectionEl.getBoundingClientRect();
+          const headerAllowance = window.innerWidth < 768 ? 64 : 78;
+          const isAboveSection = rect.top > headerAllowance;
+          const isFillingViewport =
+            rect.top <= headerAllowance && rect.bottom >= window.innerHeight * 0.65;
+
+          if (isAboveSection) {
+            st.hasEnteredView = false;
+            st.targetProgress = 0;
+            st.currentProgress = 0;
+            if (st.progressReported !== 0) {
+              st.progressReported = 0;
+              setTourProgress(0);
+            }
+          } else if (isFillingViewport) {
+            if (!st.hasEnteredView) {
+              st.hasEnteredView = true;
+              // Reset scroll timestamp briefly so tour starts smoothly from 0% right when full-viewport locks
+              st.lastScrollAt = 0;
+            }
+          }
+
+          // Automatic cinema tour: advances smoothly 0 -> 1 (~9.5s full tour) ONLY once
+          // the section fills the viewport and user isn't actively scrubbing back/forth!
           const msSinceScroll = now - st.lastScrollAt;
           if (
+            isFillingViewport &&
             st.autoPlayEnabled &&
             st.hasEnteredView &&
             msSinceScroll > 650 &&
@@ -1339,11 +1379,26 @@ export function BrandExhibition3D({
           setFallbackMode(true);
         }
       }
-    })();
+    };
+
+    if (typeof IntersectionObserver !== "undefined") {
+      proximityObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            void bootThreeEngine();
+          }
+        },
+        { rootMargin: "900px 0px" },
+      );
+      proximityObserver.observe(sectionEl);
+    } else {
+      void bootThreeEngine();
+    }
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      proximityObserver?.disconnect();
       observer?.disconnect();
       resizeObserver?.disconnect();
       removePointerEvents?.();
@@ -1378,6 +1433,7 @@ export function BrandExhibition3D({
         {!isStaticOrFallback ? (
           <div
             ref={canvasWrapRef}
+            role="region"
             className={`f2b-exhibit-canvas-wrap ${isReelVisible ? "is-reel-interactive" : ""} ${
               isDragging ? "is-dragging" : ""
             }`}

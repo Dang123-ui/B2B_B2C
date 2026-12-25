@@ -665,7 +665,7 @@ export function ModelAccordionSection({ content }: { content: Pp27sContent }) {
                   }`}
                 >
                   {tab.label}
-                  <small className="text-xs font-bold text-[#8A93A3]">{tab.items.length}</small>
+                  <small className="text-xs font-bold text-[#556074]">{tab.items.length}</small>
                   {isSelected && (
                     <span
                       aria-hidden="true"
@@ -958,7 +958,7 @@ export function ModelAccordionSection({ content }: { content: Pp27sContent }) {
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="shrink-0 font-mono text-xs font-extrabold tabular-nums text-[#0E1A33]">
                   {String(safeIndex + 1).padStart(2, "0")}{" "}
-                  <span className="text-[#8A93A3]">/ {String(totalCount).padStart(2, "0")}</span>
+                  <span className="text-[#556074]">/ {String(totalCount).padStart(2, "0")}</span>
                 </span>
                 <span className="truncate text-xs font-bold text-[#4A5568]">
                   {activeEntry.tabLabel} — {activeEntry.item.name}

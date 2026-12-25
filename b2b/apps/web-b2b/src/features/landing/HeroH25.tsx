@@ -38,8 +38,9 @@ export interface HeroLiveMetrics {
 const PERSPECTIVE = 1200;
 const IMG_W = 1600;
 const IMG_H = 900;
-const OBJ_POS_X = 0.6;
-const OBJ_POS_Y = 0.42;
+// Exact normalized coordinates of the two clasping hands (05-handshake.webp) inside the 1600x900 master frame
+const HANDSHAKE_IMG_X = 0.48;
+const HANDSHAKE_IMG_Y = 0.517;
 
 const HERO_LAYERS = {
   baseWebp: "/images/v39/hero/hero.webp",
@@ -55,12 +56,22 @@ const SCALE_BLDG_LEFT = ((PERSPECTIVE - -240) / PERSPECTIVE) * 1.03;
 const SCALE_BLDG_BOTTOM = ((PERSPECTIVE - -160) / PERSPECTIVE) * 1.025;
 const SCALE_HUMAN = (PERSPECTIVE - 100) / PERSPECTIVE;
 
+/**
+ * Computes cover geometry for the 1600x900 multi-layer scene so the central handshake
+ * (48%, 51.7%) stays dead-centered on EVERY viewport (mobile portrait, tablet, laptop, desktop)
+ * while still covering 100% of the container with zero edge gaps.
+ */
 function computeCoverRect(containerW: number, containerH: number) {
   const scale = Math.max(containerW / IMG_W, containerH / IMG_H);
   const w = IMG_W * scale;
   const h = IMG_H * scale;
-  const left = (containerW - w) * OBJ_POS_X;
-  const top = (containerH - h) * OBJ_POS_Y;
+
+  const rawLeft = containerW * 0.5 - w * HANDSHAKE_IMG_X;
+  const rawTop = containerH * 0.48 - h * HANDSHAKE_IMG_Y;
+
+  const left = Math.max(containerW - w, Math.min(0, rawLeft));
+  const top = Math.max(containerH - h, Math.min(0, rawTop));
+
   return { left, top, width: w, height: h, scale };
 }
 
@@ -199,6 +210,10 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       section.style.setProperty("--hero-cover-top", `${cover.top.toFixed(2)}px`);
       section.style.setProperty("--hero-cover-w", `${cover.width.toFixed(2)}px`);
       section.style.setProperty("--hero-cover-h", `${cover.height.toFixed(2)}px`);
+      // Match Z-plane transform-origin exactly to viewport perspective-origin (50%, 50%)
+      // so translateZ(z) * scale((P-z)/P) produces 0.00px layer drift on every aspect ratio!
+      section.style.setProperty("--hero-origin-x", `${(w * 0.5 - cover.left).toFixed(2)}px`);
+      section.style.setProperty("--hero-origin-y", `${(h * 0.5 - cover.top).toFixed(2)}px`);
 
       const isDesktop = w >= 1024;
       const isTablet = w >= 768 && w < 1024;
@@ -298,63 +313,63 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
 
       const mm = gsap.matchMedia();
 
-      // 1. Clean Ghost-Free Choreographed Layer Entrance (~2.5s, dedicated wrappers -> 0 conflict with pointer/scroll)
-      // All 6 layer entrance wrappers start at CSS opacity:0 on desktop so the static hero never flashes or ghosts;
-      // cut layers assemble cleanly on pure navy first, then base-hero fades in behind them to illuminate the sky.
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      // Unified GSAP Motion System (Desktop + Tablet + Mobile):
+      // - Dedicated `*EnterRef` wrappers handle choreographed layer entrance (ZERO conflict with `dollyNodes` ScrollTrigger!)
+      // - `dollyNodes` & `handshakeScrollZoomRef` are owned exclusively by ScrollTrigger for rock-solid scroll zoom.
+      // - Pointer 3D camera parallax runs only on >=768px non-touch devices.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const vw = window.innerWidth;
+        const isDesktop = vw >= 1024;
+        const isTablet = vw >= 768 && vw < 1024;
+        const enterScale = isDesktop ? 1 : isTablet ? 0.68 : 0.42;
+        const scrollFactor = isDesktop ? 1 : isTablet ? 0.65 : 0.48;
 
-        // Gentle cinematic camera settle shared across all layers
-        tl.fromTo(
-          dollyNodes,
-          { scale: 1.055 },
-          { scale: 1, duration: 2.35, ease: "power2.out" },
-          0,
-        );
+        // 1. Choreographed 6-Layer Entrance (~2.4s, pure GPU transforms on dedicated wrappers)
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
         // Beat 1: Architecture glides into frame cleanly
         if (buildingLeftEnterRef.current) {
           tl.fromTo(
             buildingLeftEnterRef.current,
-            { x: -190, y: -125, scale: 1.08, opacity: 0 },
+            { x: -190 * enterScale, y: -125 * enterScale, scale: 1.08, opacity: 0 },
             { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.25, ease: "power3.out" },
-            0.08,
+            0.06,
           );
         }
         if (buildingBottomEnterRef.current) {
           tl.fromTo(
             buildingBottomEnterRef.current,
-            { x: 65, y: 185, scale: 1.08, opacity: 0 },
+            { x: 65 * enterScale, y: 185 * enterScale, scale: 1.08, opacity: 0 },
             { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.3, ease: "power3.out" },
-            0.22,
+            0.2,
           );
         }
 
-        // Beat 2: Two partners reach in symmetrically from opposite corners (zero ghosting behind them!)
+        // Beat 2: Two partners reach in symmetrically from opposite corners (zero ghosting behind them)
         if (leftPersonEnterRef.current) {
           tl.fromTo(
             leftPersonEnterRef.current,
-            { x: -240, y: 165, scale: 0.94, opacity: 0 },
+            { x: -240 * enterScale, y: 165 * enterScale, scale: 0.94, opacity: 0 },
             { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.25, ease: "power3.out" },
-            0.55,
+            0.52,
           );
         }
         if (rightPersonEnterRef.current) {
           tl.fromTo(
             rightPersonEnterRef.current,
-            { x: 240, y: -165, scale: 0.94, opacity: 0 },
+            { x: 240 * enterScale, y: -165 * enterScale, scale: 0.94, opacity: 0 },
             { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.25, ease: "power3.out" },
-            0.55,
+            0.52,
           );
         }
 
-        // Beat 3: Handshake joins naturally at the center meeting point (48% 51.7%)
+        // Beat 3: Handshake locks in naturally at the center meeting point (48% 51.7%)
         if (handshakeEnterRef.current) {
           tl.fromTo(
             handshakeEnterRef.current,
-            { scale: 0.84, opacity: 0 },
+            { scale: 0.82, opacity: 0 },
             { scale: 1, opacity: 1, duration: 0.85, ease: "power3.out" },
-            1.25,
+            1.18,
           );
         }
 
@@ -362,9 +377,9 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
         if (baseEnterRef.current) {
           tl.fromTo(
             baseEnterRef.current,
-            { opacity: 0 },
-            { opacity: 1, duration: 0.95, ease: "power2.inOut" },
-            1.65,
+            { scale: 1.04, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.95, ease: "power2.inOut" },
+            1.55,
           );
         }
 
@@ -372,180 +387,199 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
         if (primaryLineRef.current) {
           tl.fromTo(
             primaryLineRef.current,
-            { y: 20, opacity: 0.88 },
+            { y: 20 * enterScale, opacity: 0.88 },
             { y: 0, opacity: 1, duration: 0.95, ease: "power3.out" },
-            0.35,
+            0.3,
           );
         }
         if (secondaryLineRef.current) {
           tl.fromTo(
             secondaryLineRef.current,
-            { y: 24, opacity: 0.88 },
+            { y: 24 * enterScale, opacity: 0.88 },
             { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" },
-            0.55,
+            0.5,
           );
         }
         if (descRef.current) {
           tl.fromTo(
             descRef.current,
-            { y: 14, opacity: 0.88 },
+            { y: 14 * enterScale, opacity: 0.88 },
             { y: 0, opacity: 1, duration: 0.95, ease: "power3.out" },
-            0.78,
+            0.72,
           );
         }
         if (foregroundUiRef.current) {
           tl.fromTo(
             foregroundUiRef.current,
-            { y: 16, opacity: 0.88 },
+            { y: 16 * enterScale, opacity: 0.88 },
             { y: 0, opacity: 1, duration: 0.95, ease: "power3.out" },
-            0.96,
+            0.9,
           );
         }
-      });
 
-      // 2. Interactive 3D Mouse Camera + Differential Z Parallax + Bold Scroll Zoom on 05-handshake
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const isDesktop = window.innerWidth >= 1024;
-        const factor = isDesktop ? 1 : 0.45;
+        // 2. Interactive 3D Mouse Camera + Differential Z Parallax (Desktop & Tablet pointer)
+        let cleanupPointer: (() => void) | null = null;
+        if (vw >= 768) {
+          const factor = isDesktop ? 1 : 0.45;
 
-        const camRotXList = cameraNodes.map((n) =>
-          gsap.quickTo(n, "rotationX", { duration: 0.78, ease: "power3.out" }),
-        );
-        const camRotYList = cameraNodes.map((n) =>
-          gsap.quickTo(n, "rotationY", { duration: 0.78, ease: "power3.out" }),
-        );
+          const camRotXList = cameraNodes.map((n) =>
+            gsap.quickTo(n, "rotationX", { duration: 0.78, ease: "power3.out" }),
+          );
+          const camRotYList = cameraNodes.map((n) =>
+            gsap.quickTo(n, "rotationY", { duration: 0.78, ease: "power3.out" }),
+          );
 
-        const baseX = baseMotionRef.current
-          ? gsap.quickTo(baseMotionRef.current, "x", { duration: 0.86, ease: "power3.out" })
-          : null;
-        const baseY = baseMotionRef.current
-          ? gsap.quickTo(baseMotionRef.current, "y", { duration: 0.86, ease: "power3.out" })
-          : null;
-        const blX = buildingLeftMotionRef.current
-          ? gsap.quickTo(buildingLeftMotionRef.current, "x", { duration: 0.8, ease: "power3.out" })
-          : null;
-        const blY = buildingLeftMotionRef.current
-          ? gsap.quickTo(buildingLeftMotionRef.current, "y", { duration: 0.8, ease: "power3.out" })
-          : null;
-        const bbX = buildingBottomMotionRef.current
-          ? gsap.quickTo(buildingBottomMotionRef.current, "x", {
-              duration: 0.78,
-              ease: "power3.out",
-            })
-          : null;
-        const bbY = buildingBottomMotionRef.current
-          ? gsap.quickTo(buildingBottomMotionRef.current, "y", {
-              duration: 0.78,
-              ease: "power3.out",
-            })
-          : null;
+          const baseX = baseMotionRef.current
+            ? gsap.quickTo(baseMotionRef.current, "x", { duration: 0.86, ease: "power3.out" })
+            : null;
+          const baseY = baseMotionRef.current
+            ? gsap.quickTo(baseMotionRef.current, "y", { duration: 0.86, ease: "power3.out" })
+            : null;
+          const blX = buildingLeftMotionRef.current
+            ? gsap.quickTo(buildingLeftMotionRef.current, "x", {
+                duration: 0.8,
+                ease: "power3.out",
+              })
+            : null;
+          const blY = buildingLeftMotionRef.current
+            ? gsap.quickTo(buildingLeftMotionRef.current, "y", {
+                duration: 0.8,
+                ease: "power3.out",
+              })
+            : null;
+          const bbX = buildingBottomMotionRef.current
+            ? gsap.quickTo(buildingBottomMotionRef.current, "x", {
+                duration: 0.78,
+                ease: "power3.out",
+              })
+            : null;
+          const bbY = buildingBottomMotionRef.current
+            ? gsap.quickTo(buildingBottomMotionRef.current, "y", {
+                duration: 0.78,
+                ease: "power3.out",
+              })
+            : null;
 
-        // Lockstep human parallax across 03-person-left + 04-person-right + 05-handshake -> 0 wrist disconnect
-        const humanXList = humanMotionNodes.map((n) =>
-          gsap.quickTo(n, "x", { duration: 0.72, ease: "power3.out" }),
-        );
-        const humanYList = humanMotionNodes.map((n) =>
-          gsap.quickTo(n, "y", { duration: 0.72, ease: "power3.out" }),
-        );
+          // Lockstep human parallax across 03-person-left + 04-person-right + 05-handshake -> 0 wrist disconnect
+          const humanXList = humanMotionNodes.map((n) =>
+            gsap.quickTo(n, "x", { duration: 0.72, ease: "power3.out" }),
+          );
+          const humanYList = humanMotionNodes.map((n) =>
+            gsap.quickTo(n, "y", { duration: 0.72, ease: "power3.out" }),
+          );
 
-        const h1PrimaryX = primaryLineRef.current
-          ? gsap.quickTo(primaryLineRef.current, "x", { duration: 0.76, ease: "power3.out" })
-          : null;
-        const h1PrimaryY = primaryLineRef.current
-          ? gsap.quickTo(primaryLineRef.current, "y", { duration: 0.76, ease: "power3.out" })
-          : null;
-        const h1SecX = secondaryLineRef.current
-          ? gsap.quickTo(secondaryLineRef.current, "x", { duration: 0.74, ease: "power3.out" })
-          : null;
-        const h1SecY = secondaryLineRef.current
-          ? gsap.quickTo(secondaryLineRef.current, "y", { duration: 0.74, ease: "power3.out" })
-          : null;
-        const descX = descRef.current
-          ? gsap.quickTo(descRef.current, "x", { duration: 0.8, ease: "power3.out" })
-          : null;
-        const descY = descRef.current
-          ? gsap.quickTo(descRef.current, "y", { duration: 0.8, ease: "power3.out" })
-          : null;
+          const h1PrimaryX = primaryLineRef.current
+            ? gsap.quickTo(primaryLineRef.current, "x", { duration: 0.76, ease: "power3.out" })
+            : null;
+          const h1PrimaryY = primaryLineRef.current
+            ? gsap.quickTo(primaryLineRef.current, "y", { duration: 0.76, ease: "power3.out" })
+            : null;
+          const h1SecX = secondaryLineRef.current
+            ? gsap.quickTo(secondaryLineRef.current, "x", { duration: 0.74, ease: "power3.out" })
+            : null;
+          const h1SecY = secondaryLineRef.current
+            ? gsap.quickTo(secondaryLineRef.current, "y", { duration: 0.74, ease: "power3.out" })
+            : null;
+          const descX = descRef.current
+            ? gsap.quickTo(descRef.current, "x", { duration: 0.8, ease: "power3.out" })
+            : null;
+          const descY = descRef.current
+            ? gsap.quickTo(descRef.current, "y", { duration: 0.8, ease: "power3.out" })
+            : null;
 
-        const applyPointer = (nx: number, ny: number) => {
-          const rotY = nx * 2.5 * factor;
-          const rotX = -ny * 1.7 * factor;
-          for (const fn of camRotYList) fn(rotY);
-          for (const fn of camRotXList) fn(rotX);
+          const applyPointer = (nx: number, ny: number) => {
+            const rotY = nx * 2.5 * factor;
+            const rotX = -ny * 1.7 * factor;
+            for (const fn of camRotYList) fn(rotY);
+            for (const fn of camRotXList) fn(rotX);
 
-          baseX?.(-nx * 3 * factor);
-          baseY?.(-ny * 2 * factor);
+            baseX?.(-nx * 3 * factor);
+            baseY?.(-ny * 2 * factor);
 
-          blX?.(-nx * 8 * factor);
-          blY?.(-ny * 6 * factor);
+            blX?.(-nx * 8 * factor);
+            blY?.(-ny * 6 * factor);
 
-          bbX?.(-nx * 12 * factor);
-          bbY?.(-ny * 9 * factor);
+            bbX?.(-nx * 12 * factor);
+            bbY?.(-ny * 9 * factor);
 
-          const hDx = nx * 16 * factor;
-          const hDy = ny * 11 * factor;
-          for (const fn of humanXList) fn(hDx);
-          for (const fn of humanYList) fn(hDy);
+            const hDx = nx * 16 * factor;
+            const hDy = ny * 11 * factor;
+            for (const fn of humanXList) fn(hDx);
+            for (const fn of humanYList) fn(hDy);
 
-          h1PrimaryX?.(nx * 4.5 * factor);
-          h1PrimaryY?.(ny * 3 * factor);
-          h1SecX?.(nx * 6.5 * factor);
-          h1SecY?.(ny * 4 * factor);
+            h1PrimaryX?.(nx * 4.5 * factor);
+            h1PrimaryY?.(ny * 3 * factor);
+            h1SecX?.(nx * 6.5 * factor);
+            h1SecY?.(ny * 4 * factor);
 
-          descX?.(nx * 2.5 * factor);
-          descY?.(ny * 1.8 * factor);
-        };
+            descX?.(nx * 2.5 * factor);
+            descY?.(ny * 1.8 * factor);
+          };
 
-        const onPointerMove = (e: PointerEvent) => {
-          if (e.pointerType === "touch") return;
-          const r = section.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
-          const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-          const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-          applyPointer(nx, ny);
-        };
+          const onPointerMove = (e: PointerEvent) => {
+            if (e.pointerType === "touch") return;
+            const r = section.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return;
+            const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+            const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+            applyPointer(nx, ny);
+          };
 
-        const onPointerLeave = () => {
-          applyPointer(0, 0);
-        };
+          const onPointerLeave = () => {
+            applyPointer(0, 0);
+          };
 
-        section.addEventListener("pointermove", onPointerMove, { passive: true });
-        section.addEventListener("pointerleave", onPointerLeave, { passive: true });
+          section.addEventListener("pointermove", onPointerMove, { passive: true });
+          section.addEventListener("pointerleave", onPointerLeave, { passive: true });
+          cleanupPointer = () => {
+            section.removeEventListener("pointermove", onPointerMove);
+            section.removeEventListener("pointerleave", onPointerLeave);
+          };
+        }
 
-        // ScrollTrigger: subtle scene dolly + BOLD 2.15x GSAP zoom on layer 05-handshake
-        // Counter-drifts downward (+205px) so the zoomed handshake stays prominently framed as user scrolls!
+        // 3. ScrollTrigger: subtle scene dolly + BOLD GSAP zoom on layer 05-handshake (Desktop + Mobile!)
+        // Counter-drifts downward so the zoomed handshake stays prominently framed as user scrolls!
         const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
             end: "bottom top",
             scrub: 0.45,
+            invalidateOnRefresh: true,
           },
         });
 
         scrollTl.to(
           dollyNodes,
           {
-            scale: 1 + 0.06 * factor,
-            y: -14 * factor,
+            scale: 1 + 0.06 * scrollFactor,
+            y: -14 * scrollFactor,
             ease: "none",
           },
           0,
         );
 
         if (buildingLeftMotionRef.current) {
-          scrollTl.to(buildingLeftMotionRef.current, { yPercent: -3.2 * factor, ease: "none" }, 0);
+          scrollTl.to(
+            buildingLeftMotionRef.current,
+            { yPercent: -3.2 * scrollFactor, ease: "none" },
+            0,
+          );
         }
         if (buildingBottomMotionRef.current) {
-          scrollTl.to(buildingBottomMotionRef.current, { yPercent: 3.4 * factor, ease: "none" }, 0);
+          scrollTl.to(
+            buildingBottomMotionRef.current,
+            { yPercent: 3.4 * scrollFactor, ease: "none" },
+            0,
+          );
         }
 
         if (handshakeScrollZoomRef.current) {
           scrollTl.to(
             handshakeScrollZoomRef.current,
             {
-              scale: 1 + 1.15 * factor,
-              y: 205 * factor,
+              scale: 1 + 1.15 * scrollFactor,
+              y: 205 * scrollFactor,
               ease: "none",
             },
             0,
@@ -555,9 +589,14 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
           scrollTl.to(handshakeScrimRef.current, { opacity: 0, ease: "none" }, 0);
         }
 
+        const refreshTimer = window.setTimeout(() => {
+          ScrollTrigger.refresh();
+        }, 250);
+
         return () => {
-          section.removeEventListener("pointermove", onPointerMove);
-          section.removeEventListener("pointerleave", onPointerLeave);
+          window.clearTimeout(refreshTimer);
+          cleanupPointer?.();
+          tl.kill();
           scrollTl.kill();
         };
       });
@@ -577,23 +616,9 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       aria-labelledby="h25t"
       className="v39-h25 v39-h25-3d"
     >
-      {/* Mobile static fallback (original hero.webp + CMS hero.jpg) */}
-      <picture className="pointer-events-none absolute inset-0 z-[1] block h-full w-full md:hidden">
-        <source srcSet={HERO_LAYERS.baseWebp} type="image/webp" />
-        <img
-          src={content.imageUrl}
-          alt={content.imageAlt}
-          fetchPriority="high"
-          decoding="async"
-          width={IMG_W}
-          height={IMG_H}
-          className="h-full w-full object-cover object-[center_20%]"
-        />
-      </picture>
-
       {/* LAYER 1 (z:1) — Deepest Background: Original Hero Photo + Left Building + Bottom Building */}
       <div
-        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[1] hidden overflow-hidden md:block"
+        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[1] overflow-hidden"
         aria-hidden="true"
       >
         <div ref={bgDollyRef} className="v39-h25-dolly absolute inset-0">
@@ -605,6 +630,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(-400px) scale(${SCALE_BASE.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                   zIndex: 1,
                 }}
               >
@@ -635,6 +661,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(-240px) scale(${SCALE_BLDG_LEFT.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                   zIndex: 3,
                 }}
               >
@@ -666,6 +693,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(-160px) scale(${SCALE_BLDG_BOTTOM.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                   zIndex: 4,
                 }}
               >
@@ -698,7 +726,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       {/* LAYER 2 (z:12) — 03-person-left.webp: sits ABOVE Description (z:10); fades smoothly on Description hover */}
       <div
         ref={leftPersonLayerRef}
-        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[12] hidden overflow-hidden md:block"
+        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[12] overflow-hidden"
         aria-hidden="true"
       >
         <div ref={leftPersonDollyRef} className="v39-h25-dolly absolute inset-0">
@@ -709,6 +737,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(100px) scale(${SCALE_HUMAN.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                 }}
               >
                 <div
@@ -748,7 +777,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       {/* LAYER 3 (z:18) — 04-person-right.webp: sits ABOVE PrimaryHeadline (z:15); fades smoothly on PrimaryHeadline hover */}
       <div
         ref={rightPersonLayerRef}
-        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[18] hidden overflow-hidden md:block"
+        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[18] overflow-hidden"
         aria-hidden="true"
       >
         <div ref={rightPersonDollyRef} className="v39-h25-dolly absolute inset-0">
@@ -759,6 +788,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(100px) scale(${SCALE_HUMAN.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                 }}
               >
                 <div
@@ -791,7 +821,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
       {/* LAYER 4 (z:20) — 05-handshake.webp: heroic focal pop on entrance + bold 2.15x GSAP ScrollTrigger zoom */}
       <div
         ref={handshakeLayerRef}
-        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[20] hidden overflow-hidden md:block"
+        className="v39-h25-viewport pointer-events-none absolute inset-0 z-[20] overflow-hidden"
         aria-hidden="true"
       >
         <div ref={handshakeDollyRef} className="v39-h25-dolly absolute inset-0">
@@ -802,6 +832,7 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
                 className="pointer-events-none absolute inset-0"
                 style={{
                   transform: `translateZ(100px) scale(${SCALE_HUMAN.toFixed(4)})`,
+                  transformOrigin: "var(--hero-origin-x, 50%) var(--hero-origin-y, 50%)",
                 }}
               >
                 <div
@@ -865,9 +896,9 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
             id="h25t"
             className="v39-fd m-0 mb-[18px] text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-white"
           >
-            {/* z:15 — Primary Headline: sits BELOW 04-person-right (z:18); hovering smoothly reveals full text */}
+            {/* z:15 (desktop) — Primary Headline: sits BELOW 04-person-right (z:18); on mobile stays crisp at z:25 */}
             <span
-              className="v39-h25-headline-shift relative z-[15] inline-block cursor-default"
+              className="v39-h25-headline-shift relative z-[25] inline-block cursor-default md:z-[15]"
               onMouseEnter={() => handleRevealPrimary(true)}
               onMouseLeave={() => handleRevealPrimary(false)}
               onFocus={() => handleRevealPrimary(true)}
@@ -894,13 +925,13 @@ export function HeroH25({ content, metrics }: { content: H25Content; metrics: He
             </span>
           </h1>
 
-          {/* z:10 — Description: EXACT baseline position (DO NOT MOVE), sits BELOW 03-person-left (z:12); hovering reveals full paragraph crisply */}
+          {/* z:10 (desktop) — Description: EXACT baseline position (DO NOT MOVE), sits BELOW 03-person-left (z:12); on mobile stays readable at z:25 */}
           <p
             ref={descRef}
             data-hero-description="true"
             onMouseEnter={() => handleRevealDescription(true)}
             onMouseLeave={() => handleRevealDescription(false)}
-            className="relative z-[10] m-0 mb-[30px] max-w-[500px] cursor-default text-[clamp(16px,1.35vw,19px)] leading-[1.55] text-[#E3E9F7] transition-all duration-300 hover:text-white hover:[text-shadow:0_2px_18px_rgba(8,22,64,0.95)]"
+            className="relative z-[25] m-0 mb-[30px] max-w-[500px] cursor-default text-[clamp(16px,1.35vw,19px)] leading-[1.55] text-[#E3E9F7] transition-all duration-300 hover:text-white hover:[text-shadow:0_2px_18px_rgba(8,22,64,0.95)] md:z-[10]"
           >
             {content.description}
           </p>

@@ -940,7 +940,7 @@
   backface-visibility: hidden;
 }
 
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .v39-h25-enter-layer {
     opacity: 0;
   }

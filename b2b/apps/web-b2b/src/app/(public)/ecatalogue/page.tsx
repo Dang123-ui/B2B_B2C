@@ -33,8 +33,9 @@ export default async function EcataloguesPage() {
       <Breadcrumbs items={[{ name: "eCatalogue", path: "/ecatalogue" }]} />
       <h1 className="text-3xl font-bold text-foreground">eCatalogue theo kênh bán</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        4 bộ danh mục chọn sẵn theo đúng tệp khách và mô hình cửa hàng — xem quy cách thùng, xuất
-        xứ, thương hiệu và thêm nhanh vào danh sách báo giá.
+        {items.length > 0 ? `${items.length} bộ` : "Bộ"} danh mục chọn sẵn theo đúng tệp khách và mô
+        hình cửa hàng — xem quy cách thùng, xuất xứ, thương hiệu và thêm nhanh vào danh sách báo
+        giá.
       </p>
       <ul className="mt-6 grid gap-6 sm:grid-cols-2">
         {items.map((e, idx) => {

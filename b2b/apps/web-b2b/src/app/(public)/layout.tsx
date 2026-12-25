@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BizziAiWidget } from "@/components/BizziAiWidget";
 import { ContactWidget } from "@/components/ContactWidget";
 import { JsonLd } from "@/components/JsonLd";
+import { PublicRealtimeSync } from "@/components/PublicRealtimeSync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getPublicCategories, getPublicCompanies, getPublicEcatalogues } from "@/lib/data";
@@ -20,8 +21,10 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     getPublicEcatalogues().catch(() => []),
     getSiteSettings(),
   ]);
+  const realtimeEnabled = !(process.env.VERCEL && !process.env.API_INTERNAL_URL);
   return (
     <>
+      <PublicRealtimeSync enabled={realtimeEnabled} />
       <a
         href="#noi-dung"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-[#0A35A6] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
