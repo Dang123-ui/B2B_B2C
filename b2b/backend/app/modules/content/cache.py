@@ -22,8 +22,8 @@ from app.modules.cms.models import CacheVersion
 cache = Redis.from_url(
     get_settings().redis_url,
     decode_responses=True,
-    socket_timeout=0.02,
-    socket_connect_timeout=0.02,
+    socket_timeout=0.15,
+    socket_connect_timeout=0.15,
     max_connections=32,
     retry=Retry(NoBackoff(), 0),
 )
