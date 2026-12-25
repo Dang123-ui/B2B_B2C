@@ -215,7 +215,9 @@ class AuditLog(Base):
         Index("ix_audit_logs_item_time", "item_id", "occurred_at", "id"),
     )
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), Identity(), primary_key=True
+    )
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -284,6 +286,7 @@ class RecipeIngredient(Base):
 
 
 class ArticleProduct(Base):
+    original_slug: Mapped[str | None] = mapped_column(String(160))
     __tablename__ = "article_products"
     __table_args__ = (
         ForeignKeyConstraint(

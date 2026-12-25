@@ -12,5 +12,19 @@ celery_app.conf.update(
     result_expires=3600,
     broker_connection_retry_on_startup=True,
     # Celery Beat: lịch chạy định kỳ. heartbeat chứng minh beat + worker đang hoạt động.
-    beat_schedule={"worker-heartbeat": {"task": "app.worker.tasks.heartbeat", "schedule": 30.0}},
+    worker_prefetch_multiplier=1,
+    beat_schedule={
+        "publication-relay": {
+            "task": "app.worker.tasks.relay_publications",
+            "schedule": 2.0,
+            "options": {"expires": 4},
+        },
+        "media": {
+            "task": "app.worker.tasks.media_batch",
+            "schedule": 3.0,
+            "options": {"expires": 6},
+        },
+        "media-cleanup": {"task": "app.worker.tasks.clean_uploads", "schedule": 3600.0},
+        "worker-heartbeat": {"task": "app.worker.tasks.heartbeat", "schedule": 30.0},
+    },
 )

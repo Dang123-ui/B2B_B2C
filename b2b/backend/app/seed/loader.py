@@ -1,13 +1,14 @@
 """Nạp dữ liệu tham chiếu chỉ cho các khóa chưa có; không ghi đè bản biên tập."""
 
 import json
+import re
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.text import normalize
-from app.modules.catalog.models import Category, Company, Product
+from app.modules.catalog.models import Brand, Category, Company, Product
 from app.modules.content.models import Article, Ecatalogue, KnowledgeHub, Recipe, Solution
 
 DATA_FILE = Path(__file__).with_name("reference_data.json")
@@ -35,7 +36,7 @@ def load_reference(db: Session, path: Path = DATA_FILE) -> dict[str, int]:
     slug_of = {p["code"]: p["slug"] for p in data["products"]}
 
     for c in data["companies"]:
-        _upsert(db, Company, "code", c)
+        _upsert(db, Company, "code", {"published": True} | c)
     for i, c in enumerate(data["categories"]):
         _upsert(db, Category, "slug", {
             "slug": c["slug"], "name": c["name"], "description": c["description"],
@@ -43,6 +44,14 @@ def load_reference(db: Session, path: Path = DATA_FILE) -> dict[str, int]:
             "sort_order": i, "source_note": SOURCE_NOTE,
             "search_text": normalize(f"{c['name']} {c['description'] or ''}")[:4000],
         })  # fmt: skip
+    db.flush()
+    for brand in sorted({p["brand"] for p in data["products"]}):
+        _upsert(
+            db,
+            Brand,
+            "name",
+            {"name": brand, "slug": re.sub("[^a-z0-9]+", "-", normalize(brand)).strip("-")},
+        )
     db.flush()
     for p in data["products"]:
         _upsert(db, Product, "code", {
@@ -75,7 +84,7 @@ def load_reference(db: Session, path: Path = DATA_FILE) -> dict[str, int]:
             "search_text": normalize(f"{a['title']} {_text_of(a['body'])}")[:4000],
         })  # fmt: skip
     for h in data["knowledge_hubs"]:
-        _upsert(db, KnowledgeHub, "slug", h)
+        _upsert(db, KnowledgeHub, "slug", {"published": True} | h)
     for e in data["ecatalogues"]:
         _upsert(
             db,

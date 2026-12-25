@@ -10,7 +10,21 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+url = get_settings().database_url
+options = (
+    dict(
+        pool_size=5,
+        max_overflow=5,
+        pool_timeout=3,
+        connect_args={
+            "connect_timeout": 4,
+            "options": "-c statement_timeout=8000 -c lock_timeout=3000",
+        },
+    )
+    if url.startswith("postgresql")
+    else {}
+)
+engine = create_engine(url, pool_pre_ping=True, hide_parameters=True, **options)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

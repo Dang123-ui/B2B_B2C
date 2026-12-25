@@ -26,6 +26,7 @@ class Permission(StrEnum):
     ADMIN_ACCESS = "admin:access"
     ACCOUNTS_MANAGE = "accounts:manage"
     CONTENT_MANAGE = "content:manage"
+    CONTENT_PUBLISH = "content:publish"
     PORTAL_ACCESS = "portal:access"
     CREATOR_ACCESS = "creator:access"
 

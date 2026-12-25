@@ -2,10 +2,10 @@ from sqlalchemy import JSON, Boolean, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
-from app.core.models import PublishableMixin, TimestampMixin
+from app.core.models import PublishableMixin
 
 
-class Company(TimestampMixin, Base):
+class Company(PublishableMixin, Base):
     """Công ty nhập khẩu/phân phối (vd. Phát Kiến Gia) — thông tin liên hệ công khai."""
 
     __tablename__ = "companies"
@@ -20,6 +20,22 @@ class Company(TimestampMixin, Base):
     email: Mapped[str | None] = mapped_column(String(200))
     address: Mapped[str | None] = mapped_column(String(500))
     zalo: Mapped[str | None] = mapped_column(String(300))
+
+    image_url: Mapped[str | None] = mapped_column(String(500))
+
+
+class Brand(PublishableMixin, Base):
+    __tablename__ = "brands"
+    name: Mapped[str] = mapped_column(String(120), primary_key=True)
+    slug: Mapped[str] = mapped_column(String(120), unique=True)
+    image_url: Mapped[str | None] = mapped_column(String(500))
+    description: Mapped[str | None] = mapped_column(Text)
+
+
+class ProductRedirect(Base):
+    __tablename__ = "product_redirects"
+    slug: Mapped[str] = mapped_column(String(160), primary_key=True)
+    code: Mapped[str] = mapped_column(ForeignKey("products.code"), index=True)
 
 
 class Category(PublishableMixin, Base):
@@ -43,7 +59,7 @@ class Product(PublishableMixin, Base):
     slug: Mapped[str] = mapped_column(String(160), unique=True, index=True)
     gtin: Mapped[str | None] = mapped_column(String(14))
     name: Mapped[str] = mapped_column(String(255))
-    brand: Mapped[str] = mapped_column(String(120), index=True)
+    brand: Mapped[str] = mapped_column(String(120), ForeignKey("brands.name"), index=True)
     company_code: Mapped[str] = mapped_column(ForeignKey("companies.code"), index=True)
     category_slug: Mapped[str] = mapped_column(ForeignKey("categories.slug"), index=True)
     unit: Mapped[str | None] = mapped_column(String(30))

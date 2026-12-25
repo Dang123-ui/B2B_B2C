@@ -5,11 +5,13 @@ import json
 import math
 import re
 from decimal import Decimal
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.config import get_settings
+from app.modules.catalog.schemas import allowed_purchase_url
+from app.modules.cms.schemas import _assert_no_raw_script, _assert_safe_url
 
 
 class ClosedSnapshot(BaseModel):
@@ -21,6 +23,41 @@ class ClosedSnapshot(BaseModel):
     author_name: str | None = Field(max_length=120)
     source_note: str | None = Field(max_length=300)
     noindex: bool
+    canonical_url: str | None = Field(None, max_length=500)
+    og_title: str | None = Field(None, max_length=120)
+    og_description: str | None = Field(None, max_length=320)
+
+    @field_validator("canonical_url")
+    @classmethod
+    def canonical(cls, v):
+        if v:
+            _assert_safe_url(v)
+            if not v.startswith("/") or "?" in v or "#" in v or ".." in v:
+                raise ValueError("Expected canonical path")
+        return v
+
+
+class CompanySnapshot(ClosedSnapshot):
+    name: str = Field(min_length=1, max_length=120)
+    full_name: str = Field(min_length=1, max_length=255)
+    website: str | None = Field(None, max_length=300)
+    phone: str | None = Field(None, max_length=30)
+    hotline: str | None = Field(None, max_length=30)
+    email: str | None = Field(None, max_length=200)
+    zalo: str | None = Field(None, max_length=300)
+    address: str | None = Field(None, max_length=500)
+    image_url: str | None = Field(None, max_length=500)
+
+    @field_validator("website", "zalo")
+    @classmethod
+    def links(cls, v):
+        return _assert_safe_url(v) if v else v
+
+
+class BrandSnapshot(ClosedSnapshot):
+    name: str = Field(min_length=1, max_length=120)
+    description: str | None = None
+    image_url: str | None = Field(None, max_length=500)
 
 
 class ProductSnapshot(ClosedSnapshot):
@@ -43,13 +80,7 @@ class ProductSnapshot(ClosedSnapshot):
     def approved_purchase_host(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        parsed = urlsplit(value)
-        host = (parsed.hostname or "").lower()
-        approved = any(
-            host == allowed or host.endswith("." + allowed)
-            for allowed in get_settings().commerce_hosts
-        )
-        if parsed.scheme != "https" or parsed.username or parsed.password or not approved:
+        if not allowed_purchase_url(value):
             raise ValueError("purchase_url host is not approved")
         return value
 
@@ -98,6 +129,17 @@ class RecipeSnapshot(ClosedSnapshot):
     tips: list[str] = Field(max_length=200)
 
 
+_ARTICLE_NEWS_FIELDS = (
+    "article_kind",
+    "source_name",
+    "source_url",
+    "editorial_note",
+    "key_points",
+    "takeaway",
+    "home_slot",
+)
+
+
 class ArticleSnapshot(ClosedSnapshot):
     title: str = Field(min_length=1, max_length=255)
     summary: str | None
@@ -109,6 +151,23 @@ class ArticleSnapshot(ClosedSnapshot):
     hub_slug: str | None = Field(max_length=60)
     topic_slug: str | None = Field(max_length=60)
     sort_order: int = Field(ge=0)
+    article_kind: str = Field(default="culinary", pattern=r"^(culinary|market_news)$")
+    source_name: str | None = Field(default=None, max_length=160)
+    source_url: str | None = Field(default=None, max_length=500)
+    editorial_note: str | None = Field(default=None, max_length=4000)
+    key_points: list[str] = Field(default_factory=list, max_length=50)
+    takeaway: str | None = Field(default=None, max_length=1000)
+    home_slot: str | None = Field(default=None, pattern=r"^(lead|side|more)$")
+
+    @field_validator("source_url")
+    @classmethod
+    def safe_source_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        parsed = urlsplit(value)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("source_url must be a valid https URL")
+        return value
 
     @field_validator("body")
     @classmethod
@@ -125,7 +184,30 @@ class ArticleSnapshot(ClosedSnapshot):
         return blocks
 
 
+class CataloguePage(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    pageNumber: int = Field(gt=0)
+    imageUrl: str = Field(min_length=1, max_length=500)
+    thumbnailUrl: str | None = None
+    label: str | None = None
+    width: int | None = Field(None, gt=0)
+    height: int | None = Field(None, gt=0)
+    alt: str | None = None
+
+
 class EcatalogueSnapshot(ClosedSnapshot):
+    thumbnail_url: str | None = Field(None, max_length=500)
+    pdf_url: str | None = Field(None, max_length=500)
+    pages: list[CataloguePage] = Field(default_factory=list, max_length=300)
+    related_product_slugs: list[str] = Field(default_factory=list, max_length=300)
+
+    @field_validator("pages")
+    @classmethod
+    def ordered(cls, v):
+        if any(page.pageNumber != i for i, page in enumerate(v, 1)):
+            raise ValueError("Invalid page order")
+        return v
+
     name: str = Field(min_length=1, max_length=120)
     segment_label: str | None = Field(max_length=200)
     tagline: str | None
@@ -152,7 +234,26 @@ class SolutionTool(BaseModel):
     description: str = Field(min_length=1)
 
 
+class SolutionBlock(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(min_length=1, max_length=100)
+    type: Literal["hero", "challenges", "editorial", "products", "video", "cta", "related"]
+    order: int = Field(ge=0)
+    enabled: bool = True
+    heading: str = ""
+    description: str = ""
+    richText: str = ""
+    imageUrl: str | None = None
+    videoUrl: str | None = None
+    ctaLabel: str | None = None
+    ctaHref: str | None = None
+    productSlugs: list[str] = Field(default_factory=list, max_length=100)
+    relatedSegments: list[str] = Field(default_factory=list, max_length=100)
+
+
 class SolutionSnapshot(ClosedSnapshot):
+    sections: list[SolutionBlock] = Field(default_factory=list, max_length=100)
+
     name: str = Field(min_length=1, max_length=120)
     ecatalogue_brand: str | None = Field(max_length=120)
     tagline: str | None
@@ -163,6 +264,8 @@ class SolutionSnapshot(ClosedSnapshot):
 
 
 SNAPSHOT_MODELS = {
+    "brand": BrandSnapshot,
+    "company": CompanySnapshot,
     "product": ProductSnapshot,
     "category": CategorySnapshot,
     "recipe": RecipeSnapshot,
@@ -175,7 +278,15 @@ SNAPSHOT_MODELS = {
 def validate_snapshot(kind: str, data: dict) -> dict:
     """Return a normalized, JSON-safe, closed snapshot; unknown kinds fail closed."""
     model = SNAPSHOT_MODELS[kind]
-    normalized = model.model_validate(data).model_dump(mode="json")
+    parsed = model.model_validate(data)
+    normalized = parsed.model_dump(mode="json", exclude_unset=True)
+    if kind == "article" and any(field in data for field in _ARTICLE_NEWS_FIELDS):
+        for k in _ARTICLE_NEWS_FIELDS:
+            normalized.setdefault(k, getattr(parsed, k))
+    _assert_no_raw_script({k: v for k, v in normalized.items() if k != "editorial_note"})
+    if kind == "article" and not any(field in data for field in _ARTICLE_NEWS_FIELDS):
+        for field in _ARTICLE_NEWS_FIELDS:
+            normalized.pop(field, None)
     if kind == "product" and normalized["gtin"] and not valid_gtin(normalized["gtin"]):
         raise ValueError("invalid GTIN check digit")
     return normalized

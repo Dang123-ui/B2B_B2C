@@ -8,12 +8,13 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.text import normalize
 from app.modules.catalog.models import Product
-from app.modules.catalog.router import IndexEntry
+from app.modules.catalog.router import IndexEntry, index_entry
 from app.modules.catalog.schemas import SeoOut, seo_of
 from app.modules.catalog.visibility import public_product_filter
+from app.modules.content.cache import PublicRoute
 from app.modules.content.models import Article, Ecatalogue, KnowledgeHub, Recipe, Solution
 
-router = APIRouter(prefix="/content", tags=["content"])
+router = APIRouter(route_class=PublicRoute, prefix="/content", tags=["content"])
 
 
 class _Out(BaseModel):
@@ -38,6 +39,7 @@ class RecipeDetail(RecipeSummary):
     ingredients: list[dict]
     steps: list[str]
     tips: list[str]
+    version: int = 1
     seo: SeoOut
 
 
@@ -48,6 +50,10 @@ class ArticleSummary(_Out):
     image_url: str | None
     read_minutes: int | None
     hub_slug: str | None
+    kind: str = "culinary"
+    source_name: str | None = None
+    source_url: str | None = None
+    home_slot: str | None = None
     updated_at: datetime
 
 
@@ -56,8 +62,11 @@ class ArticleDetail(ArticleSummary):
     product_slugs: list[str]
     recipe_slugs: list[str]
     topic_slug: str | None
+    key_points: list[str] = []
+    takeaway: str | None = None
     author_name: str | None
     source_note: str | None
+    version: int = 1
     seo: SeoOut
 
 
@@ -76,6 +85,8 @@ class EcatalogueOut(_Out):
     tagline: str | None
     audience: list[str]
     benefits: list[str]
+    version: int = 1
+    seo: SeoOut
 
 
 class SolutionOut(_Out):
@@ -87,6 +98,8 @@ class SolutionOut(_Out):
     pains: list[dict]
     challenges: list[dict]
     tool: dict | None
+    sections: list[dict] = []
+    version: int = 1
     seo: SeoOut
 
 
@@ -132,6 +145,50 @@ def list_recipes(
     ]  # fmt: skip
 
 
+def _article_summary(a: Article) -> ArticleSummary:
+    return ArticleSummary(
+        slug=a.slug,
+        title=a.title,
+        summary=a.summary,
+        image_url=a.image_url,
+        read_minutes=a.read_minutes,
+        hub_slug=a.hub_slug,
+        kind=a.article_kind or "culinary",
+        source_name=a.source_name,
+        source_url=a.source_url,
+        home_slot=a.home_slot,
+        updated_at=a.updated_at,
+    )
+
+
+def _ecatalogue_out(e: Ecatalogue) -> EcatalogueOut:
+    return EcatalogueOut(
+        slug=e.slug,
+        name=e.name,
+        segment_label=e.segment_label,
+        tagline=e.tagline,
+        audience=e.audience,
+        benefits=e.benefits,
+        version=e.version or 1,
+        seo=seo_of(e),
+    )
+
+
+def _solution_out(s: Solution) -> SolutionOut:
+    return SolutionOut(
+        segment=s.segment,
+        name=s.name,
+        ecatalogue_brand=s.ecatalogue_brand,
+        tagline=s.tagline,
+        image_url=s.image_url,
+        pains=s.pains,
+        challenges=s.challenges,
+        tool=s.tool,
+        version=s.version or 1,
+        seo=seo_of(s),
+    )
+
+
 @router.get("/recipes/{slug}", response_model=RecipeDetail)
 def get_recipe(slug: str, db: Session = Depends(get_db)):
     r = _get(db, Recipe, slug)
@@ -154,16 +211,32 @@ def get_recipe(slug: str, db: Session = Depends(get_db)):
         projected["product_code"] = linked.code if linked else None
         projected["product_slug"] = linked.slug if linked else None
         ingredients.append(projected)
-    return RecipeDetail(**RecipeSummary.model_validate(r).model_dump(), station=r.station, level=r.level,
-                        ingredients=ingredients, steps=r.steps, tips=r.tips, seo=seo_of(r))  # fmt: skip
+    return RecipeDetail(
+        **RecipeSummary.model_validate(r).model_dump(),
+        station=r.station,
+        level=r.level,
+        ingredients=ingredients,
+        steps=r.steps,
+        tips=r.tips,
+        version=r.version or 1,
+        seo=seo_of(r),
+    )
 
 
 @router.get("/articles", response_model=list[ArticleSummary])
-def list_articles(hub: str | None = None, db: Session = Depends(get_db)):
+def list_articles(
+    hub: str | None = Query(None, max_length=60),
+    limit: int = Query(100, ge=1, le=100),
+    offset: int = Query(0, ge=0, le=10000),
+    kind: str | None = Query(None, pattern=r"^(culinary|market_news)$"),
+    db: Session = Depends(get_db),
+):
     q = _published(Article).order_by(Article.title)
     if hub:
         q = q.where(Article.hub_slug == hub)
-    return list(db.scalars(q))
+    if kind:
+        q = q.where(Article.article_kind == kind)
+    return [_article_summary(a) for a in db.scalars(q.limit(limit).offset(offset))]
 
 
 @router.get("/articles/{slug}", response_model=ArticleDetail)
@@ -180,38 +253,88 @@ def get_article(slug: str, db: Session = Depends(get_db)):
         )
     )
     return ArticleDetail(
-        **ArticleSummary.model_validate(a).model_dump(), body=a.body,
+        **_article_summary(a).model_dump(),
+        body=a.body,
         product_slugs=[slug for slug in a.product_slugs if slug in visible_products],
         recipe_slugs=[slug for slug in a.recipe_slugs if slug in visible_recipes],
-        topic_slug=a.topic_slug, author_name=a.author_name,
-        source_note=a.source_note, seo=seo_of(a),
-    )  # fmt: skip
+        topic_slug=a.topic_slug,
+        key_points=a.key_points or [],
+        takeaway=a.takeaway,
+        author_name=a.author_name,
+        source_note=None,
+        version=a.version or 1,
+        seo=seo_of(a),
+    )
 
 
 @router.get("/hubs", response_model=list[HubOut])
 def list_hubs(db: Session = Depends(get_db)):
-    return list(db.scalars(select(KnowledgeHub).order_by(KnowledgeHub.slug)))
+    hubs = list(db.scalars(_published(KnowledgeHub).order_by(KnowledgeHub.slug)))
+    visible = set(db.scalars(select(Article.slug).where(Article.published.is_(True))))
+    result = []
+    for h in hubs:
+        out = HubOut.model_validate(h)
+        out.topics = [
+            topic | dict(articles=[a for a in topic.get("articles", []) if a in visible])
+            for topic in h.topics
+        ]
+        result.append(out)
+    return result
 
 
 @router.get("/ecatalogues", response_model=list[EcatalogueOut])
 def list_ecatalogues(db: Session = Depends(get_db)):
-    return list(db.scalars(_published(Ecatalogue).order_by(Ecatalogue.name)))
+    return [
+        _ecatalogue_out(e) for e in db.scalars(_published(Ecatalogue).order_by(Ecatalogue.name))
+    ]
 
 
 @router.get("/ecatalogues/{slug}", response_model=EcatalogueOut)
 def get_ecatalogue(slug: str, db: Session = Depends(get_db)):
-    return _get(db, Ecatalogue, slug)
+    return _ecatalogue_out(_get(db, Ecatalogue, slug))
 
 
 @router.get("/solutions", response_model=list[SolutionOut])
 def list_solutions(db: Session = Depends(get_db)):
-    return [SolutionOut(**s.__dict__, seo=seo_of(s)) for s in db.scalars(_published(Solution))]
+    return [_solution_out(s) for s in db.scalars(_published(Solution))]
 
 
 @router.get("/solutions/{segment}", response_model=SolutionOut)
 def get_solution(segment: str, db: Session = Depends(get_db)):
-    s = _get(db, Solution, segment)
-    return SolutionOut(**s.__dict__, seo=seo_of(s))
+    row = _get(db, Solution, segment)
+    out = _solution_out(row)
+    blocks = [b for b in row.sections if b.get("enabled", True)]
+    products = {slug for block in blocks for slug in block.get("productSlugs", [])}
+    visible = (
+        set(
+            db.scalars(
+                select(Product.slug).where(public_product_filter(), Product.slug.in_(products))
+            )
+        )
+        if products
+        else set()
+    )
+    related = {slug for block in blocks for slug in block.get("relatedSegments", [])}
+    allowed = (
+        set(
+            db.scalars(
+                select(Solution.segment).where(
+                    Solution.published.is_(True), Solution.segment.in_(related)
+                )
+            )
+        )
+        if related
+        else set()
+    )
+    out.sections = [
+        b
+        | dict(
+            productSlugs=[slug for slug in b.get("productSlugs", []) if slug in visible],
+            relatedSegments=[slug for slug in b.get("relatedSegments", []) if slug in allowed],
+        )
+        for b in sorted(blocks, key=lambda b: b["order"])
+    ]
+    return out
 
 
 @router.get("/search", response_model=list[SearchHit])
@@ -222,9 +345,11 @@ def search_knowledge(
 ):
     """Tìm trong bài viết kiến thức và công thức (không dấu cũng được)."""
     tokens = normalize(q).split()
+    if not tokens:
+        raise HTTPException(422, "Empty search")
     hits: list[SearchHit] = []
     for model, kind, text in ((Article, "article", "summary"), (Recipe, "recipe", "lead")):
-        where = [model.search_text.contains(t) for t in tokens]
+        where = [model.search_text.contains(t, autoescape=True) for t in tokens]
         for row in db.scalars(_published(model).where(*where).limit(limit)):
             hits.append(
                 SearchHit(type=kind, slug=row.slug, title=row.title, snippet=getattr(row, text))
@@ -239,5 +364,5 @@ def index_entries(db: Session = Depends(get_db)):
     for model, kind, key in ((Article, "article", "slug"), (Recipe, "recipe", "slug"),
                              (Ecatalogue, "ecatalogue", "slug"), (Solution, "solution", "segment")):  # fmt: skip
         for row in db.scalars(_published(model).where(model.noindex.is_(False))):
-            out.append(IndexEntry(type=kind, slug=getattr(row, key), updated_at=row.updated_at))
+            out.append(index_entry(kind, getattr(row, key), row))
     return out

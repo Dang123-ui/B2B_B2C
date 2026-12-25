@@ -8,3 +8,6 @@ redis==8.2.0
 celery[redis]==5.7.0
 pydantic-settings==2.16.4
 pwdlib[argon2]==0.4.2
+minio==7.2.20
+pillow==13.0.0
+pypdf==7.4.2

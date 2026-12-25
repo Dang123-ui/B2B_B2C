@@ -9,4 +9,4 @@ USER app
 EXPOSE 8000
 # shortcut: migrate on start is fine for one API container; move to a release step when scaling out
 # SEED_REFERENCE_DATA=true chỉ dùng cho dev/CI: nạp dữ liệu từ bản thiết kế FOOD2BIZ (không có giá)
-CMD ["sh", "-c", "alembic upgrade head && if [ \"$SEED_REFERENCE_DATA\" = true ]; then python -m app.cli seed-reference; fi && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && if [ \"$SEED_REFERENCE_DATA\" = true ]; then python -m app.cli seed-reference; fi && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-graceful-shutdown 30 --no-access-log"]

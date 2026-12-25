@@ -1,5 +1,6 @@
 import logging
 import time
+from uuid import uuid4
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -28,9 +29,14 @@ async def csrf_protect(request: Request, call_next):
 async def access_log(request: Request, call_next):
     """Nhật ký truy cập dạng key=value (structured), không ghi cookie/body."""
     start = time.perf_counter()
+    request.state.request_id = uuid4().hex
     response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
+    if request.url.path.startswith("/api/v1/admin/"):
+        response.headers["Cache-Control"] = "private, no-store"
     log.info(
-        "method=%s path=%s status=%s duration_ms=%.1f",
+        "request_id=%s method=%s path=%s status=%s duration_ms=%.1f",
+        request.state.request_id,
         request.method,
         request.url.path,
         response.status_code,

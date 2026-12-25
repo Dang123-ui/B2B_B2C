@@ -24,6 +24,9 @@ class PublishableMixin(TimestampMixin):
     author_name: Mapped[str | None] = mapped_column(String(120))
     source_note: Mapped[str | None] = mapped_column(String(300))
     published: Mapped[bool] = mapped_column(default=True)
-    noindex: Mapped[bool] = mapped_column(default=False)
+    canonical_url: Mapped[str | None] = mapped_column(String(500))
+    og_title: Mapped[str | None] = mapped_column(String(120))
+    og_description: Mapped[str | None] = mapped_column(String(320))
+    noindex: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Văn bản đã bỏ dấu, viết thường — tìm "nuoc ep" ra "Nước ép" (chạy được cả SQLite lẫn PostgreSQL).
-    search_text: Mapped[str] = mapped_column(String(4000), default="")
+    search_text: Mapped[str] = mapped_column(String(4000), default="", server_default="")

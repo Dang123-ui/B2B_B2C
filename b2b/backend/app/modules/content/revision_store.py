@@ -23,7 +23,7 @@ def store_snapshot(db: Session, revision: ContentRevision, key: str, raw: dict) 
     full = validate_snapshot(revision.kind, raw)
     revision.data_hash = snapshot_hash(revision.kind, key, revision.base_version, full)
     data = deepcopy(full)
-    revision.data = data
+    revision.data = deepcopy(data)
     db.add(revision)
     db.flush()
     _delete_edges(db, revision)
@@ -53,7 +53,14 @@ def store_snapshot(db: Session, revision: ContentRevision, key: str, raw: dict) 
         if len(products) != len(set(product_slugs)):
             raise ValueError("article product reference does not exist")
         for pos, slug in enumerate(product_slugs):
-            db.add(ArticleProduct(revision_id=revision.id, product_code=products[slug], pos=pos))
+            db.add(
+                ArticleProduct(
+                    revision_id=revision.id,
+                    product_code=products[slug],
+                    original_slug=slug,
+                    pos=pos,
+                )
+            )
         for pos, slug in enumerate(data.pop("recipe_slugs")):
             db.add(ArticleRecipe(revision_id=revision.id, recipe_slug=slug, pos=pos))
         hub_slug = data.pop("hub_slug")
@@ -107,20 +114,15 @@ def load_snapshot(db: Session, revision: ContentRevision, key: str) -> dict:
             for i in ingredients
         ]
     elif revision.kind == "article":
-        product_codes = list(
-            db.scalars(
-                select(ArticleProduct.product_code)
+        data["product_slugs"] = [
+            original or slug
+            for original, slug in db.execute(
+                select(ArticleProduct.original_slug, Product.slug)
+                .join(Product, Product.code == ArticleProduct.product_code)
                 .where(ArticleProduct.revision_id == revision.id)
                 .order_by(ArticleProduct.pos)
             )
-        )
-        products = {
-            p.code: p.slug
-            for p in db.scalars(select(Product).where(Product.code.in_(product_codes)))
-        }
-        if len(products) != len(product_codes):
-            raise ValueError("missing article product target")
-        data["product_slugs"] = [products[code] for code in product_codes]
+        ]
         data["recipe_slugs"] = list(
             db.scalars(
                 select(ArticleRecipe.recipe_slug)

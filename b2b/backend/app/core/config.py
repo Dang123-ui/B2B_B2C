@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str
     redis_url: str
+    minio_endpoint: str = ""
+    minio_upload_origin: str = ""
+    minio_access_key: str = ""
+    minio_secret_key: str = ""
+    revalidate_url: str = ""
+    revalidate_hmac_secret: str = ""
+    site_url: str = "http://localhost:8080"
 
     # Phiên đăng nhập: cookie HttpOnly chứa mã ngẫu nhiên, dữ liệu phiên lưu trong Redis.
     session_cookie_name: str = "fudii_session"

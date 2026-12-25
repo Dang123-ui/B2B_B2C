@@ -39,6 +39,16 @@ class Article(PublishableMixin, Base):
     recipe_slugs: Mapped[list] = mapped_column(JSON, default=list)
     hub_slug: Mapped[str | None] = mapped_column(String(60), index=True)
     topic_slug: Mapped[str | None] = mapped_column(String(60))
+    # Phân loại bài viết ("culinary" | "market_news") và trường biên tập tin thị trường (n32).
+    article_kind: Mapped[str] = mapped_column(
+        String(20), default="culinary", server_default="culinary", index=True
+    )
+    source_name: Mapped[str | None] = mapped_column(String(160))
+    source_url: Mapped[str | None] = mapped_column(String(500))
+    editorial_note: Mapped[str | None] = mapped_column(Text)
+    key_points: Mapped[list] = mapped_column(JSON, default=list)
+    takeaway: Mapped[str | None] = mapped_column(Text)
+    home_slot: Mapped[str | None] = mapped_column(String(20), index=True)
 
 
 class KnowledgeHub(TimestampMixin, Base):
@@ -62,6 +72,11 @@ class Ecatalogue(PublishableMixin, Base):
     audience: Mapped[list] = mapped_column(JSON, default=list)
     benefits: Mapped[list] = mapped_column(JSON, default=list)
 
+    thumbnail_url: Mapped[str | None] = mapped_column(String(500))
+    pdf_url: Mapped[str | None] = mapped_column(String(500))
+    pages: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    related_product_slugs: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+
 
 class Solution(PublishableMixin, Base):
     """Trang giải pháp theo loại hình kinh doanh (/giai-phap/<segment>)."""
@@ -76,3 +91,4 @@ class Solution(PublishableMixin, Base):
     pains: Mapped[list] = mapped_column(JSON, default=list)
     challenges: Mapped[list] = mapped_column(JSON, default=list)
     tool: Mapped[dict | None] = mapped_column(JSON)
+    sections: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
