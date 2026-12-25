@@ -21,6 +21,21 @@ def test_filters_and_pagination(client, seeded):
     assert ecat["total"] > 0
 
 
+def test_public_product_page_limit(client, seeded):
+    path = "/api/v1/catalog/products"
+    assert len(client.get(path).json()["items"]) == 24
+    response = client.get(path, params={"limit": 200})
+    assert response.status_code == 200
+    page = response.json()
+    assert len(page["items"]) == page["total"] == 130
+    assert (
+        client.get(path, params={"limit": 200, "offset": 100}).json()["items"]
+        == page["items"][100:]
+    )
+    for invalid in (0, 201):
+        assert client.get(path, params={"limit": invalid}).status_code == 422
+
+
 def test_product_detail_has_no_price_and_safe_purchase_link(client, seeded):
     items = client.get("/api/v1/catalog/products", params={"limit": 100, "offset": 0}).json()[
         "items"

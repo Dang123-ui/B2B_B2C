@@ -107,7 +107,7 @@ def search_products(
     brand: str | None = Query(None, max_length=120),
     origin: str | None = Query(None, max_length=120),
     ecatalogue: str | None = Query(None, max_length=120),
-    limit: int = Query(24, ge=1, le=100),
+    limit: int = Query(24, ge=1, le=200),
     offset: int = Query(0, ge=0, le=10000),
     db: Session = Depends(get_db),
 ):

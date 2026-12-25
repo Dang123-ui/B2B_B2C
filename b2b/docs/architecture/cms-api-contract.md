@@ -40,6 +40,10 @@ Idempotency-Key cho lần thử lại cùng lệnh, UUID hoặc tiền tố thao
 
 ## Danh mục và nội dung
 
+GET `/catalog/products?limit=200&offset=0` trả `{items, total}`. Danh sách sản phẩm
+công khai cho phép limit từ 1 đến 200, mặc định 24. Tăng offset theo số mục đã
+nhận đến khi đủ total. Giới hạn của API quản trị giữ nguyên.
+
 PostgreSQL giữ các bảng nghiệp vụ và quan hệ sản phẩm, nhà cung cấp, thương hiệu,
 danh mục. JSONB dùng cho bố cục, cấu hình, các trang catalogue và snapshot revision.
 Migration 0003 và 0004 bổ sung cms_pages, site_settings, partner_logos, media_assets,
